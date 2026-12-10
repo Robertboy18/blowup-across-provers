@@ -1,0 +1,21 @@
+# Lean reference sources (lean4/fetch-reference.sh) and library checkouts
+/lean4/BlowupZoo
+/ports/*/dependencies/
+
+# Native build products and port tool state
+.hol/
+*.uo
+*.ui
+*.dat
+*Theory.sml
+*Theory.sig
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+*.log
+*.err
+port.json.lock
+audit.json
+.itpeval-port/

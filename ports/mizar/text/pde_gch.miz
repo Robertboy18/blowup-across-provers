@@ -1,0 +1,184 @@
+:: Principal values of the Hilbert transform (LeanPDE
+:: Analysis/Fourier/HilbertTransform/PrincipalValue.lean,
+:: HasHilbertPV.const_mul) and their translation for De Gregorio fields
+:: (LeanPDE DeGregorio/Translation.lean, Fields.hasHilbertPV_translate).
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, NAT_1, FUNCOP_1, SIN_COS, XXREAL_1, PROB_1, MESFUNC1,
+   MESFUNC5, INTEGRA5, MEASUR12, BINOP_1, STRUCT_0, ZFMISC_1, PDE_CAL,
+   PDE_HIL, PDE_DGM, PDE_GCL;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, XCMPLX_0,
+   XXREAL_0, XREAL_0, XXREAL_3, COMPLEX1, REAL_1, NAT_1, RELAT_1, FUNCT_1,
+   RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, FUNCOP_1, VALUED_0, VALUED_1,
+   STRUCT_0, XXREAL_1, RCOMP_1, SIN_COS, PROB_1, MEASURE1, MESFUNC1,
+   MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C, LPSPACC1, PDE_CAL, PDE_HIL,
+   PDE_DGM, PDE_GCL;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2,
+   FUNCOP_1, VALUED_0, VALUED_1, XXREAL_1, XXREAL_3, RCOMP_1, SIN_COS,
+   COMPLEX1, NAT_1, PROB_1, MEASURE1, MESFUNC1, MESFUNC5, MESFUNC6,
+   MEASUR12, MESFUN6C, LPSPACC1, EXTREAL1, SUPINF_1, MESFUNC2, STRUCT_0,
+   PDE_CAL, PDE_HIL, PDE_DGM, PDE_GCL;
+ registrations XREAL_0, NAT_1, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, FUNCOP_1, PARTFUN1, VALUED_0,
+   VALUED_1, XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, MEASURE1, SIN_COS,
+   STRUCT_0, BINOP_2;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions PDE_HIL;
+ equalities XCMPLX_0;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1,
+   COMPLEX1, RELAT_1, FUNCT_1, FUNCT_2, VALUED_1, RFUNCT_1, MESFUNC6,
+   PDE_HIL, PDE_GCL, PDE_GCD;
+
+begin
+
+:: LeanPDE PDE.Analysis.HasHilbertPV.const_mul.
+theorem Th1:
+  for f, g being Function of REAL,REAL, x, h, c being Real st
+    f has_HilbertPV_at x,h & (for y being Real holds g.y = c*f.y)
+  holds g has_HilbertPV_at x,c*h
+proof
+  let f, g be Function of REAL,REAL, x, h, c be Real;
+  assume that
+  A1: f has_HilbertPV_at x,h and
+  A2: for y being Real holds g.y = c*f.y;
+  set F = HilbertPVIntegrand(f,x);
+  set G = HilbertPVIntegrand(g,x);
+  A3: dom G = REAL & dom F = REAL by FUNCT_2:def 1;
+  A4: dom (c(#)F) = REAL by A3,VALUED_1:def 5;
+  A40: for s being Real holds G.s = (c(#)F).s
+  proof
+    let s be Real;
+    thus G.s = g.(x-s)/s by PDE_HIL:def 14
+      .= (c*f.(x-s))/s by A2
+      .= c*(f.(x-s)/s) by XCMPLX_1:74
+      .= c*F.s by PDE_HIL:def 14
+      .= (c(#)F).s by VALUED_1:6;
+  end;
+  for s being object st s in dom G holds G.s = (c(#)F).s
+  proof
+    let s be object;
+    assume s in dom G;
+    then reconsider s1 = s as Real by A3;
+    G.s1 = (c(#)F).s1 by A40;
+    hence thesis;
+  end;
+  then A5: G = c(#)F by A3,A4,FUNCT_1:2;
+  A6: for e being Real st 0 < e holds
+    G|PVRegion e is_integrable_on L-Meas &
+    hilbertTruncation(g,x,e) = c*hilbertTruncation(f,x,e)
+  proof
+    let e be Real;
+    assume A7: 0 < e;
+    reconsider X = PVRegion e as set;
+    A8: F|X is_integrable_on L-Meas by A1,A7,PDE_HIL:def 17;
+    A9: G|X = c(#)(F|X) by A5,RFUNCT_1:49;
+    hence A10: G|PVRegion e is_integrable_on L-Meas by A8,MESFUNC6:102;
+    A11: Integral(L-Meas,G|X) = c*Integral(L-Meas,F|X)
+      by A8,A9,MESFUNC6:102;
+    consider R being Real such that
+    A12: R = Integral(L-Meas,F|PVRegion e) and
+    A13: hilbertTruncation(f,x,e) = (1/PI)*R by A8,PDE_HIL:def 16;
+    consider R1 being Real such that
+    A14: R1 = Integral(L-Meas,G|PVRegion e) and
+    A15: hilbertTruncation(g,x,e) = (1/PI)*R1 by A10,PDE_HIL:def 16;
+    A16: R1 = c*R by A11,A12,A14;
+    thus hilbertTruncation(g,x,e) = (1/PI)*(c*R) by A15,A16
+      .= c*hilbertTruncation(f,x,e) by A13;
+  end;
+  thus for e being Real st 0 < e holds
+    G|PVRegion e is_integrable_on L-Meas by A6;
+  let r be Real;
+  assume A17: 0 < r;
+  per cases;
+  suppose A18: c = 0;
+    take d = 1;
+    thus 0 < d;
+    let e be Real;
+    assume A19: 0 < e & e < d;
+    hilbertTruncation(g,x,e) = c*hilbertTruncation(f,x,e) by A6,A19;
+    hence thesis by A17,A18,PDE_GCD:26;
+  end;
+  suppose A20: c <> 0;
+    0 < r/|.c.| by A17,A20,PDE_GCD:28;
+    then consider d being Real such that
+    A21: 0 < d and
+    A22: for e being Real st 0 < e & e < d holds
+      |.hilbertTruncation(f,x,e) - h.| < r/|.c.| by A1,PDE_HIL:def 17;
+    take d;
+    thus 0 < d by A21;
+    let e be Real;
+    assume A23: 0 < e & e < d;
+    A24: |.hilbertTruncation(f,x,e) - h.| < r/|.c.| by A22,A23;
+    hilbertTruncation(g,x,e) = c*hilbertTruncation(f,x,e) by A6,A23;
+    hence thesis by A20,A24,PDE_GCD:27;
+  end;
+end;
+
+:: LeanPDE DeGregorio.Fields.hasHilbertPV_translate.
+theorem Th2:
+  for F being DGFields, x0, x, t being Real st
+    xslice(the vorticity of F,t) has_HilbertPV_at x - x0,
+      (deriv xslice(the velocity of F,t)).(x - x0)
+  holds xslice(the vorticity of DGTranslate(F,x0),t) has_HilbertPV_at x,
+    (deriv xslice(the velocity of DGTranslate(F,x0),t)).x
+proof
+  let F be DGFields, x0, x, t be Real;
+  set G = DGTranslate(F,x0);
+  set f = xslice(the vorticity of F,t);
+  set f1 = xslice(the vorticity of G,t);
+  set h = (deriv xslice(the velocity of F,t)).(x - x0);
+  assume A1: f has_HilbertPV_at x - x0,h;
+  A2: the vorticity of G = xshift(the vorticity of F,x0) &
+    the velocity of G = xshift(the velocity of F,x0) by PDE_GCL:2;
+  A3: for y being Real holds f1.y = f.(y - x0) by A2,PDE_GCD:14;
+  now
+    let s be Element of REAL;
+    A4: x - s - x0 = x - x0 - s;
+    thus HilbertPVIntegrand(f1,x).s = f1.(x - s)/s by PDE_HIL:def 14
+      .= f.(x - s - x0)/s by A3
+      .= f.(x - x0 - s)/s by A4
+      .= HilbertPVIntegrand(f,x - x0).s by PDE_HIL:def 14;
+  end;
+  then A5: HilbertPVIntegrand(f1,x) = HilbertPVIntegrand(f,x - x0)
+    by FUNCT_2:63;
+  A6: for e being Real holds
+    hilbertTruncation(f1,x,e) = hilbertTruncation(f,x - x0,e)
+  proof
+    let e be Real;
+    per cases;
+    suppose A7: HilbertPVIntegrand(f,x - x0)|PVRegion e
+      is_integrable_on L-Meas;
+      then consider R being Real such that
+      A8: R = Integral(L-Meas,HilbertPVIntegrand(f,x - x0)|PVRegion e) and
+      A9: hilbertTruncation(f,x - x0,e) = (1/PI)*R by PDE_HIL:def 16;
+      consider R1 being Real such that
+      A10: R1 = Integral(L-Meas,HilbertPVIntegrand(f1,x)|PVRegion e) and
+      A11: hilbertTruncation(f1,x,e) = (1/PI)*R1 by A5,A7,PDE_HIL:def 16;
+      thus thesis by A5,A8,A9,A10,A11;
+    end;
+    suppose A12: not HilbertPVIntegrand(f,x - x0)|PVRegion e
+      is_integrable_on L-Meas;
+      then A13: hilbertTruncation(f,x - x0,e) = 0 by PDE_HIL:def 16;
+      thus thesis by A5,A12,A13,PDE_HIL:def 16;
+    end;
+  end;
+  A14: (deriv xslice(the velocity of G,t)).x = h by A2,PDE_GCD:25;
+  thus for e being Real st 0 < e holds
+    HilbertPVIntegrand(f1,x)|PVRegion e is_integrable_on L-Meas
+    by A1,A5,PDE_HIL:def 17;
+  let r be Real;
+  assume 0 < r;
+  then consider d being Real such that
+  A15: 0 < d and
+  A16: for e being Real st 0 < e & e < d holds
+    |.hilbertTruncation(f,x - x0,e) - h.| < r by A1,PDE_HIL:def 17;
+  take d;
+  thus 0 < d by A15;
+  let e be Real;
+  assume A17: 0 < e & e < d;
+  hilbertTruncation(f1,x,e) = hilbertTruncation(f,x - x0,e) by A6;
+  hence thesis by A14,A16,A17;
+end;
+

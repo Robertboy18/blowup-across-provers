@@ -1,0 +1,22 @@
+-R .coqtail Coqtail
+-Q . PDEPort
+PDEBase.v
+PDEIntegral.v
+PDEPrelude.v
+NonlinearHeat.v
+PDECalculus.v
+DeGregorioFields.v
+StretchingFields.v
+PDEComplexIntegral.v
+PDERiemannFacts.v
+PDEFourier.v
+GeneralizedCLMFields.v
+PDEHilbertPair.v
+PDEPoisson.v
+BlowupPairs.v
+PDEIntegralFacts.v
+PDEPrincipalValue.v
+DeGregorioModel.v
+GeneralizedCLMEnergy.v
+StretchingBlowup.v
+GeneralizedCLMBlowup.v

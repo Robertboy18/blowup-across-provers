@@ -1,0 +1,535 @@
+:: The generalized Constantin-Lax-Majda model w_t + (1/2) u w_x = u_x w
+:: with u_x = H w (the member a = 1/2 of the De Gregorio family), as in
+:: BlowupZoo 5fc473b5, GeneralizedCLM/Blowup.lean (height, vorticity,
+:: velocity, fields, profile, cube_pos, height_pos, height_pow_three,
+:: hasDerivAt_height, hasDerivAt_vorticity, hasDerivAt_velocity,
+:: vorticity_eq_deriv_poisson, solution_two_eq, isGreatest_abs_vorticity,
+:: vorticity_eq_profile, profile_sqrt and the regularity and transport
+:: parts of isClassicalSolutionOn): the explicit solution
+:: -2 K x/(x^2 + b^2)^2 with b = (b0^3 - 3 K t/8)^(1/3) and velocity
+:: K x/(b (x^2 + b^2)), and its self-similar profile.  Also the
+:: translation of De Gregorio fields in space (LeanPDE
+:: DeGregorio/Translation.lean, Fields.translate) and Real.sqrt.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, MEMBERED, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3,
+   CARD_1, REAL_1, VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, STRUCT_0, FDIFF_1,
+   XXREAL_1, SQUARE_1, SIN_COS, NEWTON, POWER, PREPOWER, TAYLOR_1, RCOMP_1,
+   PROB_1, LIMFUNC1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, MEMBERED,
+   XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, RELAT_1, FUNCT_1,
+   RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, VALUED_0, VALUED_1, STRUCT_0,
+   XXREAL_1, RCOMP_1, SQUARE_1, SIN_COS, NEWTON, PREPOWER, POWER, PROB_1,
+   LIMFUNC1, FDIFF_1, TAYLOR_1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2,
+   VALUED_0, VALUED_1, COMPLEX1, STRUCT_0, XXREAL_1, RCOMP_1, SQUARE_1,
+   SIN_COS, NEWTON, PREPOWER, POWER, PROB_1, LIMFUNC1, FDIFF_1, TAYLOR_1,
+   PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, XXREAL_0, BINOP_2, ZFMISC_1, STRUCT_0, SQUARE_1, NEWTON,
+   PREPOWER, POWER, RCOMP_1, XXREAL_1, NAT_1;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions PDE_DGM;
+ equalities XCMPLX_0, BINOP_1, SQUARE_1, SUBSET_1;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1,
+   COMPLEX1, ABSVALUE, RELAT_1, FUNCT_1, FUNCT_2, BINOP_1, ZFMISC_1,
+   XTUPLE_0, XXREAL_1, SQUARE_1, NEWTON, POWER, POLYEQ_2, PREPOWER,
+   TAYLOR_1, RCOMP_1, FDIFF_1, PARTFUN1, ORDEQ_01, LIMFUNC1, PROB_1,
+   VALUED_1, PDE_CAL, PDE_ODE, PDE_DGM, PDE_STR;
+ schemes FUNCT_2;
+
+begin
+
+scheme GclLambda {F(Real) -> Real}:
+  ex G being Function of REAL,REAL st
+    for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,REAL such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+scheme GclLambda2 {F(Real,Real) -> Real}:
+  ex G being Function of [:REAL,REAL:],REAL st
+    for x,t being Real holds G.(x,t) = F(x,t)
+proof
+  defpred P[object,object] means
+    ex x,t being Real st $1 = [x,t] & $2 = F(x,t);
+  A1: for p being Element of [:REAL,REAL:]
+    ex y being Element of REAL st P[p,y]
+  proof
+    let p be Element of [:REAL,REAL:];
+    consider x,t being object such that
+    A2: x in REAL & t in REAL & p = [x,t] by ZFMISC_1:def 2;
+    reconsider x, t as Real by A2;
+    reconsider y = F(x,t) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis by A2;
+  end;
+  consider G being Function of [:REAL,REAL:],REAL such that
+  A2: for p being Element of [:REAL,REAL:] holds P[p,G.p]
+    from FUNCT_2:sch 3(A1);
+  take G;
+  let x,t be Real;
+  x in REAL & t in REAL by XREAL_0:def 1;
+  then reconsider p = [x,t] as Element of [:REAL,REAL:] by ZFMISC_1:87;
+  consider x1,t1 being Real such that
+  A3: p = [x1,t1] & G.p = F(x1,t1) by A2;
+  x = x1 & t = t1 by A3,XTUPLE_0:1;
+  hence thesis by A3;
+end;
+
+:: Lean GeneralizedCLM.height K b0 = fun t => (b0^3 - 3 K t/8)^(1/3)
+:: (Real.rpow, PDE_ODE).
+definition
+  let K, b0 be Real;
+  func GclHeight(K,b0) -> Function of REAL,REAL means
+  :Def1:
+  for t being Real holds it.t = rpow(b0|^3 - 3*K*t/8,1/3);
+  existence
+  proof
+    deffunc F(Real) = rpow(b0|^3 - 3*K*$1/8,1/3);
+    consider G being Function of REAL,REAL such that
+    A1: for t being Real holds G.t = F(t) from GclLambda;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,REAL such that
+    A1: for t being Real holds f1.t = rpow(b0|^3 - 3*K*t/8,1/3) and
+    A2: for t being Real holds f2.t = rpow(b0|^3 - 3*K*t/8,1/3);
+    for t being Element of REAL holds f1.t = f2.t
+    proof
+      let t be Element of REAL;
+      thus f1.t = rpow(b0|^3 - 3*K*t/8,1/3) by A1
+        .= f2.t by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: Lean GeneralizedCLM.vorticity K b0 x t =
+:: -(2 * K * x) / (x ^ 2 + height K b0 t ^ 2) ^ 2.
+definition
+  let K, b0 be Real;
+  func GclVorticity(K,b0) -> Function of [:REAL,REAL:],REAL means
+  :Def2:
+  for x, t being Real holds
+    it.(x,t) = (-(2*K*x))/((x^2 + (GclHeight(K,b0).t)^2)^2);
+  existence
+  proof
+    deffunc F(Real,Real) =
+      (-(2*K*$1))/(($1^2 + (GclHeight(K,b0).$2)^2)^2);
+    consider G being Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds G.(x,t) = F(x,t) from GclLambda2;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds
+      f1.(x,t) = (-(2*K*x))/((x^2 + (GclHeight(K,b0).t)^2)^2) and
+    A2: for x, t being Real holds
+      f2.(x,t) = (-(2*K*x))/((x^2 + (GclHeight(K,b0).t)^2)^2);
+    now
+      let x, t be Element of REAL;
+      thus f1.(x,t) = (-(2*K*x))/((x^2 + (GclHeight(K,b0).t)^2)^2) by A1
+        .= f2.(x,t) by A2;
+    end;
+    hence thesis by BINOP_1:2;
+  end;
+end;
+
+:: Lean GeneralizedCLM.velocity K b0 x t =
+:: K * x / (height K b0 t * (x ^ 2 + height K b0 t ^ 2)).
+definition
+  let K, b0 be Real;
+  func GclVelocity(K,b0) -> Function of [:REAL,REAL:],REAL means
+  :Def3:
+  for x, t being Real holds
+    it.(x,t) = K*x/(GclHeight(K,b0).t*(x^2 + (GclHeight(K,b0).t)^2));
+  existence
+  proof
+    deffunc F(Real,Real) =
+      K*$1/(GclHeight(K,b0).$2*($1^2 + (GclHeight(K,b0).$2)^2));
+    consider G being Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds G.(x,t) = F(x,t) from GclLambda2;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds
+      f1.(x,t) = K*x/(GclHeight(K,b0).t*(x^2 + (GclHeight(K,b0).t)^2)) and
+    A2: for x, t being Real holds
+      f2.(x,t) = K*x/(GclHeight(K,b0).t*(x^2 + (GclHeight(K,b0).t)^2));
+    now
+      let x, t be Element of REAL;
+      thus f1.(x,t) = K*x/(GclHeight(K,b0).t*(x^2 + (GclHeight(K,b0).t)^2))
+        by A1
+        .= f2.(x,t) by A2;
+    end;
+    hence thesis by BINOP_1:2;
+  end;
+end;
+
+:: Lean GeneralizedCLM.fields K b0 = <vorticity K b0, velocity K b0>.
+definition
+  let K, b0 be Real;
+  func GclFields(K,b0) -> DGFields equals
+  :Def4:
+  DGFields(# GclVorticity(K,b0), GclVelocity(K,b0) #);
+  coherence;
+end;
+
+:: Lean GeneralizedCLM.profile K xi =
+:: -(2 * K * xi) / (xi ^ 2 + ((3 * K / 8) ^ (1/3)) ^ 2) ^ 2.
+definition
+  let K, xi be Real;
+  func GclProfile(K,xi) -> Real equals
+  :Def5:
+  (-(2*K*xi))/((xi^2 + (rpow(3*K/8,1/3))^2)^2);
+  coherence;
+end;
+
+:: Lean Real.sqrt: the nonnegative square root, 0 for negative arguments.
+definition
+  let a be Real;
+  func Rsqrt a -> Real equals
+  :Def6:
+  sqrt a if 0 <= a otherwise 0;
+  coherence;
+  consistency;
+end;
+
+:: The fields of LeanPDE DeGregorio.Fields.translate F x0: the vorticity
+:: and the velocity at (x - x0, t).
+definition
+  let f be Function of [:REAL,REAL:],REAL, x0 be Real;
+  func xshift(f,x0) -> Function of [:REAL,REAL:],REAL means
+  :Def7:
+  for x, t being Real holds it.(x,t) = f.(x-x0,t);
+  existence
+  proof
+    deffunc F(Real,Real) = f.($1-x0,$2);
+    consider G being Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds G.(x,t) = F(x,t) from GclLambda2;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds f1.(x,t) = f.(x-x0,t) and
+    A2: for x, t being Real holds f2.(x,t) = f.(x-x0,t);
+    now
+      let x, t be Element of REAL;
+      thus f1.(x,t) = f.(x-x0,t) by A1
+        .= f2.(x,t) by A2;
+    end;
+    hence thesis by BINOP_1:2;
+  end;
+end;
+
+:: LeanPDE DeGregorio.Fields.translate F x0 =
+:: <fun x t => F.vorticity (x - x0) t, fun x t => F.velocity (x - x0) t>.
+definition
+  let F be DGFields, x0 be Real;
+  func DGTranslate(F,x0) -> DGFields equals
+  :Def8:
+  DGFields(# xshift(the vorticity of F,x0), xshift(the velocity of F,x0) #);
+  coherence;
+end;
+
+theorem Th1:
+  for K, b0 being Real holds
+  the vorticity of GclFields(K,b0) = GclVorticity(K,b0) &
+  the velocity of GclFields(K,b0) = GclVelocity(K,b0)
+proof
+  let K, b0 be Real;
+  GclFields(K,b0) = DGFields(# GclVorticity(K,b0), GclVelocity(K,b0) #)
+    by Def4;
+  hence thesis;
+end;
+
+theorem Th2:
+  for F being DGFields, x0 being Real holds
+  the vorticity of DGTranslate(F,x0) = xshift(the vorticity of F,x0) &
+  the velocity of DGTranslate(F,x0) = xshift(the velocity of F,x0)
+proof
+  let F be DGFields, x0 be Real;
+  DGTranslate(F,x0) =
+    DGFields(# xshift(the vorticity of F,x0), xshift(the velocity of F,x0) #)
+    by Def8;
+  hence thesis;
+end;
+
+:: Lean GeneralizedCLM.cube_pos.
+theorem Th3:
+  for K, b0, t being Real st 0 < K & t < 8*b0|^3/(3*K) holds
+  0 < b0|^3 - 3*K*t/8
+proof
+  let K, b0, t be Real;
+  assume that
+  A1: 0 < K and
+  A2: t < 8*b0|^3/(3*K);
+  A3: 0 < 3*K by A1,XREAL_1:129;
+  t*(3*K) < 8*b0|^3/(3*K)*(3*K) by A2,A3,XREAL_1:68;
+  then t*(3*K) < 8*b0|^3 by A3,XCMPLX_1:87;
+  then A4: 0 < 8*b0|^3 - t*(3*K) by XREAL_1:50;
+  b0|^3 - 3*K*t/8 = (8*b0|^3 - t*(3*K))/8;
+  hence thesis by A4,XREAL_1:139;
+end;
+
+:: The real cube root of a positive number.
+theorem Th4:
+  for c being Real st 0 < c holds
+  rpow(c,1/3) = c to_power (1/3) & 0 < rpow(c,1/3) & rpow(c,1/3)|^3 = c
+proof
+  let c be Real;
+  assume A1: 0 < c;
+  thus A2: rpow(c,1/3) = c to_power (1/3) by A1,PDE_ODE:def 1;
+  hence 0 < rpow(c,1/3) by A1,POWER:34;
+  thus rpow(c,1/3)|^3 = (c to_power (1/3)) to_power 3 by A2,POWER:41
+    .= c to_power ((1/3)*3) by A1,POWER:33
+    .= c by POWER:25;
+end;
+
+theorem Th5:
+  for q being Real st 0 < q holds rpow(q|^3,1/3) = q
+proof
+  let q be Real;
+  assume A1: 0 < q;
+  A2: q|^3 = q to_power 3 by POWER:41;
+  then A3: 0 < q|^3 by A1,POWER:34;
+  thus rpow(q|^3,1/3) = (q|^3) to_power (1/3) by A3,PDE_ODE:def 1
+    .= q to_power (3*(1/3)) by A1,A2,POWER:33
+    .= q by POWER:25;
+end;
+
+:: Lean GeneralizedCLM.height_pos.
+theorem Th6:
+  for K, b0, t being Real st 0 < b0|^3 - 3*K*t/8 holds
+  0 < GclHeight(K,b0).t
+proof
+  let K, b0, t be Real;
+  assume A1: 0 < b0|^3 - 3*K*t/8;
+  GclHeight(K,b0).t = rpow(b0|^3 - 3*K*t/8,1/3) by Def1;
+  hence thesis by A1,Th4;
+end;
+
+:: Lean GeneralizedCLM.height_pow_three.
+theorem Th7:
+  for K, b0, t being Real st 0 < b0|^3 - 3*K*t/8 holds
+  (GclHeight(K,b0).t)|^3 = b0|^3 - 3*K*t/8
+proof
+  let K, b0, t be Real;
+  assume A1: 0 < b0|^3 - 3*K*t/8;
+  GclHeight(K,b0).t = rpow(b0|^3 - 3*K*t/8,1/3) by Def1;
+  hence thesis by A1,Th4;
+end;
+
+:: Lean GeneralizedCLM.solution_two_eq.
+theorem Th8:
+  for K, b0, t being Real st 0 < K & 0 < b0|^3 - 3*K*t/8 holds
+  odeSolution(2,3*K/(8*b0|^3)).t = 3*K/(8*(GclHeight(K,b0).t)|^3)
+proof
+  let K, b0, t be Real;
+  assume that
+  A1: 0 < K and
+  A2: 0 < b0|^3 - 3*K*t/8;
+  A3: (3*K/(8*b0|^3))" = (8*b0|^3)/(3*K) by XCMPLX_1:213;
+  A4: (8*b0|^3)/(3*K) - t = (8*b0|^3 - t*(3*K))/(3*K) by A1,XCMPLX_1:126;
+  A5: 8*b0|^3 - t*(3*K) = 8*(b0|^3 - 3*K*t/8)
+    .= 8*(GclHeight(K,b0).t)|^3 by A2,Th7;
+  thus odeSolution(2,3*K/(8*b0|^3)).t = ((3*K/(8*b0|^3))" - t)"
+    by PDE_ODE:3
+    .= ((8*b0|^3)/(3*K) - t)" by A3
+    .= ((8*b0|^3 - t*(3*K))/(3*K))" by A4
+    .= ((8*(GclHeight(K,b0).t)|^3)/(3*K))" by A5
+    .= 3*K/(8*(GclHeight(K,b0).t)|^3) by XCMPLX_1:213;
+end;
+
+theorem Th9:
+  0 < Rsqrt 3 & (Rsqrt 3)*(Rsqrt 3) = 3
+proof
+  A1: Rsqrt 3 = sqrt 3 by Def6;
+  then A2: 0 <= Rsqrt 3 & (Rsqrt 3)^2 = 3 by SQUARE_1:def 2;
+  thus 0 < Rsqrt 3 by A2;
+  thus thesis by A2;
+end;
+
+:: Lean GeneralizedCLM.isGreatest_abs_vorticity.
+theorem Th10:
+  for K, b0, t being Real st 0 < K & 0 < GclHeight(K,b0).t holds
+  (Rsqrt 3)*(3*K/(8*(GclHeight(K,b0).t)|^3)) is_greatest_in
+    rng |.xslice(GclVorticity(K,b0),t).|
+proof
+  let K, b0, t be Real;
+  set b = GclHeight(K,b0).t;
+  set f = xslice(GclVorticity(K,b0),t);
+  set s = Rsqrt 3;
+  assume that
+  A1: 0 < K and
+  A2: 0 < b;
+  A3: 0 < s & s*s = 3 by Th9;
+  A4: b|^3 = b^2*b by POLYEQ_2:4
+    .= b*b*b;
+  A5: s*(3*K/(8*b|^3)) = (s*(3*K))/(8*(b*b*b)) by A4,XCMPLX_1:74;
+  A6: dom |.f.| = dom f by VALUED_1:def 11
+    .= REAL by FUNCT_2:def 1;
+  A7: 0 < b*b by A2,XREAL_1:129;
+  A8: for x being Real holds 0 < x^2 + b^2
+  proof
+    let x be Real;
+    0 <= x*x by XREAL_1:63;
+    hence thesis by A7,XREAL_1:34;
+  end;
+  A9: for x being Real holds
+    |.f.|.x = 2*K*|.x.|/((x^2 + b^2)^2)
+  proof
+    let x be Real;
+    A10: 0 < x^2 + b^2 by A8;
+    then A11: 0 < (x^2 + b^2)^2 by XREAL_1:129;
+    thus |.f.|.x = |.f.x.| by VALUED_1:18
+      .= |.GclVorticity(K,b0).(x,t).| by PDE_CAL:def 2
+      .= |.(-(2*K*x))/((x^2 + b^2)^2).| by Def2
+      .= |.-(2*K*x).|/|.(x^2 + b^2)^2.| by COMPLEX1:67
+      .= |.2*K*x.|/|.(x^2 + b^2)^2.| by COMPLEX1:52
+      .= (|.2*K.|*|.x.|)/|.(x^2 + b^2)^2.| by COMPLEX1:65
+      .= (2*K*|.x.|)/|.(x^2 + b^2)^2.| by A1,COMPLEX1:43
+      .= 2*K*|.x.|/((x^2 + b^2)^2) by A11,COMPLEX1:43;
+  end;
+  set x0 = b*s/3;
+  A12: 0 < b*s by A2,A3,XREAL_1:129;
+  then A13: 0 < x0 by XREAL_1:139;
+  A14: x0^2 + b^2 = (s*s)*b*b/9 + b*b
+    .= 3*b*b/9 + b*b by A3
+    .= 4*(b*b)/3;
+  A15: |.f.|.x0 = 2*K*|.x0.|/((x0^2 + b^2)^2) by A9
+    .= 2*K*x0/((x0^2 + b^2)^2) by A13,COMPLEX1:43
+    .= 2*K*x0/((4*(b*b)/3)^2) by A14;
+  A16: 0 < b*b*b by A7,A2,XREAL_1:129;
+  A17: 8*(b*b*b) <> 0 by A16;
+  A18: 0 < (4*(b*b)/3)^2 by A7,XREAL_1:129;
+  (2*K*x0)*(8*(b*b*b)) = (s*(3*K))*((4*(b*b)/3)^2);
+  then A19: 2*K*x0/((4*(b*b)/3)^2) = (s*(3*K))/(8*(b*b*b))
+    by A17,A18,XCMPLX_1:94;
+  x0 in REAL by XREAL_0:def 1;
+  then A20: s*(3*K/(8*b|^3)) in rng |.f.| by A5,A6,A15,A19,FUNCT_1:3;
+  for y being Real st y in rng |.f.| holds y <= s*(3*K/(8*b|^3))
+  proof
+    let y be Real;
+    assume y in rng |.f.|;
+    then consider x being object such that
+    A21: x in dom |.f.| & y = |.f.|.x by FUNCT_1:def 3;
+    reconsider x as Real by A21;
+    set u = |.x.|;
+    A22: y = 2*K*u/((x^2 + b^2)^2) by A9,A21;
+    A23: u*u = u^2
+      .= x^2 by COMPLEX1:75
+      .= x*x;
+    A24: 0 <= u by COMPLEX1:46;
+    0 <= u*u by XREAL_1:63;
+    then 0 <= s*(u*u) by A3,XREAL_1:127;
+    then A25: 0 <= s*(u*u) + 2*(b*u) by A2,A24,XREAL_1:127,XREAL_1:34;
+    0 < 3*s*(b*b) by A3,A7,XREAL_1:129;
+    then A26: 0 < s*(u*u) + 2*(b*u) + 3*s*(b*b) by A25,XREAL_1:34;
+    0 <= (s*u - b)*(s*u - b) by XREAL_1:63;
+    then A27: 0 <= ((s*u - b)*(s*u - b))*(s*(u*u) + 2*(b*u) + 3*s*(b*b))
+      by A26,XREAL_1:127;
+    A28: ((s*u - b)*(s*u - b))*(s*(u*u) + 2*(b*u) + 3*s*(b*b)) =
+      (s*s)*(s*(u*u)*(u*u) + 3*s*(b*b)*(u*u) - 6*(b*b*b)*u)
+      - 3*s*(b*b)*(u*u) + 2*(b*b*b)*u + 3*s*(b*b)*(b*b)
+      .= 3*(s*(u*u)*(u*u) + 3*s*(b*b)*(u*u) - 6*(b*b*b)*u)
+      - 3*s*(b*b)*(u*u) + 2*(b*b*b)*u + 3*s*(b*b)*(b*b) by A3
+      .= 3*s*((u*u + b*b)*(u*u + b*b)) - 16*(b*b*b)*u;
+    A29: 16*(b*b*b)*u <= 3*s*((u*u + b*b)*(u*u + b*b)) by A27,A28,XREAL_1:49;
+    A30: (2*K*u)*(8*(b*b*b)) = K*(16*(b*b*b)*u);
+    A33: x^2 = u*u by A23;
+    A31: (s*(3*K))*((x^2 + b^2)^2) = (s*(3*K))*((u*u + b^2)^2) by A33
+      .= K*(3*s*((u*u + b*b)*(u*u + b*b)));
+    A32: (2*K*u)*(8*(b*b*b)) <= (s*(3*K))*((x^2 + b^2)^2)
+      by A1,A29,A30,A31,XREAL_1:64;
+    0 < x^2 + b^2 by A8;
+    then 0 < (x^2 + b^2)^2 by XREAL_1:129;
+    hence thesis by A5,A16,A22,A32,XREAL_1:102;
+  end;
+  hence thesis by A20,PDE_STR:def 5;
+end;
+
+:: Lean GeneralizedCLM.vorticity_eq_profile.
+theorem Th11:
+  for K, b0, x, t being Real st 0 < K & t < 8*b0|^3/(3*K) holds
+  GclVorticity(K,b0).(x,t) = (8*b0|^3/(3*K) - t)" *
+    GclProfile(K,x/rpow(8*b0|^3/(3*K) - t,1/3))
+proof
+  let K, b0, x, t be Real;
+  assume that
+  A1: 0 < K and
+  A2: t < 8*b0|^3/(3*K);
+  set T = 8*b0|^3/(3*K);
+  set tau = T - t;
+  set r = rpow(tau,1/3);
+  set bt = rpow(3*K/8,1/3);
+  set xi = x/r;
+  set b = GclHeight(K,b0).t;
+  A3: 0 < tau by A2,XREAL_1:50;
+  A4: 0 < 3*K/8 by A1,XREAL_1:139;
+  A5: r = tau to_power (1/3) & 0 < r & r|^3 = tau by A3,Th4;
+  A6: bt = (3*K/8) to_power (1/3) by A4,Th4;
+  A7: 0 < 3*K by A1,XREAL_1:129;
+  A8: T*(3*K) = 8*b0|^3 by A7,XCMPLX_1:87;
+  A9: b0|^3 - 3*K*t/8 = (3*K/8)*tau by A8;
+  A10: 0 < (3*K/8)*tau by A3,A4,XREAL_1:129;
+  A11: b = rpow((3*K/8)*tau,1/3) by A9,Def1
+    .= ((3*K/8)*tau) to_power (1/3) by A10,Th4
+    .= bt*r by A3,A4,A5,A6,POWER:30;
+  A12: x = xi*r by A5,XCMPLX_1:87;
+  A13: r*r*r = r^2*r
+    .= r|^3 by POLYEQ_2:4
+    .= tau by A5;
+  A14: GclVorticity(K,b0).(x,t) = (-(2*K*x))/((x^2 + b^2)^2) by Def2
+    .= (-(2*K*(xi*r)))/(((xi*r)^2 + (bt*r)^2)^2) by A11,A12
+    .= ((-(2*K*xi))*r)/(((r*r*r)*((xi^2 + bt^2)^2))*r)
+    .= (-(2*K*xi))/((r*r*r)*((xi^2 + bt^2)^2)) by A5,XCMPLX_1:91
+    .= (-(2*K*xi))/(tau*((xi^2 + bt^2)^2)) by A13
+    .= tau"*((-(2*K*xi))/((xi^2 + bt^2)^2)) by XCMPLX_1:220;
+  thus thesis by A14,Def5;
+end;
+
+:: Lean GeneralizedCLM.profile_sqrt.
+theorem Th12:
+  for xi being Real holds
+  GclProfile(Rsqrt(3/8),xi) =
+    (-(2*(Rsqrt(3/8))*xi))/((xi^2 + (Rsqrt(3/8))^2)^2)
+proof
+  let xi be Real;
+  set q = Rsqrt(3/8);
+  A1: q = sqrt(3/8) by Def6;
+  then A2: 0 <= q & q^2 = 3/8 by SQUARE_1:def 2;
+  then A3: 0 < q;
+  A4: q|^3 = q^2*q by POLYEQ_2:4
+    .= 3*q/8 by A2;
+  A5: rpow(3*q/8,1/3) = q by A3,A4,Th5;
+  thus GclProfile(q,xi) = (-(2*q*xi))/((xi^2 + (rpow(3*q/8,1/3))^2)^2)
+    by Def5
+    .= (-(2*q*xi))/((xi^2 + q^2)^2) by A5;
+end;

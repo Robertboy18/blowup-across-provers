@@ -1,0 +1,285 @@
+:: The level-0 ODE u' = u^p of PDEAtlas (LeanPDE, BlowupZoo 5fc473b5):
+:: PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean
+:: (constantBlowUp, tendsto_constantBlowUp_atTop, odeBlowUpTime,
+:: odeSolution, tendsto_odeSolution, odeBlowUpTime_two, odeSolution_two),
+:: with Mathlib's real power Real.rpow and the filter limit
+:: Tendsto f (nhdsWithin T (Set.Iio T)) atTop.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, NAT_1, FINSEQ_1, FINSEQ_2, POWER, SIN_COS, EUCLID,
+   PDE_ODE;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ORDINAL1, NUMBERS, XCMPLX_0, XXREAL_0,
+   XREAL_0, COMPLEX1, REAL_1, NAT_1, RELAT_1, FUNCT_1, RELSET_1, PARTFUN1,
+   FUNCT_2, VALUED_0, VALUED_1, FINSEQ_1, FINSEQ_2, POWER, SIN_COS, EUCLID;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, VALUED_0, VALUED_1, NAT_1,
+   FINSEQ_2, POWER, SIN_COS, EUCLID;
+ registrations XREAL_0, NAT_1, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, XXREAL_0, SIN_COS, EUCLID, POWER;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ equalities XCMPLX_0, SIN_COS;
+ theorems XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1, FUNCT_2, POWER,
+   SIN_COS;
+ schemes FUNCT_2;
+
+begin
+
+scheme OdeLambda {F(Real) -> Real}:
+  ex G being Function of REAL,REAL st for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,REAL such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+:: Mathlib's real power Real.rpow x y (x ^ y for real x, y):
+:: exp(log x * y) for 0 < x, which is x to_power y;
+:: exp(log x * y) * cos(y * pi) for x < 0, where log x = log |x|;
+:: 1 for x = 0 and y = 0, and 0 for x = 0 and y <> 0.
+definition
+  let x, y be Real;
+  func rpow(x,y) -> Real equals
+  :Def1:
+  x to_power y if 0 < x,
+  ((-x) to_power y) * cos(y*PI) if x < 0,
+  1 if x = 0 & y = 0
+  otherwise 0;
+  coherence;
+  consistency;
+end;
+
+:: Lean odeBlowUpTime p u0 = u0 ^ (1 - p) / (p - 1).
+definition
+  let p, u0 be Real;
+  func odeBlowUpTime(p,u0) -> Real equals
+  :Def2:
+  rpow(u0,1-p)/(p-1);
+  coherence;
+end;
+
+:: Lean odeSolution p u0 t = ((p - 1) * (odeBlowUpTime p u0 - t)) ^
+:: (-1 / (p - 1)), as the function of t.
+definition
+  let p, u0 be Real;
+  func odeSolution(p,u0) -> Function of REAL,REAL means
+  :Def3:
+  for t being Real holds
+  it.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1));
+  existence
+  proof
+    deffunc F(Real) = rpow((p-1)*(odeBlowUpTime(p,u0) - $1),-1/(p-1));
+    consider G being Function of REAL,REAL such that
+    A1: for t being Real holds G.t = F(t) from OdeLambda;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,REAL such that
+    A1: for t being Real holds
+      f1.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1)) and
+    A2: for t being Real holds
+      f2.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1));
+    for t being Element of REAL holds f1.t = f2.t
+    proof
+      let t be Element of REAL;
+      thus f1.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1)) by A1
+        .= f2.t by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: Lean constantBlowUp p T x t = ((p - 1) * (T - t)) ^ (-1 / (p - 1)) for
+:: x in R^n (EuclideanSpace R (Fin n), here the n-tuples REAL n), as the
+:: function of t.
+definition
+  let n be Nat, p, T be Real, x be Element of REAL n;
+  func constantBlowUp(p,T,x) -> Function of REAL,REAL means
+  :Def4:
+  for t being Real holds it.t = rpow((p-1)*(T-t),-1/(p-1));
+  existence
+  proof
+    deffunc F(Real) = rpow((p-1)*(T-$1),-1/(p-1));
+    consider G being Function of REAL,REAL such that
+    A1: for t being Real holds G.t = F(t) from OdeLambda;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,REAL such that
+    A1: for t being Real holds f1.t = rpow((p-1)*(T-t),-1/(p-1)) and
+    A2: for t being Real holds f2.t = rpow((p-1)*(T-t),-1/(p-1));
+    for t being Element of REAL holds f1.t = f2.t
+    proof
+      let t be Element of REAL;
+      thus f1.t = rpow((p-1)*(T-t),-1/(p-1)) by A1
+        .= f2.t by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: Lean Filter.Tendsto f (nhdsWithin T (Set.Iio T)) Filter.atTop: for every
+:: M, M <= f s for all s < T close enough to T.
+definition
+  let f be Function of REAL,REAL, T be Real;
+  pred f tends_to_infty_from_left_at T means
+  :Def5:
+  for M being Real ex l being Real st l < T &
+  for s being Real st l < s & s < T holds M <= f.s;
+end;
+
+:: Real.rpow_neg_one.
+theorem Th1:
+  for x being Real holds rpow(x,-1) = x"
+proof
+  let x be Real;
+  per cases by XXREAL_0:1;
+  suppose
+    A1: 0 < x;
+    hence rpow(x,-1) = x to_power (-1) by Def1
+      .= 1/(x to_power 1) by A1,POWER:28
+      .= 1/x by POWER:25
+      .= x";
+  end;
+  suppose
+    A1: x < 0;
+    then A2: 0 < -x by XREAL_1:58;
+    A4: (-1)*PI = -PI;
+    A3: cos((-1)*PI) = cos(-PI) by A4
+      .= cos(PI) by SIN_COS:31
+      .= -1 by SIN_COS:77;
+    thus rpow(x,-1) = ((-x) to_power (-1)) * cos((-1)*PI) by A1,Def1
+      .= (1/((-x) to_power 1)) * (-1) by A2,A3,POWER:28
+      .= (1/(-x)) * (-1) by POWER:25
+      .= (-x)" * (-1)
+      .= (-(x")) * (-1) by XCMPLX_1:222
+      .= x";
+  end;
+  suppose
+    A1: x = 0;
+    hence rpow(x,-1) = 0 by Def1
+      .= x" by A1,XCMPLX_1:202;
+  end;
+end;
+
+:: Lean odeBlowUpTime_two.
+theorem Th2:
+  for u0 being Real holds odeBlowUpTime(2,u0) = u0"
+proof
+  let u0 be Real;
+  thus odeBlowUpTime(2,u0) = rpow(u0,1-2)/(2-1) by Def2
+    .= rpow(u0,-1)
+    .= u0" by Th1;
+end;
+
+:: Lean odeSolution_two.
+theorem Th3:
+  for u0, t being Real holds odeSolution(2,u0).t = (u0" - t)"
+proof
+  let u0, t be Real;
+  A1: (2-1)*(odeBlowUpTime(2,u0) - t) = odeBlowUpTime(2,u0) - t
+    .= u0" - t by Th2;
+  thus odeSolution(2,u0).t
+    = rpow((2-1)*(odeBlowUpTime(2,u0) - t),-1/(2-1)) by Def3
+    .= rpow(u0" - t,-1) by A1
+    .= (u0" - t)" by Th1;
+end;
+
+:: Lean tendsto_constantBlowUp_atTop.
+theorem Th4:
+  for n being Nat, p being Real st 1 < p holds
+  for T being Real, x being Element of REAL n holds
+  constantBlowUp(p,T,x) tends_to_infty_from_left_at T
+proof
+  let n be Nat, p be Real;
+  assume A1: 1 < p;
+  let T be Real, x be Element of REAL n;
+  set f = constantBlowUp(p,T,x);
+  A2: 0 < p - 1 by A1,XREAL_1:50;
+  set a = 1/(p-1);
+  A3: 0 < a by A2,XREAL_1:139;
+  let M be Real;
+  per cases;
+  suppose
+    A4: M <= 0;
+    take l = T - 1;
+    thus l < T by XREAL_1:146;
+    let s be Real;
+    assume l < s & s < T;
+    then 0 < T - s by XREAL_1:50;
+    then A5: 0 < (p-1)*(T-s) by A2,XREAL_1:129;
+    f.s = rpow((p-1)*(T-s),-1/(p-1)) by Def4
+      .= ((p-1)*(T-s)) to_power (-1/(p-1)) by A5,Def1;
+    then 0 < f.s by A5,POWER:34;
+    hence M <= f.s by A4,XXREAL_0:2;
+  end;
+  suppose
+    A4: 0 < M;
+    set b0 = (1/M) to_power (p-1);
+    A5: 0 < 1/M by A4,XREAL_1:139;
+    then A6: 0 < b0 by POWER:34;
+    set l = T - b0/(p-1);
+    take l;
+    0 < b0/(p-1) by A2,A6,XREAL_1:139;
+    hence l < T by XREAL_1:44;
+    let s be Real;
+    assume A7: l < s & s < T;
+    set q = (p-1)*(T-s);
+    0 < T - s by A7,XREAL_1:50;
+    then A8: 0 < q by A2,XREAL_1:129;
+    T - s < T - l by A7,XREAL_1:15;
+    then T - s < b0/(p-1);
+    then (T-s)*(p-1) < (b0/(p-1))*(p-1) by A2,XREAL_1:68;
+    then A9: q < b0 by A2,XCMPLX_1:87;
+    A10: q to_power a < b0 to_power a by A3,A8,A9,POWER:37;
+    A11: (p-1)*a = 1 by A2,XCMPLX_1:106;
+    A12: b0 to_power a = (1/M) to_power ((p-1)*a) by A5,POWER:33
+      .= 1/M by A11,POWER:25;
+    A13: 0 < q to_power a by A8,POWER:34;
+    A14: -1/(p-1) = -a;
+    A15: f.s = rpow(q,-1/(p-1)) by Def4
+      .= q to_power (-1/(p-1)) by A8,Def1
+      .= q to_power (-a) by A14
+      .= 1/(q to_power a) by A8,POWER:28;
+    1/(1/M) < 1/(q to_power a) by A10,A12,A13,XREAL_1:76;
+    then M < f.s by A15,XCMPLX_1:56;
+    hence M <= f.s;
+  end;
+end;
+
+:: Lean tendsto_odeSolution, from tendsto_constantBlowUp_atTop (n := 0).
+theorem Th5:
+  for p, u0 being Real st 1 < p holds
+  odeSolution(p,u0) tends_to_infty_from_left_at odeBlowUpTime(p,u0)
+proof
+  let p, u0 be Real;
+  assume A1: 1 < p;
+  set T = odeBlowUpTime(p,u0);
+  set x = the Element of REAL 0;
+  for t being Element of REAL holds odeSolution(p,u0).t =
+    constantBlowUp(p,T,x).t
+  proof
+    let t be Element of REAL;
+    thus odeSolution(p,u0).t = rpow((p-1)*(T - t),-1/(p-1)) by Def3
+      .= constantBlowUp(p,T,x).t by Def4;
+  end;
+  then odeSolution(p,u0) = constantBlowUp(p,T,x) by FUNCT_2:63;
+  hence thesis by A1,Th4;
+end;

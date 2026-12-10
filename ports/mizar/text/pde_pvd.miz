@@ -1,0 +1,2268 @@
+:: The principal value of the Hilbert transform of the derivative of the
+:: Poisson kernel, -(2 e y)/(e^2 + y^2)^2 (LeanPDE
+:: HilbertTransform/RealPair/Poisson/Derivative.lean,
+:: hasHilbertPV_deriv_poisson), and of the GeneralizedCLM vorticity and its
+:: translates (LeanPDE GeneralizedCLM/Blowup.lean, hasHilbertPV,
+:: hasHilbertPV_translate).
+
+environ
+ vocabularies NUMBERS, XXREAL_2, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1,
+   FUNCT_2, PARTFUN1, MEMBERED, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1,
+   ARYTM_3, CARD_1, REAL_1, VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, STRUCT_0,
+   SEQ_1, SEQ_2, ORDINAL2, FDIFF_1, FCONT_1, FUNCOP_1, XXREAL_1, SQUARE_1,
+   SIN_COS, SIN_COS9, RCOMP_1, LIMFUNC1, INTEGRA1, INTEGRA5, INTEGR10,
+   INTEGR25, PROB_1, MEASURE1, MEASURE6, MESFUNC1, MESFUNC5, MEASUR12, NAT_1,
+   NEWTON, POWER, PREPOWER, TAYLOR_1, JGRAPH_2, REALSET1, PDE_CAL, PDE_HIL,
+   PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL, PDE_ISQ;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, MEMBERED,
+   XXREAL_3, XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, NAT_1, RELAT_1,
+   FUNCT_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, BINOP_1, VALUED_0,
+   VALUED_1, STRUCT_0, SEQ_1, COMSEQ_2, SEQ_2, XXREAL_1, RCOMP_1, FCONT_1,
+   SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, RFUNCT_1, RFUNCT_2, LIMFUNC1,
+   FDIFF_1, SIN_COS9, INTEGRA1, INTEGRA5, INTEGR10, INTEGR25, PROB_1,
+   MEASURE1, SUPINF_2, MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C,
+   LPSPACC1, TAYLOR_1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2, VALUED_0,
+   VALUED_1, COMPLEX1, NAT_1, STRUCT_0, SEQ_1, SEQ_2, SEQM_3, COMSEQ_2,
+   PARTFUN2, RFUNCT_1, RFUNCT_2, XXREAL_1, XXREAL_2, XXREAL_3, RCOMP_1,
+   FCONT_1, SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, SIN_COS4, SIN_COS9,
+   LIMFUNC1, FDIFF_1, INTEGRA1, INTEGRA2, INTEGRA5, INTEGR10, INTEGR25,
+   PROB_1, MEASURE1, SUPINF_1, SUPINF_2, MESFUNC1, MESFUNC2, MESFUNC5,
+   MESFUNC6, MEASUR12, MESFUN6C, LPSPACC1, EXTREAL1, TAYLOR_1, PDE_CAL,
+   PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, BINOP_2, ZFMISC_1, STRUCT_0,
+   SQUARE_1, RCOMP_1, RCOMP_3, FDIFF_1, FCONT_1, FUNCOP_1, SEQ_1, SEQ_2,
+   SEQ_4, XXREAL_1, NAT_1, SIN_COS, SIN_COS9, LEIBNIZ1, FCONT_3, INTEGRA1,
+   MEASURE1, MEASUR12, RFUNCT_2, NEWTON, PREPOWER, POWER;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions TARSKI, PDE_CAL, PDE_HIL;
+ equalities XCMPLX_0, BINOP_1, SQUARE_1, SUBSET_1, SIN_COS9, LIMFUNC1;
+ theorems TARSKI, XBOOLE_0, XBOOLE_1, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0,
+   XREAL_1, COMPLEX1, ABSVALUE, RELAT_1, FUNCT_1, FUNCT_2, PARTFUN1, XXREAL_1,
+   SQUARE_1, FDIFF_1, FCONT_1, VALUED_0, VALUED_1, RFUNCT_2, LIMFUNC1,
+   SIN_COS9, LEIBNIZ1, COMPTRIG, INTEGRA5, INTEGRA7, INTEGR10, INTEGR25,
+   MESFUN15, MESFUN14, MESFUNC5, MESFUNC6, SUPINF_2, XXREAL_3, POLYEQ_2,
+   FDIFF_2, TAYLOR_1, MOEBIUS3, INTEGRA6, PROB_1, RFUNCT_1, MEASUR12, PDE_HIL,
+   PDE_ISQ, PDE_CAL, PDE_STR, PDE_GCL, PDE_GCD, PDE_GCH;
+ schemes FUNCT_2, PDE_GCL;
+
+begin
+
+:: Partial fractions of the principal value integrand f(x - t)/t, times
+:: (x^2 + e^2)^2.
+theorem Th1:
+  for e, x, t being Real st 0 < e & t <> 0 holds
+  (x^2 + e^2)^2*((-(2*e*(x - t)))/((e^2 + (x - t)^2)^2)/t) =
+    (-(2*e*x))/t + (2*e*x*(t - x) - 2*e*x^2)/((t - x)^2 + e^2)
+    + (2*e*x*(x^2 + e^2)*(t - x) + 2*e*e^2*(x^2 + e^2))/
+      (((t - x)^2 + e^2)^2)
+proof
+  let e, x, t be Real;
+  assume that
+  A1: 0 < e and
+  A2: t <> 0;
+  set u = t - x;
+  set Q = u^2 + e^2;
+  set N = x^2 + e^2;
+  set a = -(2*e*x);
+  set b = 2*e*x*u - 2*e*x^2;
+  set c = 2*e*x*N*u + 2*e*e^2*N;
+  A3: 0 < e*e by A1,XREAL_1:129;
+  0 <= u*u by XREAL_1:63;
+  then A4: 0 < Q by A3,XREAL_1:34;
+  then A5: 0 < Q*Q by XREAL_1:129;
+  A6: Q^2 <> 0 by A5;
+  A13: t*Q <> 0 by A2,A4,XCMPLX_1:6;
+  A7: e^2 + (x - t)^2 = Q;
+  A8: -(2*e*(x - t)) = 2*e*u;
+  A9: a/t = (a*Q^2)/(t*Q^2) by A6,XCMPLX_1:91;
+  A10: b/Q = (b*(t*Q))/(Q*(t*Q)) by A13,XCMPLX_1:91
+    .= (b*(t*Q))/(t*Q^2);
+  A11: c/Q^2 = (c*t)/(Q^2*t) by A2,XCMPLX_1:91
+    .= (c*t)/(t*Q^2);
+  A12: a/t + b/Q = (a*Q^2 + b*(t*Q))/(t*Q^2) by A9,A10,XCMPLX_1:62;
+  A14: a/t + b/Q + c/Q^2 = (a*Q^2 + b*(t*Q) + c*t)/(t*Q^2)
+    by A11,A12,XCMPLX_1:62;
+  A15: a*Q^2 + b*(t*Q) + c*t = N^2*(2*e*u);
+  N^2*((-(2*e*(x - t)))/((e^2 + (x - t)^2)^2)/t)
+    = N^2*((2*e*u)/(Q^2)/t) by A7,A8
+    .= N^2*((2*e*u)/(Q^2*t)) by XCMPLX_1:78
+    .= (N^2*(2*e*u))/(Q^2*t) by XCMPLX_1:74
+    .= (a*Q^2 + b*(t*Q) + c*t)/(t*Q^2) by A15;
+  hence thesis by A14;
+end;
+
+:: The logarithmic part of the primitive: t |-> ln((t - x)^2 + e^2).
+theorem Th2:
+  for e, x, t being Real, Q being Function of REAL,REAL st 0 < e &
+  (for s being Real holds Q.s = (s - x)^2 + e^2) holds
+  0 < Q.t & Q is_differentiable_in t & diff(Q,t) = 2*(t - x) &
+  ln*Q is_differentiable_in t &
+  diff(ln*Q,t) = 2*(t - x)/((t - x)^2 + e^2)
+proof
+  let e, x, t be Real, Q be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds Q.s = (s - x)^2 + e^2;
+  set h = AffineMap(1,-x);
+  set k = AffineMap(0,e^2);
+  A3: dom h = REAL & dom k = REAL by FUNCT_2:def 1;
+  consider r1 being Real such that A23: r1 = 1;
+  consider p1 being Real such that A24: p1 = -x;
+  consider r0 being Real such that A25: r0 = 0;
+  consider p0 being Real such that A26: p0 = e^2;
+  A4: for s being Real st s in [#]REAL holds h.s = r1*s + p1
+  proof
+    let s be Real;
+    assume s in [#]REAL;
+    thus h.s = 1*s + -x by FCONT_1:def 4
+      .= r1*s + p1 by A23,A24;
+  end;
+  A5: for s being Real st s in [#]REAL holds k.s = r0*s + p0
+  proof
+    let s be Real;
+    assume s in [#]REAL;
+    thus k.s = 0*s + e^2 by FCONT_1:def 4
+      .= r0*s + p0 by A25,A26;
+  end;
+  A6: h is_differentiable_on [#]REAL &
+    for s being Real st s in [#]REAL holds (h`|[#]REAL).s = r1
+    by A3,A4,FDIFF_1:23;
+  A7: k is_differentiable_on [#]REAL &
+    for s being Real st s in [#]REAL holds (k`|[#]REAL).s = r0
+    by A3,A5,FDIFF_1:23;
+  A8: t in [#]REAL by XREAL_0:def 1;
+  for s being Real st s in [#]REAL holds h is_differentiable_in s
+    by A6,FDIFF_1:9;
+  then A9: h is_differentiable_in t by A8;
+  for s being Real st s in [#]REAL holds k is_differentiable_in s
+    by A7,FDIFF_1:9;
+  then A10: k is_differentiable_in t by A8;
+  A11: diff(h,t) = (h`|[#]REAL).t by A6,A8,FDIFF_1:def 7
+    .= 1 by A6,A8,A23;
+  A12: diff(k,t) = (k`|[#]REAL).t by A7,A8,FDIFF_1:def 7
+    .= 0 by A7,A8,A25;
+  A13: h(#)h is_differentiable_in t &
+    diff(h(#)h,t) = (h.t)*diff(h,t) + (h.t)*diff(h,t) by A9,FDIFF_1:16;
+  A14: h.t = 1*t + -x by FCONT_1:def 4;
+  set G = h(#)h + k;
+  A15: G is_differentiable_in t &
+    diff(G,t) = diff(h(#)h,t) + diff(k,t) by A10,A13,FDIFF_1:13;
+  for s being Element of REAL holds Q.s = G.s
+  proof
+    let s be Element of REAL;
+    A16: dom G = REAL by FUNCT_2:def 1;
+    thus G.s = (h(#)h).s + k.s by A16,VALUED_1:def 1
+      .= h.s*h.s + k.s by VALUED_1:5
+      .= (1*s + -x)*h.s + k.s by FCONT_1:def 4
+      .= (1*s + -x)*(1*s + -x) + k.s by FCONT_1:def 4
+      .= (1*s + -x)*(1*s + -x) + (0*s + e^2) by FCONT_1:def 4
+      .= (s - x)^2 + e^2
+      .= Q.s by A2;
+  end;
+  then A17: Q = G by FUNCT_2:63;
+  0 < e*e by A1,XREAL_1:129;
+  then A18: 0 < (t - x)^2 + e^2 by XREAL_1:63,XREAL_1:34;
+  hence A19: 0 < Q.t by A2;
+  thus Q is_differentiable_in t by A15,A17;
+  thus A20: diff(Q,t) = 2*(t - x) by A11,A12,A13,A14,A15,A17;
+  Q.t in ].0,+infty.[ by A19,XXREAL_1:235;
+  then A21: Q.t in right_open_halfline(0) by LIMFUNC1:def 3;
+  then A22: ln is_differentiable_in Q.t & diff(ln,Q.t) = 1/(Q.t)
+    by A19,TAYLOR_1:18;
+  hence ln*Q is_differentiable_in t by A15,A17,FDIFF_2:13;
+  thus diff(ln*Q,t) = diff(ln,Q.t)*diff(Q,t) by A15,A17,A22,FDIFF_2:13
+    .= (1/(Q.t))*(2*(t - x)) by A20,A22
+    .= (2*(t - x))/(Q.t) by XCMPLX_1:99
+    .= 2*(t - x)/((t - x)^2 + e^2) by A2;
+end;
+
+:: The arctan part of the primitive: t |-> arctan((t - x)/e).
+theorem Th3:
+  for e, x, t being Real, g being Function of REAL,REAL st 0 < e &
+  (for s being Real holds g.s = arctan((s - x)/e)) holds
+  g is_differentiable_in t & diff(g,t) = e/((t - x)^2 + e^2)
+proof
+  let e, x, t be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds g.s = arctan((s - x)/e);
+  set f = xslice(StrVelocity(1,e),0);
+  A3: StrHeight(1,e,0) = e - 1*0/2 by PDE_STR:def 1
+    .= e;
+  A4: for s being Real holds g.s = f.(s - x)
+  proof
+    let s be Real;
+    thus f.(s - x) = StrVelocity(1,e).(s - x,0) by PDE_CAL:def 2
+      .= 1*arctan((s - x)/StrHeight(1,e,0)) by PDE_STR:def 3
+      .= g.s by A2,A3;
+  end;
+  f has_ederiv_at
+    1*StrHeight(1,e,0)/((t - x)^2 + StrHeight(1,e,0)^2),t - x
+    by A1,A3,PDE_STR:3;
+  then g has_ederiv_at 1*e/((t - x)^2 + e^2),t by A3,A4,PDE_GCD:11;
+  hence thesis by PDE_CAL:2;
+end;
+
+theorem Th4:
+  for a, b, t being Real holds
+  AffineMap(a,b) is_differentiable_in t & diff(AffineMap(a,b),t) = a
+proof
+  let a, b, t be Real;
+  set h = AffineMap(a,b);
+  consider r1 being Real such that A1: r1 = a;
+  consider p1 being Real such that A2: p1 = b;
+  A3: dom h = REAL by FUNCT_2:def 1;
+  A4: for s being Real st s in [#]REAL holds h.s = r1*s + p1
+  proof
+    let s be Real;
+    assume s in [#]REAL;
+    thus h.s = a*s + b by FCONT_1:def 4
+      .= r1*s + p1 by A1,A2;
+  end;
+  A5: h is_differentiable_on [#]REAL &
+    for s being Real st s in [#]REAL holds (h`|[#]REAL).s = r1
+    by A3,A4,FDIFF_1:23;
+  A6: t in [#]REAL by XREAL_0:def 1;
+  for s being Real st s in [#]REAL holds h is_differentiable_in s
+    by A5,FDIFF_1:9;
+  hence h is_differentiable_in t by A6;
+  thus diff(h,t) = (h`|[#]REAL).t by A5,A6,FDIFF_1:def 7
+    .= a by A1,A5,A6;
+end;
+
+:: The rational part of the primitive: t |-> (a*t + b)/((t - x)^2 + e^2).
+theorem Th5:
+  for e, x, t, a, b being Real, g being Function of REAL,REAL st 0 < e &
+  (for s being Real holds g.s = (a*s + b)/((s - x)^2 + e^2)) holds
+  g is_differentiable_in t &
+  diff(g,t) = (a*((t - x)^2 + e^2) - 2*(t - x)*(a*t + b))/
+    (((t - x)^2 + e^2)^2)
+proof
+  let e, x, t, a, b be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds g.s = (a*s + b)/((s - x)^2 + e^2);
+  deffunc F(Real) = ($1 - x)^2 + e^2;
+  deffunc G(Real) = 1/$1;
+  consider Q being Function of REAL,REAL such that
+  A3: for s being Real holds Q.s = F(s) from PDE_GCL:sch 1;
+  consider V being Function of REAL,REAL such that
+  A4: for z being Real holds V.z = G(z) from PDE_GCL:sch 1;
+  A5: 0 < Q.t & Q is_differentiable_in t & diff(Q,t) = 2*(t - x)
+    by A1,A3,Th2;
+  V has_ederiv_at -(1/(Q.t*Q.t)),Q.t by A4,A5,PDE_CAL:10;
+  then A7: V is_differentiable_in Q.t & diff(V,Q.t) = -(1/(Q.t*Q.t))
+    by PDE_CAL:2;
+  A8: V*Q is_differentiable_in t &
+    diff(V*Q,t) = diff(V,Q.t)*diff(Q,t) by A5,A7,FDIFF_2:13;
+  set h = AffineMap(a,b);
+  A9: h is_differentiable_in t & diff(h,t) = a by Th4;
+  set G = h (#) (V*Q);
+  A10: G is_differentiable_in t &
+    diff(G,t) = ((V*Q).t)*diff(h,t) + (h.t)*diff(V*Q,t)
+    by A8,A9,FDIFF_1:16;
+  A11: for s being Real holds (V*Q).s = 1/((s - x)^2 + e^2)
+  proof
+    let s be Real;
+    s in REAL by XREAL_0:def 1;
+    hence (V*Q).s = V.(Q.s) by FUNCT_2:15
+      .= 1/(Q.s) by A4
+      .= 1/((s - x)^2 + e^2) by A3;
+  end;
+  for s being Element of REAL holds g.s = G.s
+  proof
+    let s be Element of REAL;
+    thus G.s = h.s*((V*Q).s) by VALUED_1:5
+      .= (a*s + b)*((V*Q).s) by FCONT_1:def 4
+      .= (a*s + b)*(1/((s - x)^2 + e^2)) by A11
+      .= (a*s + b)/((s - x)^2 + e^2) by XCMPLX_1:99
+      .= g.s by A2;
+  end;
+  then A12: g = G by FUNCT_2:63;
+  thus g is_differentiable_in t by A10,A12;
+  set q = (t - x)^2 + e^2;
+  set w = 1/q;
+  A13: Q.t = q by A3;
+  A14: q*w = 1 by A5,A13,XCMPLX_1:106;
+  A15: 1/(Q.t*Q.t) = w*w by A13,XCMPLX_1:102;
+  A16: h.t = a*t + b by FCONT_1:def 4;
+  A17: (V*Q).t = w by A11;
+  A18: (a*q - 2*(t - x)*(a*t + b))/(q^2) =
+    (a*q - 2*(t - x)*(a*t + b))*(1/(q*q)) by XCMPLX_1:99
+    .= (a*q - 2*(t - x)*(a*t + b))*(w*w) by XCMPLX_1:102;
+  thus diff(g,t) = w*a + (a*t + b)*((-(w*w))*(2*(t - x)))
+    by A5,A7,A8,A9,A10,A12,A15,A16,A17
+    .= (a*(q*w))*w - 2*(t - x)*(a*t + b)*(w*w) by A14
+    .= (a*q - 2*(t - x)*(a*t + b))/(q^2) by A18;
+end;
+
+:: ln |t| has the derivative 1/t at t <> 0.
+theorem Th6:
+  for t being Real, g being Function of REAL,REAL st t <> 0 &
+  (for s being Real holds g.s = ln.(|.s.|)) holds
+  g is_differentiable_in t & diff(g,t) = 1/t
+proof
+  let t be Real, g be Function of REAL,REAL;
+  assume that
+  A1: t <> 0 and
+  A2: for s being Real holds g.s = ln.(|.s.|);
+  per cases by A1,XXREAL_0:1;
+  suppose A3: 0 < t;
+    t in ].0,+infty.[ by A3,XXREAL_1:235;
+    then t in right_open_halfline(0) by LIMFUNC1:def 3;
+    then A4: ln is_differentiable_in t & diff(ln,t) = 1/t by A3,TAYLOR_1:18;
+    for s being Real st s in ].t-t,t+t.[ holds g.s = ln.s
+    proof
+      let s be Real;
+      assume s in ].t-t,t+t.[;
+      then t - t < s by XXREAL_1:4;
+      then |.s.| = s by COMPLEX1:43;
+      hence g.s = ln.s by A2;
+    end;
+    then g has_ederiv_at diff(ln,t),t by A3,A4,PDE_GCD:1;
+    hence thesis by A4,PDE_CAL:2;
+  end;
+  suppose A3: t < 0;
+    set h = AffineMap(-1,0);
+    A4: h is_differentiable_in t & diff(h,t) = -1 by Th4;
+    A5: h.t = (-1)*t + 0 by FCONT_1:def 4;
+    A6: 0 < -t by A3;
+    then -t in ].0,+infty.[ by XXREAL_1:235;
+    then h.t in right_open_halfline(0) by A5,LIMFUNC1:def 3;
+    then A7: ln is_differentiable_in h.t & diff(ln,h.t) = 1/(h.t)
+      by A5,A6,TAYLOR_1:18;
+    A8: ln*h is_differentiable_in t &
+      diff(ln*h,t) = diff(ln,h.t)*diff(h,t) by A4,A7,FDIFF_2:13;
+    for s being Real st s in ].t-(-t),t+(-t).[ holds g.s = (ln*h).s
+    proof
+      let s be Real;
+      assume s in ].t-(-t),t+(-t).[;
+      then s < t + (-t) by XXREAL_1:4;
+      then A9: |.s.| = -s by ABSVALUE:30;
+      A10: h.s = (-1)*s + 0 by FCONT_1:def 4;
+      s in REAL by XREAL_0:def 1;
+      then s in dom h by FUNCT_2:def 1;
+      then (ln*h).s = ln.(h.s) by FUNCT_1:13
+        .= ln.(|.s.|) by A9,A10;
+      hence g.s = (ln*h).s by A2;
+    end;
+    then A11: g has_ederiv_at diff(ln*h,t),t by A6,A8,PDE_GCD:1;
+    A12: diff(ln*h,t) = (1/(-t))*(-1) by A4,A5,A7,A8
+      .= (-1)/(-t) by XCMPLX_1:99
+      .= 1/t by XCMPLX_1:191;
+    thus thesis by A11,A12,PDE_CAL:2;
+  end;
+end;
+
+:: A primitive of (x^2 + e^2)^2 times the principal value integrand
+:: f(x - t)/t away from t = 0.
+theorem Th7:
+  for e, x, t being Real, P being Function of REAL,REAL st 0 < e & t <> 0 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  P is_differentiable_in t &
+  diff(P,t) = (x^2 + e^2)^2*((-(2*e*(x - t)))/((e^2 + (x - t)^2)^2)/t)
+proof
+  let e, x, t be Real, P be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: t <> 0 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  set N = x^2 + e^2;
+  set a = e*N;
+  set b = (-2)*x*e*N;
+  deffunc F1(Real) = ln.(|.$1.|);
+  deffunc F2(Real) = ($1 - x)^2 + e^2;
+  deffunc F3(Real) = ln.(($1 - x)^2 + e^2);
+  deffunc F4(Real) = arctan(($1 - x)/e);
+  deffunc F5(Real) = (a*$1 + b)/(($1 - x)^2 + e^2);
+  consider L being Function of REAL,REAL such that
+  A4: for s being Real holds L.s = F1(s) from PDE_GCL:sch 1;
+  consider Q being Function of REAL,REAL such that
+  A5: for s being Real holds Q.s = F2(s) from PDE_GCL:sch 1;
+  consider LQ being Function of REAL,REAL such that
+  A6: for s being Real holds LQ.s = F3(s) from PDE_GCL:sch 1;
+  consider A being Function of REAL,REAL such that
+  A7: for s being Real holds A.s = F4(s) from PDE_GCL:sch 1;
+  consider W being Function of REAL,REAL such that
+  A8: for s being Real holds W.s = F5(s) from PDE_GCL:sch 1;
+  A9: L is_differentiable_in t & diff(L,t) = 1/t by A2,A4,Th6;
+  A10: 0 < Q.t & ln*Q is_differentiable_in t &
+    diff(ln*Q,t) = 2*(t - x)/((t - x)^2 + e^2) by A1,A5,Th2;
+  for s being Real st s in ].t-1,t+1 .[ holds LQ.s = (ln*Q).s
+  proof
+    let s be Real;
+    assume s in ].t-1,t+1 .[;
+    s in REAL by XREAL_0:def 1;
+    then s in dom Q by FUNCT_2:def 1;
+    hence (ln*Q).s = ln.(Q.s) by FUNCT_1:13
+      .= ln.((s - x)^2 + e^2) by A5
+      .= LQ.s by A6;
+  end;
+  then LQ has_ederiv_at diff(ln*Q,t),t by A10,PDE_GCD:1;
+  then A11: LQ is_differentiable_in t &
+    diff(LQ,t) = 2*(t - x)/((t - x)^2 + e^2) by A10,PDE_CAL:2;
+  A12: A is_differentiable_in t & diff(A,t) = e/((t - x)^2 + e^2)
+    by A1,A7,Th3;
+  A13: W is_differentiable_in t &
+    diff(W,t) = (a*((t - x)^2 + e^2) - 2*(t - x)*(a*t + b))/
+      (((t - x)^2 + e^2)^2) by A1,A8,Th5;
+  set S1 = ((-2)*e*x)(#)L;
+  set S2 = (e*x)(#)LQ;
+  set S3 = (e^2 - x^2)(#)A;
+  set S = S1 + S2 + S3 + W;
+  A14: S1 is_differentiable_in t & diff(S1,t) = ((-2)*e*x)*diff(L,t)
+    by A9,FDIFF_1:15;
+  A15: S2 is_differentiable_in t & diff(S2,t) = (e*x)*diff(LQ,t)
+    by A11,FDIFF_1:15;
+  A16: S3 is_differentiable_in t & diff(S3,t) = (e^2 - x^2)*diff(A,t)
+    by A12,FDIFF_1:15;
+  A17: S1 + S2 is_differentiable_in t &
+    diff(S1 + S2,t) = diff(S1,t) + diff(S2,t) by A14,A15,FDIFF_1:13;
+  A18: S1 + S2 + S3 is_differentiable_in t &
+    diff(S1 + S2 + S3,t) = diff(S1 + S2,t) + diff(S3,t)
+    by A16,A17,FDIFF_1:13;
+  A19: S is_differentiable_in t &
+    diff(S,t) = diff(S1 + S2 + S3,t) + diff(W,t) by A13,A18,FDIFF_1:13;
+  for s being Element of REAL holds P.s = S.s
+  proof
+    let s be Element of REAL;
+    A20: dom S = REAL & dom (S1 + S2 + S3) = REAL & dom (S1 + S2) = REAL
+      by FUNCT_2:def 1;
+    thus S.s = (S1 + S2 + S3).s + W.s by A20,VALUED_1:def 1
+      .= (S1 + S2).s + S3.s + W.s by A20,VALUED_1:def 1
+      .= S1.s + S2.s + S3.s + W.s by A20,VALUED_1:def 1
+      .= ((-2)*e*x)*L.s + S2.s + S3.s + W.s by VALUED_1:6
+      .= ((-2)*e*x)*L.s + (e*x)*LQ.s + S3.s + W.s by VALUED_1:6
+      .= ((-2)*e*x)*L.s + (e*x)*LQ.s + (e^2 - x^2)*A.s + W.s by VALUED_1:6
+      .= ((-2)*e*x)*ln.(|.s.|) + (e*x)*LQ.s + (e^2 - x^2)*A.s + W.s by A4
+      .= ((-2)*e*x)*ln.(|.s.|) + (e*x)*ln.((s - x)^2 + e^2)
+         + (e^2 - x^2)*A.s + W.s by A6
+      .= ((-2)*e*x)*ln.(|.s.|) + (e*x)*ln.((s - x)^2 + e^2)
+         + (e^2 - x^2)*arctan((s - x)/e) + W.s by A7
+      .= ((-2)*e*x)*ln.(|.s.|) + (e*x)*ln.((s - x)^2 + e^2)
+         + (e^2 - x^2)*arctan((s - x)/e) + (a*s + b)/((s - x)^2 + e^2)
+         by A8
+      .= P.s by A3;
+  end;
+  then A21: P = S by FUNCT_2:63;
+  thus P is_differentiable_in t by A19,A21;
+  set q = (t - x)^2 + e^2;
+  set w = 1/q;
+  A22: Q.t = q by A5;
+  A23: q*w = 1 by A10,A22,XCMPLX_1:106;
+  A24: 2*(t - x)/q = 2*(t - x)*w by XCMPLX_1:99;
+  A25: e/q = e*w by XCMPLX_1:99;
+  A26: 1/(q^2) = w*w by XCMPLX_1:102;
+  A27: (a*q - 2*(t - x)*(a*t + b))/(q^2) =
+    (a*q - 2*(t - x)*(a*t + b))*(1/(q^2)) by XCMPLX_1:99
+    .= (a*q - 2*(t - x)*(a*t + b))*(w*w) by A26;
+  A28: (2*e*x*(t - x) - 2*e*x^2)/q = (2*e*x*(t - x) - 2*e*x^2)*w
+    by XCMPLX_1:99;
+  A29: (2*e*x*N*(t - x) + 2*e*e^2*N)/(q^2) =
+    (2*e*x*N*(t - x) + 2*e*e^2*N)*(1/(q^2)) by XCMPLX_1:99
+    .= (2*e*x*N*(t - x) + 2*e*e^2*N)*(w*w) by A26;
+  A30: diff(P,t) = ((-2)*e*x)*(1/t) + (e*x)*(2*(t - x)/q)
+    + (e^2 - x^2)*(e/q) + (a*q - 2*(t - x)*(a*t + b))/(q^2)
+    by A9,A11,A12,A13,A14,A15,A16,A17,A18,A19,A21;
+  thus diff(P,t) = ((-2)*e*x)*(1/t) + (e*x)*(2*(t - x)*w)
+    + (e^2 - x^2)*(e*w) + (a*q - 2*(t - x)*(a*t + b))*(w*w)
+    by A24,A25,A27,A30
+    .= (-(2*e*x))/t + (2*e*x*(t - x) - 2*e*x^2)*w
+       + (2*e*x*N*(t - x) + 2*e*e^2*N)*(w*w) + e*N*w*1 - e*N*w*(q*w)
+    .= (-(2*e*x))/t + (2*e*x*(t - x) - 2*e*x^2)*w
+       + (2*e*x*N*(t - x) + 2*e*e^2*N)*(w*w) + e*N*w*1 - e*N*w*1 by A23
+    .= (-(2*e*x))/t + (2*e*x*(t - x) - 2*e*x^2)/q
+       + (2*e*x*N*(t - x) + 2*e*e^2*N)/(q^2) by A28,A29
+    .= (x^2 + e^2)^2*((-(2*e*(x - t)))/((e^2 + (x - t)^2)^2)/t)
+      by A1,A2,Th1;
+end;
+
+:: The part of the primitive without the logarithmic singularity is
+:: differentiable everywhere.
+theorem Th8:
+  for e, x, t being Real, R being Function of REAL,REAL st 0 < e &
+  (for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  R is_differentiable_in t
+proof
+  let e, x, t be Real, R be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  set N = x^2 + e^2;
+  set a = e*N;
+  set b = (-2)*x*e*N;
+  deffunc F2(Real) = ($1 - x)^2 + e^2;
+  deffunc F3(Real) = ln.(($1 - x)^2 + e^2);
+  deffunc F4(Real) = arctan(($1 - x)/e);
+  deffunc F5(Real) = (a*$1 + b)/(($1 - x)^2 + e^2);
+  consider Q being Function of REAL,REAL such that
+  A5: for s being Real holds Q.s = F2(s) from PDE_GCL:sch 1;
+  consider LQ being Function of REAL,REAL such that
+  A6: for s being Real holds LQ.s = F3(s) from PDE_GCL:sch 1;
+  consider A being Function of REAL,REAL such that
+  A7: for s being Real holds A.s = F4(s) from PDE_GCL:sch 1;
+  consider W being Function of REAL,REAL such that
+  A8: for s being Real holds W.s = F5(s) from PDE_GCL:sch 1;
+  A10: 0 < Q.t & ln*Q is_differentiable_in t &
+    diff(ln*Q,t) = 2*(t - x)/((t - x)^2 + e^2) by A1,A5,Th2;
+  for s being Real st s in ].t-1,t+1 .[ holds LQ.s = (ln*Q).s
+  proof
+    let s be Real;
+    assume s in ].t-1,t+1 .[;
+    s in REAL by XREAL_0:def 1;
+    then s in dom Q by FUNCT_2:def 1;
+    hence (ln*Q).s = ln.(Q.s) by FUNCT_1:13
+      .= ln.((s - x)^2 + e^2) by A5
+      .= LQ.s by A6;
+  end;
+  then LQ has_ederiv_at diff(ln*Q,t),t by A10,PDE_GCD:1;
+  then A11: LQ is_differentiable_in t by PDE_CAL:2;
+  A12: A is_differentiable_in t by A1,A7,Th3;
+  A13: W is_differentiable_in t by A1,A8,Th5;
+  set S2 = (e*x)(#)LQ;
+  set S3 = (e^2 - x^2)(#)A;
+  set S = S2 + S3 + W;
+  A15: S2 is_differentiable_in t by A11,FDIFF_1:15;
+  A16: S3 is_differentiable_in t by A12,FDIFF_1:15;
+  A17: S2 + S3 is_differentiable_in t by A15,A16,FDIFF_1:13;
+  A19: S is_differentiable_in t by A13,A17,FDIFF_1:13;
+  for s being Element of REAL holds R.s = S.s
+  proof
+    let s be Element of REAL;
+    A20: dom S = REAL & dom (S2 + S3) = REAL by FUNCT_2:def 1;
+    thus S.s = (S2 + S3).s + W.s by A20,VALUED_1:def 1
+      .= S2.s + S3.s + W.s by A20,VALUED_1:def 1
+      .= (e*x)*LQ.s + S3.s + W.s by VALUED_1:6
+      .= (e*x)*LQ.s + (e^2 - x^2)*A.s + W.s by VALUED_1:6
+      .= (e*x)*ln.((s - x)^2 + e^2) + (e^2 - x^2)*A.s + W.s by A6
+      .= (e*x)*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+         + W.s by A7
+      .= (e*x)*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+         + (a*s + b)/((s - x)^2 + e^2) by A8
+      .= R.s by A2;
+  end;
+  then R = S by FUNCT_2:63;
+  hence thesis by A19;
+end;
+
+:: R(-s) - R(s) -> 0 as s -> 0.
+theorem Th9:
+  for e, x being Real, R being Function of REAL,REAL st 0 < e &
+  (for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  for r being Real st 0 < r ex d being Real st 0 < d &
+  for s being Real st |.s.| < d holds |.R.(-s) - R.s.| < r
+proof
+  let e, x be Real, R be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  R is_differentiable_in 0 by A1,A2,Th8;
+  then A3: R is_continuous_in 0 by FDIFF_1:24;
+  let r be Real;
+  assume 0 < r;
+  then 0 < r/2 by XREAL_1:215;
+  then consider d being Real such that
+  A4: 0 < d & for x1 being Real st x1 in dom R & |.x1-0.| < d holds
+    |.R.x1-R.0.| < r/2 by A3,FCONT_1:3;
+  take d;
+  thus 0 < d by A4;
+  let s be Real;
+  assume A5: |.s.| < d;
+  A6: dom R = REAL by FUNCT_2:def 1;
+  A7: s in REAL & -s in REAL by XREAL_0:def 1;
+  A8: |.s - 0.| < d by A5;
+  |.-s.| = |.s.| by COMPLEX1:52;
+  then A9: |.(-s) - 0.| < d by A5;
+  A10: |.R.s - R.0.| < r/2 by A4,A6,A7,A8;
+  A11: |.R.(-s) - R.0.| < r/2 by A4,A6,A7,A9;
+  A12: |.R.(-s) - R.s.| <= |.R.(-s) - R.0.| + |.R.0 - R.s.| by COMPLEX1:63;
+  |.R.0 - R.s.| = |.R.s - R.0.| by COMPLEX1:60;
+  then |.R.(-s) - R.0.| + |.R.0 - R.s.| < r/2 + r/2 by A10,A11,XREAL_1:8;
+  hence thesis by A12,XXREAL_0:2;
+end;
+
+:: The logarithmic singularity cancels in P(-s) - P(s).
+theorem Th10:
+  for e, x, s being Real, P, R being Function of REAL,REAL st
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  P.(-s) - P.s = R.(-s) - R.s
+proof
+  let e, x, s be Real, P, R be Function of REAL,REAL;
+  assume that
+  A1: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A2: for s being Real holds R.s =
+    e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  A3: for u being Real holds P.u = (-2)*e*x*ln.(|.u.|) + R.u
+  proof
+    let u be Real;
+    thus P.u =
+      (-2)*e*x*ln.(|.u.|) + e*x*ln.((u - x)^2 + e^2)
+      + (e^2 - x^2)*arctan((u - x)/e)
+      + (e*(x^2 + e^2)*u + (-2)*x*e*(x^2 + e^2))/((u - x)^2 + e^2) by A1
+      .= (-2)*e*x*ln.(|.u.|) + (e*x*ln.((u - x)^2 + e^2)
+      + (e^2 - x^2)*arctan((u - x)/e)
+      + (e*(x^2 + e^2)*u + (-2)*x*e*(x^2 + e^2))/((u - x)^2 + e^2))
+      .= (-2)*e*x*ln.(|.u.|) + R.u by A2;
+  end;
+  A4: |.-s.| = |.s.| by COMPLEX1:52;
+  thus P.(-s) - P.s = (-2)*e*x*ln.(|.-s.|) + R.(-s) - P.s by A3
+    .= (-2)*e*x*ln.(|.s.|) + R.(-s) - ((-2)*e*x*ln.(|.s.|) + R.s) by A3,A4
+    .= R.(-s) - R.s;
+end;
+
+:: arctan y -> PI/2 as y -> +infty.
+theorem Th11:
+  for g1 being Real st 0 < g1 ex R being Real st
+  for y being Real st R < y holds |.arctan y - PI/2.| < g1
+proof
+  let g1 be Real;
+  assume A1: 0 < g1;
+  A2: 0 < PI & -PI/2 < 0 by COMPTRIG:5;
+  A3: 0 < PI/4 by A2,XREAL_1:139;
+  set d = min(g1,PI/4);
+  A4: 0 < d by A1,A3,XXREAL_0:21;
+  A5: d <= g1 & d <= PI/4 by XXREAL_0:17;
+  set a0 = PI/2 - d;
+  A6: a0 < PI/2 by A4,XREAL_1:44;
+  PI/2 - PI/4 <= PI/2 - d by A5,XREAL_1:10;
+  then 0 < a0 by A3,XXREAL_0:2;
+  then A7: -PI/2 < a0 by A2,XXREAL_0:2;
+  set y0 = tan.a0;
+  A8: arctan y0 = a0 by A6,A7,SIN_COS9:35;
+  take y0;
+  let y be Real;
+  assume y0 < y;
+  then A9: a0 < arctan y by A8,PDE_ISQ:10;
+  arctan y < PI/2 by PDE_ISQ:9;
+  then A10: 0 < PI/2 - arctan y by XREAL_1:50;
+  A11: |.arctan y - PI/2.| = |.PI/2 - arctan y.| by COMPLEX1:60
+    .= PI/2 - arctan y by A10,COMPLEX1:43;
+  PI/2 - arctan y < PI/2 - a0 by A9,XREAL_1:15;
+  hence thesis by A5,A11,XXREAL_0:2;
+end;
+
+:: arctan y -> -PI/2 as y -> -infty.
+theorem Th12:
+  for g1 being Real st 0 < g1 ex R being Real st
+  for y being Real st y < R holds |.arctan y + PI/2.| < g1
+proof
+  let g1 be Real;
+  assume A1: 0 < g1;
+  A2: 0 < PI & -PI/2 < 0 by COMPTRIG:5;
+  A3: 0 < PI/4 by A2,XREAL_1:139;
+  set d = min(g1,PI/4);
+  A4: 0 < d by A1,A3,XXREAL_0:21;
+  A5: d <= g1 & d <= PI/4 by XXREAL_0:17;
+  set a0 = -PI/2 + d;
+  A6: -PI/2 < a0 by A4,XREAL_1:29;
+  A31: -PI/2 + d <= -PI/2 + PI/4 by A5,XREAL_1:6;
+  A32: -PI/2 + PI/4 = -(PI/4);
+  -(PI/4) < 0 by A3;
+  then a0 < 0 by A31,A32,XXREAL_0:2;
+  then A7: a0 < PI/2 by A2,XXREAL_0:2;
+  set y0 = tan.a0;
+  A8: arctan y0 = a0 by A6,A7,SIN_COS9:35;
+  take y0;
+  let y be Real;
+  assume y < y0;
+  then A9: arctan y < a0 by A8,PDE_ISQ:10;
+  -PI/2 < arctan y by PDE_ISQ:9;
+  then 0 < arctan y - (-PI/2) by XREAL_1:50;
+  then A10: |.arctan y + PI/2.| = arctan y + PI/2 by COMPLEX1:43;
+  arctan y + PI/2 < a0 + PI/2 by A9,XREAL_1:8;
+  hence thesis by A5,A10,XXREAL_0:2;
+end;
+
+:: ln((s - x)^2 + e^2) - 2 ln|s| -> 0 as |s| -> infty.
+theorem Th13:
+  for e, x, g1 being Real st 0 < e & 0 < g1 ex R being Real st 0 < R &
+  for s being Real st R < |.s.| holds
+  |.ln.((s - x)^2 + e^2) - 2*ln.(|.s.|).| < g1
+proof
+  let e, x, g1 be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1;
+  ln is_differentiable_in 1 by TAYLOR_1:18;
+  then A3: ln is_continuous_in 1 by FDIFF_1:24;
+  consider d being Real such that
+  A4: 0 < d & for x1 being Real st x1 in dom ln & |.x1-1 .| < d holds
+    |.ln.x1-ln.1 .| < g1 by A2,A3,FCONT_1:3;
+  set C = x^2 + e^2 + 2*|.x.|;
+  A5: 0 <= |.x.| by COMPLEX1:46;
+  A6: 0 < e*e by A1,XREAL_1:129;
+  0 <= x*x by XREAL_1:63;
+  then A7: 0 < x^2 + e^2 by A6,XREAL_1:34;
+  set R = max(1,C/d);
+  take R;
+  A9: 1 <= R & C/d <= R by XXREAL_0:25;
+  thus 0 < R by A9;
+  let s be Real;
+  assume A10: R < |.s.|;
+  set u = |.s.|;
+  set Q = (s - x)^2 + e^2;
+  A11: 1 < u & C/d < u by A9,A10,XXREAL_0:2;
+  then A12: 0 < u;
+  A13: u*u = u^2
+    .= s^2 by COMPLEX1:75
+    .= s*s;
+  A14: 0 < u*u by A12,XREAL_1:129;
+  0 <= (s - x)*(s - x) by XREAL_1:63;
+  then A15: 0 < Q by A6,XREAL_1:34;
+  set v = Q/(u*u);
+  A16: 0 < v by A14,A15,XREAL_1:139;
+  A17: Q = v*(u*u) by A14,XCMPLX_1:87;
+  A18: ln.Q = ln.v + ln.(u*u) by A14,A16,A17,MOEBIUS3:19
+    .= ln.v + (ln.u + ln.u) by A12,MOEBIUS3:19;
+  A19: ln.Q - 2*ln.u = ln.v by A18;
+  A20: (v - 1)*(u*u) = v*(u*u) - u*u
+    .= Q - u*u by A17
+    .= x^2 + e^2 - 2*x*s by A13;
+  A21: |.x^2 + e^2 - 2*x*s.| <= |.x^2 + e^2.| + |.2*x*s.| by COMPLEX1:57;
+  A22: |.x^2 + e^2.| = x^2 + e^2 by A7,COMPLEX1:43;
+  A23: |.2*x*s.| = |.2*x.|*u by COMPLEX1:65
+    .= (|.2.|*|.x.|)*u by COMPLEX1:65
+    .= (2*|.x.|)*u by COMPLEX1:43;
+  A24: |.(v - 1)*(u*u).| = |.v - 1 .|*|.u*u.| by COMPLEX1:65
+    .= |.v - 1 .|*(u*u) by A14,COMPLEX1:43;
+  (x^2 + e^2)*1 <= (x^2 + e^2)*u by A7,A11,XREAL_1:64;
+  then x^2 + e^2 + (2*|.x.|)*u <= (x^2 + e^2)*u + (2*|.x.|)*u
+    by XREAL_1:6;
+  then A25: (|.v - 1 .|*u)*u <= C*u by A20,A21,A22,A23,A24,XXREAL_0:2;
+  A26: |.v - 1 .|*u <= C by A12,A25,XREAL_1:68;
+  A27: C < u*d by A4,A11,XREAL_1:77;
+  A28: |.v - 1 .| < d
+  proof
+    assume d <= |.v - 1 .|;
+    then d*u <= |.v - 1 .|*u by A12,XREAL_1:64;
+    hence contradiction by A26,A27,XXREAL_0:2;
+  end;
+  v in ].0,+infty.[ by A16,XXREAL_1:235;
+  then v in right_open_halfline(0) by LIMFUNC1:def 3;
+  then v in dom ln by TAYLOR_1:18;
+  then |.ln.v - ln.1 .| < g1 by A4,A28;
+  hence thesis by A19,MOEBIUS3:12;
+end;
+
+:: (a s + b)/((s - x)^2 + e^2) -> 0 as |s| -> infty.
+theorem Th14:
+  for e, x, a, b, g1 being Real st 0 < e & 0 < g1 ex R being Real st 0 < R &
+  for s being Real st R < |.s.| holds
+  |.(a*s + b)/((s - x)^2 + e^2).| < g1
+proof
+  let e, x, a, b, g1 be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1;
+  set D = |.a.| + |.b.|;
+  A3: 0 <= |.a.| & 0 <= |.b.| & 0 <= |.x.| by COMPLEX1:46;
+  0 + 0 <= D by A3,XREAL_1:7;
+  then A4: 0 <= D;
+  set R = max(max(1,4*|.x.|),2*D/g1);
+  take R;
+  A5: max(1,4*|.x.|) <= R & 2*D/g1 <= R by XXREAL_0:25;
+  1 <= max(1,4*|.x.|) & 4*|.x.| <= max(1,4*|.x.|) by XXREAL_0:25;
+  then A7: 1 <= R & 4*|.x.| <= R by A5,XXREAL_0:2;
+  thus 0 < R by A7;
+  let s be Real;
+  assume A8: R < |.s.|;
+  set u = |.s.|;
+  set Q = (s - x)^2 + e^2;
+  A9: 1 < u & 4*|.x.| < u & 2*D/g1 < u by A5,A7,A8,XXREAL_0:2;
+  then A10: 0 < u;
+  A11: u*u = u^2
+    .= s^2 by COMPLEX1:75
+    .= s*s;
+  A12: x*s <= |.x*s.| by COMPLEX1:76;
+  A13: |.x*s.| = |.x.|*u by COMPLEX1:65;
+  A14: 0 < e*e by A1,XREAL_1:129;
+  0 <= x*x by XREAL_1:63;
+  then A15: 0 < x*x + e*e by A14,XREAL_1:34;
+  A16: Q = u*u - 2*(x*s) + (x*x + e*e) by A11;
+  2*(x*s) <= 2*(|.x.|*u) by A12,A13,XREAL_1:64;
+  then u*u - 2*(|.x.|*u) <= u*u - 2*(x*s) by XREAL_1:10;
+  then u*u - 2*(|.x.|*u) + 0 <= u*u - 2*(x*s) + (x*x + e*e)
+    by A15,XREAL_1:7;
+  then A17: u*u - 2*(|.x.|*u) <= Q by A16;
+  0 < u - 4*|.x.| by A9,XREAL_1:50;
+  then 0 < u*(u - 4*|.x.|) by A10,XREAL_1:129;
+  then 0 < u*(u - 4*|.x.|)/2 by XREAL_1:215;
+  then A19: u*u/2 < u*u/2 + u*(u - 4*|.x.|)/2 by XREAL_1:29;
+  A20: u*u/2 + u*(u - 4*|.x.|)/2 = u*u - 2*(|.x.|*u);
+  A21: u*u/2 < Q by A17,A19,A20,XXREAL_0:2;
+  0 < u*u by A10,XREAL_1:129;
+  then A22: 0 < u*u/2 by XREAL_1:215;
+  then A23: 0 < Q by A21,XXREAL_0:2;
+  A24: |.a*s + b.| <= |.a*s.| + |.b.| by COMPLEX1:56;
+  A25: |.a*s.| = |.a.|*u by COMPLEX1:65;
+  |.b.|*1 <= |.b.|*u by A3,A9,XREAL_1:64;
+  then A26: |.a.|*u + |.b.| <= |.a.|*u + |.b.|*u by XREAL_1:6;
+  A27: |.a.|*u + |.b.|*u = D*u;
+  A28: |.a*s + b.| <= D*u by A24,A25,A26,A27,XXREAL_0:2;
+  A29: |.(a*s + b)/Q.| = |.a*s + b.|/|.Q.| by COMPLEX1:67
+    .= |.a*s + b.|/Q by A23,COMPLEX1:43;
+  A30: |.a*s + b.|/Q <= D*u/Q by A23,A28,XREAL_1:72;
+  0 <= D*u by A4,A10,XREAL_1:127;
+  then A31: D*u/Q <= D*u/(u*u/2) by A21,A22,XREAL_1:118;
+  A32: D*u/(u*u/2) = D*u/((u/2)*u)
+    .= D/(u/2) by A10,XCMPLX_1:91
+    .= (D*2)/u by XCMPLX_1:77
+    .= 2*D/u;
+  2*D < u*g1 by A2,A9,XREAL_1:77;
+  then A33: 2*D/u < g1 by A10,XREAL_1:83;
+  |.(a*s + b)/Q.| <= D*u/Q by A29,A30;
+  then |.(a*s + b)/Q.| <= 2*D/u by A31,A32,XXREAL_0:2;
+  hence thesis by A33,XXREAL_0:2;
+end;
+
+theorem Th15:
+  for c, g1 being Real st 0 < g1 ex g2 being Real st 0 < g2 &
+  for y being Real st |.y.| < g2 holds |.c*y.| < g1
+proof
+  let c, g1 be Real;
+  assume A1: 0 < g1;
+  A2: 0 <= |.c.| by COMPLEX1:46;
+  then A3: 0 < |.c.| + 1 by XREAL_1:34;
+  set g2 = g1/(|.c.| + 1);
+  take g2;
+  A4: 0 < g2 by A1,A3,XREAL_1:139;
+  thus 0 < g2 by A4;
+  let y be Real;
+  assume A5: |.y.| < g2;
+  A6: |.c*y.| = |.c.|*|.y.| by COMPLEX1:65;
+  A7: |.c.|*|.y.| <= |.c.|*g2 by A2,A5,XREAL_1:64;
+  |.c.|*g2 < |.c.|*g2 + g2 by A4,XREAL_1:29;
+  then A8: |.c.|*g2 < (|.c.| + 1)*g2;
+  (|.c.| + 1)*g2 = g1 by A3,XCMPLX_1:87;
+  hence thesis by A6,A7,A8,XXREAL_0:2;
+end;
+
+:: P -> (e^2 - x^2) PI/2 at +infty.
+theorem Th16:
+  for e, x being Real, P being Function of REAL,REAL st 0 < e &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  for g1 being Real st 0 < g1 ex R being Real st
+  for s being Real st R < s holds |.P.s - (e^2 - x^2)*PI/2.| < g1
+proof
+  let e, x be Real, P be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  let g1 be Real;
+  assume 0 < g1;
+  then A3: 0 < g1/3 by XREAL_1:139;
+  set g = g1/3;
+  consider g2 being Real such that
+  A4: 0 < g2 & for y being Real st |.y.| < g2 holds |.(e*x)*y.| < g
+    by A3,Th15;
+  consider R1 being Real such that
+  A5: 0 < R1 & for s being Real st R1 < |.s.| holds
+    |.ln.((s - x)^2 + e^2) - 2*ln.(|.s.|).| < g2 by A1,A4,Th13;
+  consider g3 being Real such that
+  A6: 0 < g3 & for y being Real st |.y.| < g3 holds
+    |.(e^2 - x^2)*y.| < g by A3,Th15;
+  consider R2 being Real such that
+  A7: for y being Real st R2 < y holds |.arctan y - PI/2.| < g3
+    by A6,Th11;
+  consider R3 being Real such that
+  A8: 0 < R3 & for s being Real st R3 < |.s.| holds
+    |.(e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2).| < g
+    by A1,A3,Th14;
+  set R = max(max(R1,R3),x + e*R2);
+  take R;
+  let s be Real;
+  assume A9: R < s;
+  A10: max(R1,R3) <= R & x + e*R2 <= R by XXREAL_0:25;
+  R1 <= max(R1,R3) & R3 <= max(R1,R3) by XXREAL_0:25;
+  then R1 <= R & R3 <= R by A10,XXREAL_0:2;
+  then A11: R1 < s & R3 < s & x + e*R2 < s by A9,A10,XXREAL_0:2;
+  then 0 < s by A5,XXREAL_0:2;
+  then A12: |.s.| = s by COMPLEX1:43;
+  set T1 = (e*x)*(ln.((s - x)^2 + e^2) - 2*ln.(|.s.|));
+  set T2 = (e^2 - x^2)*(arctan((s - x)/e) - PI/2);
+  set T3 = (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  |.ln.((s - x)^2 + e^2) - 2*ln.(|.s.|).| < g2 by A5,A11,A12;
+  then A13: |.T1.| < g by A4;
+  e*R2 < s - x by A11,XREAL_1:20;
+  then R2 < (s - x)/e by A1,XREAL_1:81;
+  then |.arctan((s - x)/e) - PI/2.| < g3 by A7;
+  then A15: |.T2.| < g by A6;
+  A16: |.T3.| < g by A8,A11,A12;
+  A17: P.s - (e^2 - x^2)*PI/2 = (-2)*e*x*ln.(|.s.|)
+    + e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e) + T3
+    - (e^2 - x^2)*PI/2 by A2
+    .= T1 + T2 + T3;
+  A18: |.T1 + T2 + T3.| <= |.T1 + T2.| + |.T3.| by COMPLEX1:56;
+  |.T1 + T2.| <= |.T1.| + |.T2.| by COMPLEX1:56;
+  then A19: |.T1 + T2.| + |.T3.| <= |.T1.| + |.T2.| + |.T3.| by XREAL_1:6;
+  |.T1.| + |.T2.| < g + g by A13,A15,XREAL_1:8;
+  then A20: |.T1.| + |.T2.| + |.T3.| < g + g + g by A16,XREAL_1:8;
+  A21: |.T1 + T2 + T3.| <= |.T1.| + |.T2.| + |.T3.| by A18,A19,XXREAL_0:2;
+  g + g + g = g1;
+  hence thesis by A17,A20,A21,XXREAL_0:2;
+end;
+
+:: P -> -(e^2 - x^2) PI/2 at -infty.
+theorem Th17:
+  for e, x being Real, P being Function of REAL,REAL st 0 < e &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) holds
+  for g1 being Real st 0 < g1 ex R being Real st
+  for s being Real st s < R holds |.P.s + (e^2 - x^2)*PI/2.| < g1
+proof
+  let e, x be Real, P be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  let g1 be Real;
+  assume 0 < g1;
+  then A3: 0 < g1/3 by XREAL_1:139;
+  set g = g1/3;
+  consider g2 being Real such that
+  A4: 0 < g2 & for y being Real st |.y.| < g2 holds |.(e*x)*y.| < g
+    by A3,Th15;
+  consider R1 being Real such that
+  A5: 0 < R1 & for s being Real st R1 < |.s.| holds
+    |.ln.((s - x)^2 + e^2) - 2*ln.(|.s.|).| < g2 by A1,A4,Th13;
+  consider g3 being Real such that
+  A6: 0 < g3 & for y being Real st |.y.| < g3 holds
+    |.(e^2 - x^2)*y.| < g by A3,Th15;
+  consider R2 being Real such that
+  A7: for y being Real st y < R2 holds |.arctan y + PI/2.| < g3
+    by A6,Th12;
+  consider R3 being Real such that
+  A8: 0 < R3 & for s being Real st R3 < |.s.| holds
+    |.(e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2).| < g
+    by A1,A3,Th14;
+  set R = min(min(-R1,-R3),x + e*R2);
+  take R;
+  let s be Real;
+  assume A9: s < R;
+  A10: R <= min(-R1,-R3) & R <= x + e*R2 by XXREAL_0:17;
+  min(-R1,-R3) <= -R1 & min(-R1,-R3) <= -R3 by XXREAL_0:17;
+  then R <= -R1 & R <= -R3 by A10,XXREAL_0:2;
+  then A11: s < -R1 & s < -R3 & s < x + e*R2 by A9,A10,XXREAL_0:2;
+  -R1 < 0 by A5;
+  then s < 0 by A11,XXREAL_0:2;
+  then A12: |.s.| = -s by ABSVALUE:30;
+  A131: R1 < -s by A11,XREAL_1:26;
+  R3 < -s by A11,XREAL_1:26;
+  then A13: R1 < -s & R3 < -s by A131;
+  set T1 = (e*x)*(ln.((s - x)^2 + e^2) - 2*ln.(|.s.|));
+  set T2 = (e^2 - x^2)*(arctan((s - x)/e) + PI/2);
+  set T3 = (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2);
+  |.ln.((s - x)^2 + e^2) - 2*ln.(|.s.|).| < g2 by A5,A12,A13;
+  then A14: |.T1.| < g by A4;
+  s - x < e*R2 by A11,XREAL_1:19;
+  then (s - x)/e < R2 by A1,XREAL_1:83;
+  then |.arctan((s - x)/e) + PI/2.| < g3 by A7;
+  then A15: |.T2.| < g by A6;
+  A16: |.T3.| < g by A8,A12,A13;
+  A17: P.s + (e^2 - x^2)*PI/2 = (-2)*e*x*ln.(|.s.|)
+    + e*x*ln.((s - x)^2 + e^2) + (e^2 - x^2)*arctan((s - x)/e) + T3
+    + (e^2 - x^2)*PI/2 by A2
+    .= T1 + T2 + T3;
+  A18: |.T1 + T2 + T3.| <= |.T1 + T2.| + |.T3.| by COMPLEX1:56;
+  |.T1 + T2.| <= |.T1.| + |.T2.| by COMPLEX1:56;
+  then A19: |.T1 + T2.| + |.T3.| <= |.T1.| + |.T2.| + |.T3.| by XREAL_1:6;
+  |.T1.| + |.T2.| < g + g by A14,A15,XREAL_1:8;
+  then A20: |.T1.| + |.T2.| + |.T3.| < g + g + g by A16,XREAL_1:8;
+  A21: |.T1 + T2 + T3.| <= |.T1.| + |.T2.| + |.T3.| by A18,A19,XXREAL_0:2;
+  g + g + g = g1;
+  hence thesis by A17,A20,A21,XXREAL_0:2;
+end;
+
+:: The principal value integrand f(x - t)/t of the derivative of the
+:: Poisson kernel is differentiable away from 0.
+theorem Th18:
+  for e, x, t being Real, g being Function of REAL,REAL st 0 < e & t <> 0 &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g is_differentiable_in t
+proof
+  let e, x, t be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: t <> 0 and
+  A3: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  deffunc F1(Real) = (2*e*$1 + (-2)*e*x)/(($1 - x)^2 + e^2);
+  deffunc F2(Real) = (0*$1 + 1)/(($1 - x)^2 + e^2);
+  deffunc F3(Real) = 1/$1;
+  consider W1 being Function of REAL,REAL such that
+  A4: for s being Real holds W1.s = F1(s) from PDE_GCL:sch 1;
+  consider W2 being Function of REAL,REAL such that
+  A5: for s being Real holds W2.s = F2(s) from PDE_GCL:sch 1;
+  consider V being Function of REAL,REAL such that
+  A6: for s being Real holds V.s = F3(s) from PDE_GCL:sch 1;
+  A7: W1 is_differentiable_in t by A1,A4,Th5;
+  A8: W2 is_differentiable_in t by A1,A5,Th5;
+  V has_ederiv_at -(1/(t*t)),t by A2,A6,PDE_CAL:10;
+  then A9: V is_differentiable_in t by PDE_CAL:2;
+  A10: W1(#)W2 is_differentiable_in t by A7,A8,FDIFF_1:16;
+  A11: W1(#)W2(#)V is_differentiable_in t by A9,A10,FDIFF_1:16;
+  for s being Element of REAL holds g.s = (W1(#)W2(#)V).s
+  proof
+    let s be Element of REAL;
+    set q = (s - x)^2 + e^2;
+    A12: (e^2 + (x - s)^2)^2 = q*q;
+    A13: (2*e*s + (-2)*e*x)*(0*s + 1) = -(2*e*(x - s));
+    thus (W1(#)W2(#)V).s = (W1(#)W2).s*V.s by VALUED_1:5
+      .= W1.s*W2.s*V.s by VALUED_1:5
+      .= ((2*e*s + (-2)*e*x)/q)*W2.s*V.s by A4
+      .= ((2*e*s + (-2)*e*x)/q)*((0*s + 1)/q)*V.s by A5
+      .= ((2*e*s + (-2)*e*x)/q)*((0*s + 1)/q)*(1/s) by A6
+      .= (((2*e*s + (-2)*e*x)*(0*s + 1))/(q*q))*(1/s) by XCMPLX_1:76
+      .= ((-(2*e*(x - s)))/(q*q))*(1/s) by A13
+      .= ((-(2*e*(x - s)))/((e^2 + (x - s)^2)^2))*(1/s) by A12
+      .= (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s by XCMPLX_1:99
+      .= g.s by A3;
+  end;
+  then g = W1(#)W2(#)V by FUNCT_2:63;
+  hence thesis by A11;
+end;
+
+:: The primitive on an open set avoiding 0.
+theorem Th19:
+  for e, x being Real, P, g being Function of REAL,REAL,
+    Z being open Subset of REAL st 0 < e & not 0 in Z &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  P is_differentiable_on Z & P`|Z = ((x^2 + e^2)^2)(#)(g|Z)
+proof
+  let e, x be Real, P, g be Function of REAL,REAL, Z be open Subset of REAL;
+  assume that
+A1: 0 < e and
+A2: not 0 in Z and
+A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+A5: dom P = REAL by FUNCT_2:def 1;
+A6: dom g = REAL by FUNCT_2:def 1;
+  for t being Real st t in Z holds P is_differentiable_in t
+  proof
+    let t be Real;
+    assume t in Z;
+    then t <> 0 by A2;
+    hence thesis by A1,A3,Th7;
+  end;
+  hence A7: P is_differentiable_on Z by A5,FDIFF_1:9;
+A8: dom (P`|Z) = Z by A7,FDIFF_1:def 7;
+A9: dom (g|Z) = Z by A6,RELAT_1:62;
+A10: dom (((x^2 + e^2)^2)(#)(g|Z)) = Z by A9,VALUED_1:def 5;
+  for t being Element of REAL st t in dom (P`|Z) holds
+    (P`|Z).t = (((x^2 + e^2)^2)(#)(g|Z)).t
+  proof
+    let t be Element of REAL;
+    assume
+A11: t in dom (P`|Z);
+    t <> 0 by A2,A8,A11;
+    then diff(P,t) = (x^2 + e^2)^2*((-(2*e*(x - t)))/((e^2 + (x - t)^2)^2)/t)
+      by A1,A3,Th7;
+    then A12: diff(P,t) = (x^2 + e^2)^2*g.t by A4;
+    thus (P`|Z).t = diff(P,t) by A7,A8,A11,FDIFF_1:def 7
+      .= (x^2 + e^2)^2*((g|Z).t) by A8,A11,A12,FUNCT_1:49
+      .= (((x^2 + e^2)^2)(#)(g|Z)).t by VALUED_1:6;
+  end;
+  hence thesis by A8,A10,PARTFUN1:5;
+end;
+
+:: The two open half-lines avoid 0.
+theorem Th20:
+  right_open_halfline(0) is open & not 0 in right_open_halfline(0) &
+  left_open_halfline(0) is open & not 0 in left_open_halfline(0)
+proof
+  thus right_open_halfline(0) is open;
+  right_open_halfline(0) = ].0,+infty.[ by LIMFUNC1:def 3;
+  hence not 0 in right_open_halfline(0) by XXREAL_1:4;
+  thus left_open_halfline(0) is open;
+  left_open_halfline(0) = ].-infty,0.[ by PROB_1:def 10;
+  hence not 0 in left_open_halfline(0) by XXREAL_1:4;
+end;
+
+:: The integrand is continuous on an open set avoiding 0.
+theorem Th21:
+  for e, x being Real, g being Function of REAL,REAL,
+    Z being open Subset of REAL st 0 < e & not 0 in Z &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g is_differentiable_on Z & g|Z is continuous
+proof
+  let e, x be Real, g be Function of REAL,REAL, Z be open Subset of REAL;
+  assume that
+A1: 0 < e and
+A2: not 0 in Z and
+A3: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+A4: dom g = REAL by FUNCT_2:def 1;
+  for t being Real st t in Z holds g is_differentiable_in t
+  proof
+    let t be Real;
+    assume t in Z;
+    then t <> 0 by A2;
+    hence thesis by A1,A3,Th18;
+  end;
+  hence A5: g is_differentiable_on Z by A4,FDIFF_1:9;
+  hence thesis by FDIFF_1:25;
+end;
+
+:: The integrand is Riemann integrable on closed intervals inside Z.
+theorem Th22:
+  for e, x, a, b being Real, g being Function of REAL,REAL,
+    Z being open Subset of REAL st 0 < e & not 0 in Z & a <= b &
+    ['a,b'] c= Z &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g is_integrable_on ['a,b'] & g|['a,b'] is bounded
+proof
+  let e, x, a, b be Real, g be Function of REAL,REAL, Z be open Subset of REAL;
+  assume that
+A1: 0 < e and
+A2: not 0 in Z and
+A0: a <= b and
+A3: ['a,b'] c= Z and
+A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+A5: g|Z is continuous by A1,A2,A4,Th21;
+A6: dom g = REAL by FUNCT_2:def 1;
+A7: ['a,b'] c= dom g by A6;
+A8: g|['a,b'] is continuous by A3,A5,FCONT_1:16;
+  thus g is_integrable_on ['a,b'] by A0,A7,A8,INTEGRA5:11;
+  thus g|['a,b'] is bounded by A0,A7,A8,INTEGRA5:10;
+end;
+
+:: Riemann integrals over ['a,b'] only see the restriction to a superset.
+theorem Th23:
+  for f being PartFunc of REAL,REAL, X being set, a, b being Real st
+    a <= b & ['a,b'] c= X holds integral(f|X,a,b) = integral(f,a,b)
+proof
+  let f be PartFunc of REAL,REAL, X be set, a, b be Real;
+  assume that
+A1: a <= b and
+A2: ['a,b'] c= X;
+A3: (f|X)|['a,b'] = f|['a,b'] by A2,RELAT_1:74;
+  thus integral(f|X,a,b) = integral(f|X,['a,b']) by A1,INTEGRA5:def 4
+    .= integral((f|X)||['a,b']) by INTEGRA5:def 2
+    .= integral(f||['a,b']) by A3
+    .= integral(f,['a,b']) by INTEGRA5:def 2
+    .= integral(f,a,b) by A1,INTEGRA5:def 4;
+end;
+
+:: The fundamental theorem of calculus for the principal value integrand.
+theorem Th24:
+  for e, x, a, b being Real, P, g being Function of REAL,REAL,
+    Z being open Subset of REAL st 0 < e & not 0 in Z & a <= b &
+    ['a,b'] c= Z &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  P.b - P.a = (x^2 + e^2)^2*integral(g,a,b)
+proof
+  let e, x, a, b be Real, P, g be Function of REAL,REAL,
+    Z be open Subset of REAL;
+  assume that
+A1: 0 < e and
+A2: not 0 in Z and
+A3: a <= b and
+A4: ['a,b'] c= Z and
+A5: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+A6: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set c = (x^2 + e^2)^2;
+A7: P is_differentiable_on Z & P`|Z = c(#)(g|Z) by A1,A2,A5,A6,Th19;
+A8: dom g = REAL by FUNCT_2:def 1;
+A9: dom (g|Z) = Z by A8,RELAT_1:62;
+A10: g is_integrable_on ['a,b'] & g|['a,b'] is bounded
+    by A1,A2,A3,A4,A6,Th22;
+A11: (g|Z)|['a,b'] = g|['a,b'] by A4,RELAT_1:74;
+A12: g|Z is_integrable_on ['a,b']
+  proof
+    g||['a,b'] is integrable by A10,INTEGRA5:def 1;
+    then (g|Z)||['a,b'] is integrable by A11;
+    hence thesis by INTEGRA5:def 1;
+  end;
+A13: (g|Z)|['a,b'] is bounded by A10,A11;
+A14: c(#)(g|Z) is_integrable_on ['a,b'] by A4,A9,A12,A13,INTEGRA6:9;
+A15: (c(#)(g|Z))|['a,b'] is bounded by A13,RFUNCT_1:80;
+A16: P.b = integral(P`|Z,a,b) + P.a by A3,A4,A7,A14,A15,INTEGRA7:10;
+A17: integral(c(#)(g|Z),a,b) = c*integral(g|Z,a,b)
+    by A3,A4,A9,A12,A13,INTEGRA6:10;
+A18: integral(g|Z,a,b) = integral(g,a,b) by A3,A4,Th23;
+  thus P.b - P.a = c*integral(g,a,b) by A7,A16,A17,A18;
+end;
+
+:: The sign of the integrand away from 0 and x.
+theorem Th25:
+  for e, x, s being Real, g being Function of REAL,REAL st 0 < e &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) &
+  (0 < s & x <= s or s < 0 & s <= x) holds 0 <= g.s
+proof
+  let e, x, s be Real, g be Function of REAL,REAL;
+  assume that
+A1: 0 < e and
+A2: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s and
+A3: 0 < s & x <= s or s < 0 & s <= x;
+  set q = (e^2 + (x - s)^2)^2;
+A4: 0 <= q by XREAL_1:63;
+A50: -(2*e*(x - s)) = 2*e*(s - x);
+A5: g.s = (-(2*e*(x - s)))/q/s by A2
+    .= (2*e*(s - x))/q/s by A50;
+A6: 0 < 2*e by A1;
+  per cases by A3;
+  suppose A7: 0 < s & x <= s;
+    then 0 <= s - x by XREAL_1:48;
+    then 0 <= 2*e*(s - x) by A6,XREAL_1:127;
+    then 0 <= (2*e*(s - x))/q by A4,XREAL_1:136;
+    hence thesis by A5,A7,XREAL_1:136;
+  end;
+  suppose A8: s < 0 & s <= x;
+    then s - x <= 0 by XREAL_1:47;
+    then 2*e*(s - x) <= 0 by A6,XREAL_1:131;
+    then (2*e*(s - x))/q <= 0 by A4,XREAL_1:138;
+    hence thesis by A5,A8,XREAL_1:135;
+  end;
+end;
+
+theorem Th26:
+  for f being Function of REAL,REAL, x, t being Real holds
+    HilbertPVIntegrand(f,x).t = f.(x - t)/t
+proof
+  let f be Function of REAL,REAL, x, t be Real;
+  set y = (x qua ExtReal) - (t qua ExtReal);
+  A1: y = x - t;
+  A2: (f.y qua ExtReal)/(t qua ExtReal) = f.y/t;
+  thus HilbertPVIntegrand(f,x).t = (f.y qua ExtReal)/(t qua ExtReal)
+    by PDE_HIL:def 14
+    .= f.(x - t)/t by A1,A2;
+end;
+
+:: Improper integrals on [a,+infty) from a primitive with a limit at
+:: +infty.
+theorem Th27:
+  for f being PartFunc of REAL,REAL, F being Function of REAL,REAL,
+    a, L being Real st
+  (for b being Real st a <= b holds f is_integrable_on ['a,b'] &
+    f|['a,b'] is bounded & integral(f,a,b) = F.b - F.a) &
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - L.| < g1) holds
+  f is_+infty_ext_Riemann_integrable_on a &
+  f is_+infty_improper_integrable_on a &
+  improper_integral_+infty(f,a) = L - F.a
+proof
+  let f be PartFunc of REAL,REAL, F be Function of REAL,REAL, a, L be Real;
+  assume that
+  A1: for b being Real st a <= b holds f is_integrable_on ['a,b'] &
+    f|['a,b'] is bounded & integral(f,a,b) = F.b - F.a and
+  A2: for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - L.| < g1;
+  set c = F.a;
+  set H = right_closed_halfline a;
+  set G = (-c) + F;
+  set I = G|H;
+  A3: dom F = REAL by FUNCT_2:def 1;
+  A4: dom G = REAL by A3,VALUED_1:def 2;
+  A5: for x being Real holds G.x = F.x - c
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then G.x = (-c) + F.x by A4,VALUED_1:def 2;
+    hence thesis;
+  end;
+  A6: dom I = H by A4,RELAT_1:62;
+  A7: for b being Real st a <= b holds
+    f is_integrable_on ['a,b'] & f|['a,b'] is bounded by A1;
+  A8: for x being Real st x in dom I holds I.x = integral(f,a,x)
+  proof
+    let x be Real;
+    assume A9: x in dom I;
+    then a <= x by A6,XXREAL_1:236;
+    then A10: integral(f,a,x) = F.x - c by A1;
+    thus I.x = G.x by A9,FUNCT_1:47
+      .= integral(f,a,x) by A5,A10;
+  end;
+  A11: for r being Real ex x being Real st r < x & x in dom I
+  proof
+    let r be Real;
+    set m = max(r,a);
+    take x = m + 1;
+    A12: r <= m & a <= m by XXREAL_0:25;
+    A13: m < x by XREAL_1:29;
+    hence r < x by A12,XXREAL_0:2;
+    a <= x by A12,A13,XXREAL_0:2;
+    hence x in dom I by A6,XXREAL_1:236;
+  end;
+  A14: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r < r1 & r1 in dom I holds
+    |.I.r1 - (L - c).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A15: for x being Real st R < x holds |.F.x - L.| < g1 by A2;
+    take R;
+    let r1 be Real;
+    assume that
+    A16: R < r1 and
+    A17: r1 in dom I;
+    A18: I.r1 = G.r1 by A17,FUNCT_1:47
+      .= F.r1 - c by A5;
+    I.r1 - (L - c) = F.r1 - L by A18;
+    hence thesis by A15,A16;
+  end;
+  A19: I is convergent_in+infty by A11,A14,LIMFUNC1:44;
+  then A20: lim_in+infty I = L - c by A14,LIMFUNC1:79;
+  thus f is_+infty_ext_Riemann_integrable_on a
+    by A6,A7,A8,A19,INTEGR10:def 5;
+  then A21: f is_+infty_improper_integrable_on a by INTEGR25:21;
+  hence f is_+infty_improper_integrable_on a;
+  thus thesis by A6,A8,A19,A20,A21,INTEGR25:29;
+end;
+
+:: Improper integrals on (-infty,b] from a primitive with a limit at
+:: -infty.
+theorem Th28:
+  for f being PartFunc of REAL,REAL, F being Function of REAL,REAL,
+    b, L being Real st
+  (for a being Real st a <= b holds f is_integrable_on ['a,b'] &
+    f|['a,b'] is bounded & integral(f,a,b) = F.b - F.a) &
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st x < R holds |.F.x - L.| < g1) holds
+  f is_-infty_ext_Riemann_integrable_on b &
+  f is_-infty_improper_integrable_on b &
+  improper_integral_-infty(f,b) = F.b - L
+proof
+  let f be PartFunc of REAL,REAL, F be Function of REAL,REAL, b, L be Real;
+  assume that
+  A1: for a being Real st a <= b holds f is_integrable_on ['a,b'] &
+    f|['a,b'] is bounded & integral(f,a,b) = F.b - F.a and
+  A2: for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st x < R holds |.F.x - L.| < g1;
+  set c = F.b;
+  set H = left_closed_halfline b;
+  set G = c + (-F);
+  set I = G|H;
+  A3: dom F = REAL by FUNCT_2:def 1;
+  A4: dom (-F) = REAL by A3,VALUED_1:8;
+  A5: dom G = REAL by A4,VALUED_1:def 2;
+  A6: for x being Real holds G.x = c - F.x
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then G.x = c + (-F).x by A5,VALUED_1:def 2
+      .= c + -(F.x) by VALUED_1:8;
+    hence thesis;
+  end;
+  A7: dom I = H by A5,RELAT_1:62;
+  A8: for a being Real st a <= b holds
+    f is_integrable_on ['a,b'] & f|['a,b'] is bounded by A1;
+  A9: for x being Real st x in dom I holds I.x = integral(f,x,b)
+  proof
+    let x be Real;
+    assume A10: x in dom I;
+    then x <= b by A7,XXREAL_1:234;
+    then A11: integral(f,x,b) = c - F.x by A1;
+    thus I.x = G.x by A10,FUNCT_1:47
+      .= integral(f,x,b) by A6,A11;
+  end;
+  A12: for r being Real ex x being Real st x < r & x in dom I
+  proof
+    let r be Real;
+    set m = min(r,b);
+    take x = m - 1;
+    A13: m <= r & m <= b by XXREAL_0:17;
+    A14: x < m by XREAL_1:44;
+    hence x < r by A13,XXREAL_0:2;
+    x <= b by A13,A14,XXREAL_0:2;
+    hence x in dom I by A7,XXREAL_1:234;
+  end;
+  A15: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r1 < r & r1 in dom I holds
+    |.I.r1 - (c - L).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A16: for x being Real st x < R holds |.F.x - L.| < g1 by A2;
+    take R;
+    let r1 be Real;
+    assume that
+    A17: r1 < R and
+    A18: r1 in dom I;
+    A19: I.r1 = G.r1 by A18,FUNCT_1:47
+      .= c - F.r1 by A6;
+    |.I.r1 - (c - L).| = |.-(F.r1 - L).| by A19
+      .= |.F.r1 - L.| by COMPLEX1:52;
+    hence thesis by A16,A17;
+  end;
+  A20: I is convergent_in-infty by A12,A15,LIMFUNC1:45;
+  then A21: lim_in-infty I = c - L by A15,LIMFUNC1:78;
+  thus f is_-infty_ext_Riemann_integrable_on b
+    by A7,A8,A9,A20,INTEGR10:def 6;
+  then A22: f is_-infty_improper_integrable_on b by INTEGR25:20;
+  hence f is_-infty_improper_integrable_on b;
+  thus thesis by A7,A9,A20,A21,A22,INTEGR25:24;
+end;
+
+:: The integrand on [e1,+infty).
+theorem Th29:
+  for e, x, e1 being Real, P, g being Function of REAL,REAL st 0 < e &
+    0 < e1 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g is_+infty_ext_Riemann_integrable_on e1 &
+  g is_+infty_improper_integrable_on e1 &
+  improper_integral_+infty(g,e1) =
+    ((e^2 - x^2)*PI/2)/((x^2 + e^2)^2) - P.e1/((x^2 + e^2)^2)
+proof
+  let e, x, e1 be Real, P, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: 0 < e1 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set N = (x^2 + e^2)^2;
+  set L = (e^2 - x^2)*PI/2;
+  set Z = right_open_halfline(0);
+  A50: 0 < e^2 & 0 <= x^2 by A1,XREAL_1:63;
+  then 0 < x^2 + e^2 by XREAL_1:34;
+  then A5: 0 < N by XREAL_1:63;
+  deffunc FF(Real) = P.$1/N;
+  consider F being Function of REAL,REAL such that
+  A6: for s being Real holds F.s = FF(s) from PDE_GCL:sch 1;
+  A7: Z is open & not 0 in Z by Th20;
+  A8: for b being Real st e1 <= b holds g is_integrable_on ['e1,b'] &
+    g|['e1,b'] is bounded & integral(g,e1,b) = F.b - F.e1
+  proof
+    let b be Real;
+    assume A9: e1 <= b;
+    A10: ['e1,b'] c= Z
+    proof
+      let y be object;
+      assume y in ['e1,b'];
+      then A11: y in [.e1,b.] by A9,INTEGRA5:def 3;
+      then reconsider y1 = y as Real;
+      e1 <= y1 by A11,XXREAL_1:1;
+      then y1 in ].0,+infty.[ by A2,XXREAL_1:235;
+      hence y in Z by LIMFUNC1:def 3;
+    end;
+    thus g is_integrable_on ['e1,b'] & g|['e1,b'] is bounded
+      by A1,A4,A7,A9,A10,Th22;
+    A12: P.b - P.e1 = N*integral(g,e1,b) by A1,A3,A4,A7,A9,A10,Th24;
+    thus integral(g,e1,b) = (P.b - P.e1)/N by A5,A12,XCMPLX_1:89
+      .= P.b/N - P.e1/N by XCMPLX_1:120
+      .= F.b - P.e1/N by A6
+      .= F.b - F.e1 by A6;
+  end;
+  A13: for g1 being Real st 0 < g1 ex R being Real st
+    for s being Real st R < s holds |.F.s - L/N.| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then 0 < g1*N by A5,XREAL_1:129;
+    then consider R being Real such that
+    A14: for s being Real st R < s holds |.P.s - L.| < g1*N by A1,A3,Th16;
+    take R;
+    let s be Real;
+    assume R < s;
+    then A15: |.P.s - L.|/N < (g1*N)/N by A5,A14,XREAL_1:74;
+    A16: (g1*N)/N = g1 by A5,XCMPLX_1:89;
+    A17: F.s - L/N = P.s/N - L/N by A6
+      .= (P.s - L)/N by XCMPLX_1:120;
+    |.F.s - L/N.| = |.P.s - L.|/|.N.| by A17,COMPLEX1:67
+      .= |.P.s - L.|/N by A5,ABSVALUE:def 1;
+    hence thesis by A15,A16;
+  end;
+  A18: g is_+infty_ext_Riemann_integrable_on e1 &
+    g is_+infty_improper_integrable_on e1 &
+    improper_integral_+infty(g,e1) = L/N - F.e1 by A8,A13,Th27;
+  F.e1 = P.e1/N by A6;
+  hence thesis by A18;
+end;
+
+:: The integrand on (-infty,-e1].
+theorem Th30:
+  for e, x, e1 being Real, P, g being Function of REAL,REAL st 0 < e &
+    0 < e1 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g is_-infty_ext_Riemann_integrable_on -e1 &
+  g is_-infty_improper_integrable_on -e1 &
+  improper_integral_-infty(g,-e1) =
+    P.(-e1)/((x^2 + e^2)^2) + ((e^2 - x^2)*PI/2)/((x^2 + e^2)^2)
+proof
+  let e, x, e1 be Real, P, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: 0 < e1 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set N = (x^2 + e^2)^2;
+  set L = (e^2 - x^2)*PI/2;
+  set Z = left_open_halfline(0);
+  A50: 0 < e^2 & 0 <= x^2 by A1,XREAL_1:63;
+  then 0 < x^2 + e^2 by XREAL_1:34;
+  then A5: 0 < N by XREAL_1:63;
+  deffunc FF(Real) = P.$1/N;
+  consider F being Function of REAL,REAL such that
+  A6: for s being Real holds F.s = FF(s) from PDE_GCL:sch 1;
+  A7: Z is open & not 0 in Z by Th20;
+  A8: for a being Real st a <= -e1 holds g is_integrable_on ['a,-e1'] &
+    g|['a,-e1'] is bounded & integral(g,a,-e1) = F.(-e1) - F.a
+  proof
+    let a be Real;
+    assume A9: a <= -e1;
+    A10: ['a,-e1'] c= Z
+    proof
+      let y be object;
+      assume y in ['a,-e1'];
+      then A11: y in [.a,-e1.] by A9,INTEGRA5:def 3;
+      then reconsider y1 = y as Real;
+      A12: y1 <= -e1 by A11,XXREAL_1:1;
+      -e1 < 0 by A2;
+      then y1 < 0 by A12,XXREAL_0:2;
+      then y1 in ].-infty,0.[ by XXREAL_1:233;
+      hence y in Z by PROB_1:def 10;
+    end;
+    thus g is_integrable_on ['a,-e1'] & g|['a,-e1'] is bounded
+      by A1,A4,A7,A9,A10,Th22;
+    A13: P.(-e1) - P.a = N*integral(g,a,-e1) by A1,A3,A4,A7,A9,A10,Th24;
+    thus integral(g,a,-e1) = (P.(-e1) - P.a)/N by A5,A13,XCMPLX_1:89
+      .= P.(-e1)/N - P.a/N by XCMPLX_1:120
+      .= F.(-e1) - P.a/N by A6
+      .= F.(-e1) - F.a by A6;
+  end;
+  A14: for g1 being Real st 0 < g1 ex R being Real st
+    for s being Real st s < R holds |.F.s - (-L/N).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then 0 < g1*N by A5,XREAL_1:129;
+    then consider R being Real such that
+    A15: for s being Real st s < R holds |.P.s + L.| < g1*N by A1,A3,Th17;
+    take R;
+    let s be Real;
+    assume s < R;
+    then A16: |.P.s + L.|/N < (g1*N)/N by A5,A15,XREAL_1:74;
+    A17: (g1*N)/N = g1 by A5,XCMPLX_1:89;
+    A18: F.s - (-L/N) = P.s/N + L/N by A6
+      .= (P.s + L)/N by XCMPLX_1:62;
+    |.F.s - (-L/N).| = |.P.s + L.|/|.N.| by A18,COMPLEX1:67
+      .= |.P.s + L.|/N by A5,ABSVALUE:def 1;
+    hence thesis by A16,A17;
+  end;
+  A19: g is_-infty_ext_Riemann_integrable_on -e1 &
+    g is_-infty_improper_integrable_on -e1 &
+    improper_integral_-infty(g,-e1) = F.(-e1) - (-L/N) by A8,A14,Th28;
+  F.(-e1) = P.(-e1)/N by A6;
+  hence thesis by A19;
+end;
+
+:: Riemann integrals over ['a,b'] only see the restriction to ['a,b'].
+theorem Th31:
+  for f1, f2 being PartFunc of REAL,REAL, a, b being Real st a <= b &
+    f1|['a,b'] = f2|['a,b'] & f1 is_integrable_on ['a,b'] &
+    f1|['a,b'] is bounded holds
+  f2 is_integrable_on ['a,b'] & f2|['a,b'] is bounded &
+  integral(f2,a,b) = integral(f1,a,b)
+proof
+  let f1, f2 be PartFunc of REAL,REAL, a, b be Real;
+  assume that
+  A1: a <= b and
+  A2: f1|['a,b'] = f2|['a,b'] and
+  A3: f1 is_integrable_on ['a,b'] and
+  A4: f1|['a,b'] is bounded;
+  f1||['a,b'] is integrable by A3,INTEGRA5:def 1;
+  then f2||['a,b'] is integrable by A2;
+  hence f2 is_integrable_on ['a,b'] by INTEGRA5:def 1;
+  thus f2|['a,b'] is bounded by A2,A4;
+  thus integral(f2,a,b) = integral(f2,['a,b']) by A1,INTEGRA5:def 4
+    .= integral(f2||['a,b']) by INTEGRA5:def 2
+    .= integral(f1||['a,b']) by A2
+    .= integral(f1,['a,b']) by INTEGRA5:def 2
+    .= integral(f1,a,b) by A1,INTEGRA5:def 4;
+end;
+
+:: abs g = g where g is nonnegative.
+theorem Th32:
+  for g being Function of REAL,REAL, X being set st
+    (for s being Real st s in X holds 0 <= g.s) holds
+  (abs g)|X = g|X
+proof
+  let g be Function of REAL,REAL, X be set;
+  assume A1: for s being Real st s in X holds 0 <= g.s;
+  A2: dom g = REAL by FUNCT_2:def 1;
+  A3: dom abs g = REAL by A2,VALUED_1:def 11;
+  A4: dom ((abs g)|X) = REAL /\ X by A3,RELAT_1:61
+    .= dom (g|X) by A2,RELAT_1:61;
+  for s being object st s in dom ((abs g)|X) holds ((abs g)|X).s = (g|X).s
+  proof
+    let s be object;
+    assume A5: s in dom ((abs g)|X);
+    then A6: s in REAL & s in X by A4,A2,RELAT_1:57;
+    reconsider s1 = s as Real by A6;
+    A7: 0 <= g.s1 by A1,A6;
+    thus ((abs g)|X).s = (abs g).s by A5,FUNCT_1:47
+      .= |.g.s1.| by VALUED_1:18
+      .= g.s1 by A7,ABSVALUE:def 1
+      .= (g|X).s by A6,FUNCT_1:49;
+  end;
+  hence thesis by A4,FUNCT_1:2;
+end;
+
+:: abs g on [e1,+infty).
+theorem Th33:
+  for e, x, e1 being Real, P, g being Function of REAL,REAL st 0 < e &
+    0 < e1 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  abs g is_+infty_ext_Riemann_integrable_on e1
+proof
+  let e, x, e1 be Real, P, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: 0 < e1 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set N = (x^2 + e^2)^2;
+  set L = (e^2 - x^2)*PI/2;
+  set Z = right_open_halfline(0);
+  set T0 = max(x,e1);
+  A50: 0 < e^2 & 0 <= x^2 by A1,XREAL_1:63;
+  then 0 < x^2 + e^2 by XREAL_1:34;
+  then A5: 0 < N by XREAL_1:63;
+  A51: x <= T0 & e1 <= T0 by XXREAL_0:25;
+  then A52: 0 < T0 by A2;
+  deffunc FF(Real) = P.$1/N;
+  consider F being Function of REAL,REAL such that
+  A6: for s being Real holds F.s = FF(s) from PDE_GCL:sch 1;
+  A7: Z is open & not 0 in Z by Th20;
+  A53: for c, b being Real st 0 < c & c <= b holds ['c,b'] c= Z
+  proof
+    let c, b be Real;
+    assume that
+    A54: 0 < c and
+    A55: c <= b;
+    let y be object;
+    assume y in ['c,b'];
+    then A56: y in [.c,b.] by A55,INTEGRA5:def 3;
+    then reconsider y1 = y as Real;
+    c <= y1 by A56,XXREAL_1:1;
+    then y1 in ].0,+infty.[ by A54,XXREAL_1:235;
+    hence y in Z by LIMFUNC1:def 3;
+  end;
+  A8: for b being Real st T0 <= b holds abs g is_integrable_on ['T0,b'] &
+    (abs g)|['T0,b'] is bounded & integral(abs g,T0,b) = F.b - F.T0
+  proof
+    let b be Real;
+    assume A9: T0 <= b;
+    A10: ['T0,b'] c= Z by A52,A9,A53;
+    A11: g is_integrable_on ['T0,b'] & g|['T0,b'] is bounded
+      by A1,A4,A7,A9,A10,Th22;
+    A12: P.b - P.T0 = N*integral(g,T0,b) by A1,A3,A4,A7,A9,A10,Th24;
+    for s being Real st s in ['T0,b'] holds 0 <= g.s
+    proof
+      let s be Real;
+      assume s in ['T0,b'];
+      then s in [.T0,b.] by A9,INTEGRA5:def 3;
+      then A13: T0 <= s by XXREAL_1:1;
+      then A14: x <= s by A51,XXREAL_0:2;
+      0 < s by A52,A13;
+      hence thesis by A1,A4,A14,Th25;
+    end;
+    then A15: (abs g)|['T0,b'] = g|['T0,b'] by Th32;
+    hence abs g is_integrable_on ['T0,b'] & (abs g)|['T0,b'] is bounded
+      by A9,A11,Th31;
+    thus integral(abs g,T0,b) = integral(g,T0,b) by A9,A11,A15,Th31
+      .= (P.b - P.T0)/N by A5,A12,XCMPLX_1:89
+      .= P.b/N - P.T0/N by XCMPLX_1:120
+      .= F.b - P.T0/N by A6
+      .= F.b - F.T0 by A6;
+  end;
+  A16: for g1 being Real st 0 < g1 ex R being Real st
+    for s being Real st R < s holds |.F.s - L/N.| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then 0 < g1*N by A5,XREAL_1:129;
+    then consider R being Real such that
+    A17: for s being Real st R < s holds |.P.s - L.| < g1*N by A1,A3,Th16;
+    take R;
+    let s be Real;
+    assume R < s;
+    then A18: |.P.s - L.|/N < (g1*N)/N by A5,A17,XREAL_1:74;
+    A19: (g1*N)/N = g1 by A5,XCMPLX_1:89;
+    A20: F.s - L/N = P.s/N - L/N by A6
+      .= (P.s - L)/N by XCMPLX_1:120;
+    |.F.s - L/N.| = |.P.s - L.|/|.N.| by A20,COMPLEX1:67
+      .= |.P.s - L.|/N by A5,ABSVALUE:def 1;
+    hence thesis by A18,A19;
+  end;
+  A21: abs g is_+infty_ext_Riemann_integrable_on T0 by A8,A16,Th27;
+  A22: dom g = REAL by FUNCT_2:def 1;
+  A23: dom abs g = REAL by A22,VALUED_1:def 11;
+  A24: ['e1,T0'] c= Z by A2,A51,A53;
+  A25: g is_integrable_on ['e1,T0'] & g|['e1,T0'] is bounded
+    by A1,A4,A7,A24,A51,Th22;
+  A26: ['e1,T0'] = [.e1,T0.] by A51,INTEGRA5:def 3;
+  then A27: e1 in ['e1,T0'] & T0 in ['e1,T0'] by A51,XXREAL_1:1;
+  A28: abs g is_integrable_on ['e1,T0'] & abs g|['e1,T0'] is bounded
+    by A22,A25,A27,A51,INTEGRA6:22;
+  A29: (abs g)|['e1,T0'] is bounded by A28,RFUNCT_1:46;
+  A30: right_closed_halfline e1 c= dom abs g by A23;
+  A31: abs g is_integrable_on ['e1,T0'] by A28;
+  A32: e1 <= T0 by A51;
+  thus thesis by A21,A29,A30,A31,A32,INTEGR25:18;
+end;
+
+:: abs g on (-infty,-e1].
+theorem Th34:
+  for e, x, e1 being Real, P, g being Function of REAL,REAL st 0 < e &
+    0 < e1 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  abs g is_-infty_ext_Riemann_integrable_on -e1
+proof
+  let e, x, e1 be Real, P, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: 0 < e1 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set N = (x^2 + e^2)^2;
+  set L = (e^2 - x^2)*PI/2;
+  set Z = left_open_halfline(0);
+  set T1 = min(x,-e1);
+  A50: 0 < e^2 & 0 <= x^2 by A1,XREAL_1:63;
+  then 0 < x^2 + e^2 by XREAL_1:34;
+  then A5: 0 < N by XREAL_1:63;
+  A51: T1 <= x & T1 <= -e1 by XXREAL_0:17;
+  A57: -e1 < 0 by A2;
+  then A52: T1 < 0 by A51,XXREAL_0:2;
+  deffunc FF(Real) = P.$1/N;
+  consider F being Function of REAL,REAL such that
+  A6: for s being Real holds F.s = FF(s) from PDE_GCL:sch 1;
+  A7: Z is open & not 0 in Z by Th20;
+  A53: for a, c being Real st a <= c & c < 0 holds ['a,c'] c= Z
+  proof
+    let a, c be Real;
+    assume that
+    A54: a <= c and
+    A55: c < 0;
+    let y be object;
+    assume y in ['a,c'];
+    then A56: y in [.a,c.] by A54,INTEGRA5:def 3;
+    then reconsider y1 = y as Real;
+    y1 <= c by A56,XXREAL_1:1;
+    then y1 < 0 by A55,XXREAL_0:2;
+    then y1 in ].-infty,0.[ by XXREAL_1:233;
+    hence y in Z by PROB_1:def 10;
+  end;
+  A8: for a being Real st a <= T1 holds abs g is_integrable_on ['a,T1'] &
+    (abs g)|['a,T1'] is bounded & integral(abs g,a,T1) = F.T1 - F.a
+  proof
+    let a be Real;
+    assume A9: a <= T1;
+    A10: ['a,T1'] c= Z by A52,A9,A53;
+    A11: g is_integrable_on ['a,T1'] & g|['a,T1'] is bounded
+      by A1,A4,A7,A9,A10,Th22;
+    A12: P.T1 - P.a = N*integral(g,a,T1) by A1,A3,A4,A7,A9,A10,Th24;
+    for s being Real st s in ['a,T1'] holds 0 <= g.s
+    proof
+      let s be Real;
+      assume s in ['a,T1'];
+      then s in [.a,T1.] by A9,INTEGRA5:def 3;
+      then A13: s <= T1 by XXREAL_1:1;
+      then A14: s <= x by A51,XXREAL_0:2;
+      s < 0 by A52,A13,XXREAL_0:2;
+      hence thesis by A1,A4,A14,Th25;
+    end;
+    then A15: (abs g)|['a,T1'] = g|['a,T1'] by Th32;
+    hence abs g is_integrable_on ['a,T1'] & (abs g)|['a,T1'] is bounded
+      by A9,A11,Th31;
+    thus integral(abs g,a,T1) = integral(g,a,T1) by A9,A11,A15,Th31
+      .= (P.T1 - P.a)/N by A5,A12,XCMPLX_1:89
+      .= P.T1/N - P.a/N by XCMPLX_1:120
+      .= F.T1 - P.a/N by A6
+      .= F.T1 - F.a by A6;
+  end;
+  A16: for g1 being Real st 0 < g1 ex R being Real st
+    for s being Real st s < R holds |.F.s - (-L/N).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then 0 < g1*N by A5,XREAL_1:129;
+    then consider R being Real such that
+    A17: for s being Real st s < R holds |.P.s + L.| < g1*N by A1,A3,Th17;
+    take R;
+    let s be Real;
+    assume s < R;
+    then A18: |.P.s + L.|/N < (g1*N)/N by A5,A17,XREAL_1:74;
+    A19: (g1*N)/N = g1 by A5,XCMPLX_1:89;
+    A20: F.s - (-L/N) = P.s/N + L/N by A6
+      .= (P.s + L)/N by XCMPLX_1:62;
+    |.F.s - (-L/N).| = |.P.s + L.|/|.N.| by A20,COMPLEX1:67
+      .= |.P.s + L.|/N by A5,ABSVALUE:def 1;
+    hence thesis by A18,A19;
+  end;
+  A21: abs g is_-infty_ext_Riemann_integrable_on T1 by A8,A16,Th28;
+  A22: dom g = REAL by FUNCT_2:def 1;
+  A23: dom abs g = REAL by A22,VALUED_1:def 11;
+  A24: ['T1,-e1'] c= Z by A51,A53,A57;
+  A25: g is_integrable_on ['T1,-e1'] & g|['T1,-e1'] is bounded
+    by A1,A4,A7,A24,A51,Th22;
+  A26: ['T1,-e1'] = [.T1,-e1.] by A51,INTEGRA5:def 3;
+  then A27: T1 in ['T1,-e1'] & -e1 in ['T1,-e1'] by A51,XXREAL_1:1;
+  A28: abs g is_integrable_on ['T1,-e1'] & abs g|['T1,-e1'] is bounded
+    by A22,A25,A27,A51,INTEGRA6:22;
+  A29: (abs g)|['T1,-e1'] is bounded by A28,RFUNCT_1:46;
+  A30: left_closed_halfline(-e1) c= dom abs g by A23;
+  A31: abs g is_integrable_on ['T1,-e1'] by A28;
+  A32: T1 <= -e1 by A51;
+  thus thesis by A21,A29,A30,A31,A32,INTEGR25:17;
+end;
+
+:: Removing a null set from the domain of an integrable function.
+theorem Th35:
+  for f being PartFunc of REAL,REAL, E, A being Element of L-Field st
+    f is_integrable_on L-Meas & E = dom f & L-Meas.A = 0 holds
+  f|(E \ A) is_integrable_on L-Meas &
+  Integral(L-Meas,f|(E \ A)) = Integral(L-Meas,f)
+proof
+  let f be PartFunc of REAL,REAL, E, A be Element of L-Field;
+  assume that
+  A1: f is_integrable_on L-Meas and
+  A2: E = dom f and
+  A3: L-Meas.A = 0;
+  A4: R_EAL f is_integrable_on L-Meas by A1,MESFUNC6:def 4;
+  consider B being Element of L-Field such that
+  A5: B = dom R_EAL f and
+  A6: R_EAL f is B-measurable by A4,MESFUNC5:def 17;
+  A7: R_EAL f = f by MESFUNC5:def 7;
+  A8: f is E-measurable by A2,A5,A6,A7,MESFUNC6:def 1;
+  thus f|(E \ A) is_integrable_on L-Meas by A1,MESFUNC6:91;
+  thus thesis by A2,A3,A8,MESFUNC6:89;
+end;
+
+:: The principal-value region is the union of two open half-lines.
+theorem Th36:
+  for e1 being Real st 0 <= e1 holds
+  PVRegion e1 = right_open_halfline(e1) \/ left_open_halfline(-e1)
+proof
+  let e1 be Real;
+  assume A1: 0 <= e1;
+  set U = right_open_halfline(e1) \/ left_open_halfline(-e1);
+  A2: right_open_halfline(e1) = ].e1,+infty.[ by LIMFUNC1:def 3;
+  A3: left_open_halfline(-e1) = ].-infty,-e1.[ by PROB_1:def 10;
+  A4: PVRegion e1 c= U
+  proof
+    let y be object;
+    assume y in PVRegion e1;
+    then y in {t where t is Real : e1 < |.t.|} by PDE_HIL:def 15;
+    then consider t being Real such that
+    A5: y = t and
+    A6: e1 < |.t.|;
+    per cases;
+    suppose 0 <= t;
+      then |.t.| = t by ABSVALUE:def 1;
+      then t in ].e1,+infty.[ by A6,XXREAL_1:235;
+      hence thesis by A2,A5,XBOOLE_0:def 3;
+    end;
+    suppose t < 0;
+      then |.t.| = -t by ABSVALUE:def 1;
+      then A7: e1 < -t by A6;
+      t < -e1
+      proof
+        assume -e1 <= t;
+        then -t <= e1 by XREAL_1:26;
+        hence contradiction by A7;
+      end;
+      then t in ].-infty,-e1.[ by XXREAL_1:233;
+      hence thesis by A3,A5,XBOOLE_0:def 3;
+    end;
+  end;
+  U c= PVRegion e1
+  proof
+    let y be object;
+    assume A8: y in U;
+    per cases by A8,XBOOLE_0:def 3;
+    suppose A9: y in right_open_halfline(e1);
+      then reconsider t = y as Real;
+      A10: e1 < t by A2,A9,XXREAL_1:235;
+      then |.t.| = t by A1,ABSVALUE:def 1;
+      then y in {s where s is Real : e1 < |.s.|} by A10;
+      hence thesis by PDE_HIL:def 15;
+    end;
+    suppose A11: y in left_open_halfline(-e1);
+      then reconsider t = y as Real;
+      A12: t < -e1 by A3,A11,XXREAL_1:233;
+      -e1 <= 0 by A1;
+      then t < 0 by A12,XXREAL_0:2;
+      then A13: |.t.| = -t by ABSVALUE:def 1;
+      e1 < -t
+      proof
+        assume -t <= e1;
+        then -e1 <= t by XREAL_1:26;
+        hence contradiction by A12;
+      end;
+      then y in {s where s is Real : e1 < |.s.|} by A13;
+      hence thesis by PDE_HIL:def 15;
+    end;
+  end;
+  hence thesis by A4,XBOOLE_0:def 10;
+end;
+
+:: The Lebesgue integral of g over the principal-value region.
+theorem Th37:
+  for e, x, e1 being Real, P, g being Function of REAL,REAL st 0 < e &
+    0 < e1 &
+  (for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2)) &
+  (for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s) holds
+  g|PVRegion e1 is_integrable_on L-Meas &
+  Integral(L-Meas,g|PVRegion e1) =
+    ((e^2 - x^2)*PI + (P.(-e1) - P.e1))/((x^2 + e^2)^2)
+proof
+  let e, x, e1 be Real, P, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: 0 < e1 and
+  A3: for s being Real holds P.s =
+    (-2)*e*x*ln.(|.s.|) + e*x*ln.((s - x)^2 + e^2)
+    + (e^2 - x^2)*arctan((s - x)/e)
+    + (e*(x^2 + e^2)*s + (-2)*x*e*(x^2 + e^2))/((s - x)^2 + e^2) and
+  A4: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s;
+  set N = (x^2 + e^2)^2;
+  set L = (e^2 - x^2)*PI/2;
+  A5: g is_+infty_improper_integrable_on e1 &
+    improper_integral_+infty(g,e1) = L/N - P.e1/N by A1,A2,A3,A4,Th29;
+  A6: g is_-infty_improper_integrable_on -e1 &
+    improper_integral_-infty(g,-e1) = P.(-e1)/N + L/N by A1,A2,A3,A4,Th30;
+  A7: abs g is_+infty_ext_Riemann_integrable_on e1 by A1,A2,A3,A4,Th33;
+  A8: abs g is_-infty_ext_Riemann_integrable_on -e1 by A1,A2,A3,A4,Th34;
+  A9: dom g = REAL by FUNCT_2:def 1;
+  e1 in [.e1,+infty.[ by XXREAL_1:236;
+  then reconsider RA = right_closed_halfline e1 as non empty Subset of REAL
+    by LIMFUNC1:def 2;
+  -e1 in ].-infty,-e1.] by XXREAL_1:234;
+  then reconsider LB = left_closed_halfline(-e1) as non empty Subset of REAL
+    by LIMFUNC1:def 1;
+  A10: right_closed_halfline e1 c= dom g by A9;
+  A11: left_closed_halfline(-e1) c= dom g by A9;
+  A12: g is_+infty_improper_integrable_on e1 by A5;
+  A13: g is_-infty_improper_integrable_on -e1 by A6;
+  A14: g|RA is_integrable_on L-Meas &
+    improper_integral_+infty(g,e1) = Integral(L-Meas,g|RA)
+    by A7,A10,A12,MESFUN15:82;
+  A15: g|LB is_integrable_on L-Meas &
+    improper_integral_-infty(g,-e1) = Integral(L-Meas,g|LB)
+    by A8,A11,A13,MESFUN15:81;
+  RA in Borel_Sets by MEASUR12:72;
+  then reconsider E1 = RA as Element of L-Field by MEASUR12:75;
+  LB in Borel_Sets by MEASUR12:72;
+  then reconsider E2 = LB as Element of L-Field by MEASUR12:75;
+  reconsider Q1 = {e1}, Q2 = {-e1} as Element of L-Field by MESFUN15:26;
+  A16: [.e1,e1.] = Q1 & [.-e1,-e1.] = Q2 by XXREAL_1:17;
+  A17: L-Meas.Q1 = e1 - e1 by A16,MESFUN14:5
+    .= 0;
+  A18: L-Meas.Q2 = (-e1) - (-e1) by A16,MESFUN14:5
+    .= 0;
+  A190: e1 in REAL & -e1 in REAL by XREAL_0:def 1;
+  A19: e1 < +infty & -infty < -e1 by A190,XXREAL_0:9,XXREAL_0:12;
+  A20: E1 \ Q1 = right_open_halfline(e1)
+  proof
+    thus E1 \ Q1 = [.e1,+infty.[ \ {e1} by LIMFUNC1:def 2
+      .= ].e1,+infty.[ by A19,XXREAL_1:136
+      .= right_open_halfline(e1) by LIMFUNC1:def 3;
+  end;
+  A21: E2 \ Q2 = left_open_halfline(-e1)
+  proof
+    thus E2 \ Q2 = ].-infty,-e1.] \ {-e1} by LIMFUNC1:def 1
+      .= ].-infty,-e1.[ by A19,XXREAL_1:137
+      .= left_open_halfline(-e1) by PROB_1:def 10;
+  end;
+  A22: dom (g|RA) = E1 by A10,RELAT_1:62;
+  A23: dom (g|LB) = E2 by A11,RELAT_1:62;
+  A24: (g|RA)|(E1 \ Q1) is_integrable_on L-Meas &
+    Integral(L-Meas,(g|RA)|(E1 \ Q1)) = Integral(L-Meas,g|RA)
+    by A14,A17,A22,Th35;
+  A25: (g|LB)|(E2 \ Q2) is_integrable_on L-Meas &
+    Integral(L-Meas,(g|LB)|(E2 \ Q2)) = Integral(L-Meas,g|LB)
+    by A15,A18,A23,Th35;
+  A26: (g|RA)|(E1 \ Q1) = g|(E1 \ Q1) by RELAT_1:74,XBOOLE_1:36;
+  A27: (g|LB)|(E2 \ Q2) = g|(E2 \ Q2) by RELAT_1:74,XBOOLE_1:36;
+  reconsider R1 = E1 \ Q1, R2 = E2 \ Q2 as Element of L-Field;
+  set U = R1 \/ R2;
+  A28: U = PVRegion e1 by A2,A20,A21,Th36;
+  A29: g|R1 is_integrable_on L-Meas &
+    Integral(L-Meas,g|R1) = L/N - P.e1/N by A5,A14,A24,A26;
+  A30: g|R2 is_integrable_on L-Meas &
+    Integral(L-Meas,g|R2) = P.(-e1)/N + L/N by A6,A15,A25,A27;
+  A31: R1 c= dom g & R2 c= dom g by A9;
+  A32: g|U is_integrable_on L-Meas by A29,A30,A31,MESFUN15:51;
+  A33: R1 misses R2
+  proof
+    assume R1 meets R2;
+    then consider y being object such that
+    A34: y in R1 and
+    A35: y in R2 by XBOOLE_0:3;
+    reconsider t = y as Real by A34;
+    t in ].e1,+infty.[ by A20,A34,LIMFUNC1:def 3;
+    then A36: e1 < t by XXREAL_1:235;
+    t in ].-infty,-e1.[ by A21,A35,PROB_1:def 10;
+    then A37: t < -e1 by XXREAL_1:233;
+    -e1 < 0 by A2;
+    then A38: t < 0 by A37,XXREAL_0:2;
+    0 < t by A2,A36,XXREAL_0:2;
+    hence contradiction by A38;
+  end;
+  A39: (g|U)|U = g|U by RELAT_1:72;
+  A40: (g|U)|R1 = g|R1 by RELAT_1:74,XBOOLE_1:7;
+  A41: (g|U)|R2 = g|R2 by RELAT_1:74,XBOOLE_1:7;
+  A42: Integral(L-Meas,(g|U)|(R1 \/ R2)) =
+    Integral(L-Meas,(g|U)|R1) + Integral(L-Meas,(g|U)|R2)
+    by A32,A33,MESFUNC6:92;
+  thus g|PVRegion e1 is_integrable_on L-Meas by A28,A32;
+  thus Integral(L-Meas,g|PVRegion e1)
+    = Integral(L-Meas,g|R1) + Integral(L-Meas,g|R2) by A28,A39,A40,A41,A42
+    .= (L/N - P.e1/N) + (P.(-e1)/N + L/N) by A29,A30,XXREAL_3:def 2
+    .= ((e^2 - x^2)*PI + (P.(-e1) - P.e1))/N;
+end;
+
+:: LeanPDE PDE.Analysis.hasHilbertPV_deriv_poisson.
+theorem Th38:
+  for e being Real st 0 < e
+  for x being Real, f being Function of REAL,REAL st
+    (for y being Real holds f.y = (-(2*e*y))/((e^2 + y^2)^2))
+  holds f has_HilbertPV_at x,(e^2 - x^2)/((e^2 + x^2)^2)
+proof
+  let e be Real;
+  assume A1: 0 < e;
+  let x be Real, f be Function of REAL,REAL;
+  assume A2: for y being Real holds f.y = (-(2*e*y))/((e^2 + y^2)^2);
+  set N = (x^2 + e^2)^2;
+  set h = (e^2 - x^2)/((e^2 + x^2)^2);
+  A50: 0 < e^2 & 0 <= x^2 by A1,XREAL_1:63;
+  then 0 < x^2 + e^2 by XREAL_1:34;
+  then A3: 0 < N by XREAL_1:63;
+  A4: 0 < PI by COMPTRIG:5;
+  deffunc PP(Real) =
+    (-2)*e*x*ln.(|.$1.|) + e*x*ln.(($1 - x)^2 + e^2)
+    + (e^2 - x^2)*arctan(($1 - x)/e)
+    + (e*(x^2 + e^2)*$1 + (-2)*x*e*(x^2 + e^2))/(($1 - x)^2 + e^2);
+  consider P being Function of REAL,REAL such that
+  A5: for s being Real holds P.s = PP(s) from PDE_GCL:sch 1;
+  deffunc RR(Real) =
+    e*x*ln.(($1 - x)^2 + e^2) + (e^2 - x^2)*arctan(($1 - x)/e)
+    + (e*(x^2 + e^2)*$1 + (-2)*x*e*(x^2 + e^2))/(($1 - x)^2 + e^2);
+  consider R being Function of REAL,REAL such that
+  A6: for s being Real holds R.s = RR(s) from PDE_GCL:sch 1;
+  set g = HilbertPVIntegrand(f,x);
+  A7: for s being Real holds
+    g.s = (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s
+  proof
+    let s be Real;
+    thus g.s = f.(x - s)/s by Th26
+      .= (-(2*e*(x - s)))/((e^2 + (x - s)^2)^2)/s by A2;
+  end;
+  A8: for e1 being Real st 0 < e1 holds
+    g|PVRegion e1 is_integrable_on L-Meas &
+    hilbertTruncation(f,x,e1) - h = ((P.(-e1) - P.e1)/N)/PI
+  proof
+    let e1 be Real;
+    assume A9: 0 < e1;
+    set D = P.(-e1) - P.e1;
+    A10: g|PVRegion e1 is_integrable_on L-Meas &
+      Integral(L-Meas,g|PVRegion e1) = ((e^2 - x^2)*PI + D)/N
+      by A1,A5,A7,A9,Th37;
+    hence g|PVRegion e1 is_integrable_on L-Meas;
+    consider R1 being Real such that
+    A11: R1 = Integral(L-Meas,g|PVRegion e1) and
+    A12: hilbertTruncation(f,x,e1) =
+      ((1 qua ExtReal)/(PI qua ExtReal))*(R1 qua ExtReal)
+      by A10,PDE_HIL:def 16;
+    A120: ((1 qua ExtReal)/(PI qua ExtReal))*(R1 qua ExtReal) = (1/PI)*R1;
+    A13: (1/PI)*R1 = (((e^2 - x^2)/N)*PI)/PI + (D/N)/PI by A10,A11;
+    A14: (((e^2 - x^2)/N)*PI)/PI = (e^2 - x^2)/N by A4,XCMPLX_1:89;
+    thus hilbertTruncation(f,x,e1) - h
+      = ((e^2 - x^2)/N + (D/N)/PI) - h by A12,A120,A13,A14
+      .= (D/N)/PI;
+  end;
+  thus for e1 being Real st 0 < e1 holds
+    g|PVRegion e1 is_integrable_on L-Meas by A8;
+  let r be Real;
+  assume A15: 0 < r;
+  0 < r*PI by A4,A15,XREAL_1:129;
+  then 0 < (r*PI)*N by A3,XREAL_1:129;
+  then consider d being Real such that
+  A16: 0 < d and
+  A17: for s being Real st |.s.| < d holds |.R.(-s) - R.s.| < (r*PI)*N
+    by A1,A6,Th9;
+  take d;
+  thus 0 < d by A16;
+  let e1 be Real;
+  assume A18: 0 < e1 & e1 < d;
+  set D = P.(-e1) - P.e1;
+  A19: D = R.(-e1) - R.e1 by A5,A6,Th10;
+  |.e1.| = e1 by A18,ABSVALUE:def 1;
+  then A20: |.D.| < (r*PI)*N by A17,A18,A19;
+  A21: hilbertTruncation(f,x,e1) - h = (D/N)/PI by A8,A18;
+  A22: |.(D/N)/PI.| = |.D/N.|/|.PI.| by COMPLEX1:67
+    .= (|.D.|/|.N.|)/|.PI.| by COMPLEX1:67
+    .= (|.D.|/N)/|.PI.| by A3,ABSVALUE:def 1
+    .= (|.D.|/N)/PI by A4,ABSVALUE:def 1;
+  |.D.|/N < ((r*PI)*N)/N by A3,A20,XREAL_1:74;
+  then |.D.|/N < r*PI by A3,XCMPLX_1:89;
+  then (|.D.|/N)/PI < (r*PI)/PI by A4,XREAL_1:74;
+  then (|.D.|/N)/PI < r by A4,XCMPLX_1:89;
+  hence thesis by A21,A22;
+end;
+
+:: LeanPDE GeneralizedCLM.hasHilbertPV.
+theorem Th39:
+  for K, b0, t being Real st 0 < GclHeight(K,b0).t
+  for x being Real holds
+  xslice(GclVorticity(K,b0),t) has_HilbertPV_at x,
+    (deriv xslice(GclVelocity(K,b0),t)).x
+proof
+  let K, b0, t be Real;
+  set H = GclHeight(K,b0).t;
+  assume A1: 0 < H;
+  let x be Real;
+  set c = K/H;
+  set hh = (H^2 - x^2)/((H^2 + x^2)^2);
+  set w = xslice(GclVorticity(K,b0),t);
+  set v = xslice(GclVelocity(K,b0),t);
+  deffunc FF(Real) = (-(2*H*$1))/((H^2 + $1^2)^2);
+  consider f being Function of REAL,REAL such that
+  A2: for y being Real holds f.y = FF(y) from PDE_GCL:sch 1;
+  A3: f has_HilbertPV_at x,hh by A1,A2,Th38;
+  A4: for y being Real holds w.y = (c qua ExtReal)*(f.y qua ExtReal)
+  proof
+    let y be Real;
+    A5: (c qua ExtReal)*(f.y qua ExtReal) = c*f.y;
+    thus w.y = c*((-(2*H*y))/((H^2 + y^2)^2)) by A1,PDE_GCD:7
+      .= c*f.y by A2
+      .= (c qua ExtReal)*(f.y qua ExtReal) by A5;
+  end;
+  A6: w has_HilbertPV_at x,(c qua ExtReal)*(hh qua ExtReal)
+    by A3,A4,PDE_GCH:1;
+  A7: (c qua ExtReal)*(hh qua ExtReal) = c*hh;
+  A8: v has_ederiv_at c*hh,x by A1,PDE_GCD:6;
+  A9: v is_differentiable_in x & diff(v,x) = c*hh by A8,PDE_CAL:2;
+  (deriv v).x = diff(v,x) by A9,PDE_CAL:def 1;
+  hence thesis by A6,A7,A9;
+end;
+
+:: LeanPDE GeneralizedCLM.hasHilbertPV_translate.
+theorem Th40:
+  for K, b0, t being Real st 0 < K
+  for x0 being Real st t < 8*b0|^3/(3*K)
+  for x being Real holds
+  xslice(the vorticity of DGTranslate(GclFields(K,b0),x0),t)
+    has_HilbertPV_at x,
+    (deriv xslice(the velocity of DGTranslate(GclFields(K,b0),x0),t)).x
+proof
+  let K, b0, t be Real;
+  assume A1: 0 < K;
+  let x0 be Real;
+  assume A2: t < 8*b0|^3/(3*K);
+  let x be Real;
+  set F = GclFields(K,b0);
+  0 < b0|^3 - 3*K*t/8 by A1,A2,PDE_GCL:3;
+  then A3: 0 < GclHeight(K,b0).t by PDE_GCL:6;
+  A4: the vorticity of F = GclVorticity(K,b0) &
+    the velocity of F = GclVelocity(K,b0) by PDE_GCL:1;
+  reconsider x1 = (x qua ExtReal) - (x0 qua ExtReal) as Real;
+  xslice(GclVorticity(K,b0),t) has_HilbertPV_at x1,
+    (deriv xslice(GclVelocity(K,b0),t)).x1 by A3,Th39;
+  hence thesis by A4,PDE_GCH:2;
+end;

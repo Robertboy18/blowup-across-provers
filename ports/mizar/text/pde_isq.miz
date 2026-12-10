@@ -1,0 +1,1160 @@
+:: The integral of the square of the conjugate Poisson kernel,
+:: int (x/(e^2 + x^2))^2 dx = PI/(2 e) for 0 < e (LeanPDE
+:: HilbertTransform/RealPair/Poisson.lean, integral_sq_conjugate_poisson),
+:: and the Bochner integral of a real function on the real line with the
+:: Lebesgue measure (Mathlib MeasureTheory.integral: the Lebesgue integral
+:: of an integrable function, 0 for a non-integrable one).  Also the
+:: kinetic energy int u^2 of the GeneralizedCLM velocity (BlowupZoo
+:: GeneralizedCLM/Blowup.lean, integral_sq_velocity) and of its translates
+:: (the energy conjuncts of GeneralizedCLM.blowup).
+
+environ
+ vocabularies NUMBERS, XXREAL_2, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1,
+   FUNCT_2, PARTFUN1, MEMBERED, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1,
+   ARYTM_3, CARD_1, REAL_1, VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, STRUCT_0,
+   SEQ_1, SEQ_2, ORDINAL2, FDIFF_1, FCONT_1, FUNCOP_1, XXREAL_1, SQUARE_1,
+   SIN_COS, SIN_COS9, RCOMP_1, LIMFUNC1, INTEGRA1, INTEGRA5, INTEGR10,
+   INTEGR25, PROB_1, MEASURE1, SUPINF_2, MESFUNC1, MESFUNC5, MEASUR12, NAT_1,
+   NEWTON, POWER, PREPOWER, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR,
+   PDE_GCL, PDE_ISQ;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, MEMBERED,
+   XXREAL_3, XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, NAT_1, RELAT_1,
+   FUNCT_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, BINOP_1, VALUED_0,
+   VALUED_1, STRUCT_0, SEQ_1, COMSEQ_2, SEQ_2, XXREAL_1, RCOMP_1, FCONT_1,
+   SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, RFUNCT_1, RFUNCT_2, LIMFUNC1,
+   FDIFF_1, SIN_COS9, INTEGRA1, INTEGRA5, INTEGR10, INTEGR25, PROB_1,
+   MEASURE1, SUPINF_2, MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C,
+   LPSPACC1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2, VALUED_0,
+   VALUED_1, COMPLEX1, NAT_1, STRUCT_0, SEQ_1, SEQ_2, SEQM_3, COMSEQ_2,
+   PARTFUN2, RFUNCT_1, RFUNCT_2, XXREAL_1, XXREAL_3, RCOMP_1, FCONT_1,
+   SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, SIN_COS4, SIN_COS9, LIMFUNC1,
+   FDIFF_1, INTEGRA1, INTEGRA2, INTEGRA5, INTEGR10, INTEGR25, PROB_1,
+   MEASURE1, SUPINF_1, SUPINF_2, MESFUNC1, MESFUNC2, MESFUNC5, MESFUNC6,
+   MEASUR12, MESFUN6C, LPSPACC1, EXTREAL1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM,
+   PDE_STR, PDE_GCL;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, BINOP_2, ZFMISC_1, STRUCT_0,
+   SQUARE_1, RCOMP_1, FDIFF_1, FCONT_1, FUNCOP_1, SEQ_1, SEQ_2, SEQ_4,
+   XXREAL_1, NAT_1, SIN_COS, SIN_COS9, LEIBNIZ1, FCONT_3, INTEGRA1, MEASURE1,
+   MEASUR12, RFUNCT_2, NEWTON, PREPOWER, POWER;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions TARSKI, PDE_CAL;
+ equalities XCMPLX_0, BINOP_1, SQUARE_1, SUBSET_1, SIN_COS9, LIMFUNC1;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1,
+   COMPLEX1, ABSVALUE, RELAT_1, FUNCT_1, FUNCT_2, PARTFUN1, XXREAL_1,
+   SQUARE_1, FDIFF_1, FCONT_1, VALUED_0, VALUED_1, RFUNCT_2, LIMFUNC1,
+   SIN_COS9, LEIBNIZ1, COMPTRIG, INTEGRA5, INTEGRA7, INTEGR10, INTEGR25,
+   MESFUN15, MESFUNC6, SUPINF_2, XXREAL_3, POLYEQ_2, PDE_CAL, PDE_STR,
+   PDE_GCL, PDE_GCD;
+ schemes FUNCT_2, PDE_GCL;
+
+begin
+
+theorem Th1:
+  for K, e being Real st 0 < e holds GclHeight(K,e).0 = e
+proof
+  let K, e be Real;
+  assume A1: 0 < e;
+  thus GclHeight(K,e).0 = rpow(e|^3 - 3*K*0/8,1/3) by PDE_GCL:def 1
+    .= e by A1,PDE_GCL:5;
+end;
+
+:: The rational part of the primitive and the conjugate Poisson kernel.
+theorem Th2:
+  for K, e, x being Real st 0 < e holds
+  xslice(GclVelocity(K,e),0).x = K*x/(e*(x^2 + e^2)) &
+  xslice(GclVelocity(K,e),0) has_ederiv_at
+    K/e*((e^2 - x^2)/((e^2 + x^2)^2)),x
+proof
+  let K, e, x be Real;
+  assume A1: 0 < e;
+  A2: GclHeight(K,e).0 = e by A1,Th1;
+  thus xslice(GclVelocity(K,e),0).x = GclVelocity(K,e).(x,0)
+    by PDE_CAL:def 2
+    .= K*x/(e*(x^2 + e^2)) by A2,PDE_GCL:def 3;
+  thus thesis by A1,A2,PDE_GCD:6;
+end;
+
+:: The arctan part of the primitive.
+theorem Th3:
+  for e, x being Real st 0 < e holds
+  xslice(StrVelocity(1/(2*e),e),0).x = (1/(2*e))*arctan(x/e) &
+  xslice(StrVelocity(1/(2*e),e),0) has_ederiv_at
+    (1/(2*e))*e/(x^2 + e^2),x
+proof
+  let e, x be Real;
+  assume A1: 0 < e;
+  A2: StrHeight(1/(2*e),e,0) = e - (1/(2*e))*0/2 by PDE_STR:def 1
+    .= e;
+  thus xslice(StrVelocity(1/(2*e),e),0).x = StrVelocity(1/(2*e),e).(x,0)
+    by PDE_CAL:def 2
+    .= (1/(2*e))*arctan(x/e) by A2,PDE_STR:def 3;
+  thus thesis by A1,A2,PDE_STR:3;
+end;
+
+theorem Th4:
+  for e, x being Real st 0 < e holds
+  (1/(2*e))*e/(x^2 + e^2) + (-e/2)/e*((e^2 - x^2)/((e^2 + x^2)^2))
+    = (x/(x^2 + e^2))*(x/(x^2 + e^2))
+proof
+  let e, x be Real;
+  assume A1: 0 < e;
+  set d = x^2 + e^2;
+  set u = 1/d;
+  A2: 0 < e*e by A1,XREAL_1:129;
+  0 <= x*x by XREAL_1:63;
+  then A3: 0 < d by A2,XREAL_1:34;
+  A4: d*u = 1 by A3,XCMPLX_1:106;
+  A5: (1/(2*e))*e = (1*e)/(2*e) by XCMPLX_1:74
+    .= 1/2 by A1,XCMPLX_1:91;
+  A6: (-e/2)/e = ((-1/2)*e)/(1*e)
+    .= (-1/2)/1 by A1,XCMPLX_1:91
+    .= -1/2;
+  A7: (1/(2*e))*e/(x^2 + e^2) = ((1/(2*e))*e)*u by XCMPLX_1:99
+    .= (1/2)*u by A5;
+  A8: (e^2 + x^2)^2 = d*d;
+  A9: (e^2 - x^2)/((e^2 + x^2)^2) = (e^2 - x^2)*(1/(d*d))
+    by A8,XCMPLX_1:99
+    .= (e^2 - x^2)*(u*u) by XCMPLX_1:102;
+  A10: x/d = x*u by XCMPLX_1:99;
+  thus (1/(2*e))*e/(x^2 + e^2) + (-e/2)/e*((e^2 - x^2)/((e^2 + x^2)^2))
+    = (1/2)*u + (-1/2)*((e^2 - x^2)*(u*u)) by A6,A7,A9
+    .= (1/2)*(d*u)*u + (-1/2)*((e^2 - x^2)*(u*u)) by A4
+    .= (x*u)*(x*u)
+    .= (x/(x^2 + e^2))*(x/(x^2 + e^2)) by A10;
+end;
+
+theorem Th5:
+  for e, x being Real st 0 < e holds
+  xslice(GclVelocity(e,e),0).x = x/(x^2 + e^2) &
+  xslice(GclVelocity(e,e),0) is_differentiable_in x
+proof
+  let e, x be Real;
+  assume A1: 0 < e;
+  set d = x^2 + e^2;
+  thus xslice(GclVelocity(e,e),0).x = e*x/(e*d) by A1,Th2
+    .= (x*e)/(d*e)
+    .= x/d by A1,XCMPLX_1:91;
+  xslice(GclVelocity(e,e),0) has_ederiv_at
+    e/e*((e^2 - x^2)/((e^2 + x^2)^2)),x by A1,Th2;
+  hence thesis by PDE_CAL:2;
+end;
+
+:: An antiderivative of (x/(x^2 + e^2))^2.
+definition
+  let e be Real;
+  func IsqF e -> Function of REAL,REAL equals
+  :Def1:
+  xslice(StrVelocity(1/(2*e),e),0) + xslice(GclVelocity(-e/2,e),0);
+  coherence;
+end;
+
+theorem Th6:
+  for e, x being Real st 0 < e holds
+  (IsqF e).x = (1/(2*e))*arctan(x/e) + (-e/2)*x/(e*(x^2 + e^2)) &
+  IsqF e is_differentiable_in x &
+  diff(IsqF e,x) = (x/(x^2 + e^2))*(x/(x^2 + e^2))
+proof
+  let e, x be Real;
+  assume A1: 0 < e;
+  set f1 = xslice(StrVelocity(1/(2*e),e),0);
+  set f2 = xslice(GclVelocity(-e/2,e),0);
+  A2: IsqF e = f1 + f2 by Def1;
+  A3: dom (f1 + f2) = dom f1 /\ dom f2 by VALUED_1:def 1
+    .= REAL /\ dom f2 by FUNCT_2:def 1
+    .= REAL /\ REAL by FUNCT_2:def 1;
+  x in REAL by XREAL_0:def 1;
+  hence (IsqF e).x = f1.x + f2.x by A2,A3,VALUED_1:def 1
+    .= (1/(2*e))*arctan(x/e) + f2.x by A1,Th3
+    .= (1/(2*e))*arctan(x/e) + (-e/2)*x/(e*(x^2 + e^2)) by A1,Th2;
+  A4: f1 has_ederiv_at (1/(2*e))*e/(x^2 + e^2),x by A1,Th3;
+  A5: f2 has_ederiv_at (-e/2)/e*((e^2 - x^2)/((e^2 + x^2)^2)),x by A1,Th2;
+  A6: f1 is_differentiable_in x & diff(f1,x) = (1/(2*e))*e/(x^2 + e^2)
+    by A4,PDE_CAL:2;
+  A7: f2 is_differentiable_in x &
+    diff(f2,x) = (-e/2)/e*((e^2 - x^2)/((e^2 + x^2)^2)) by A5,PDE_CAL:2;
+  thus IsqF e is_differentiable_in x by A2,A6,A7,FDIFF_1:13;
+  thus diff(IsqF e,x) = diff(f1,x) + diff(f2,x) by A2,A6,A7,FDIFF_1:13
+    .= (x/(x^2 + e^2))*(x/(x^2 + e^2)) by A1,A6,A7,Th4;
+end;
+
+theorem Th7:
+  for e being Real, g being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  IsqF e is_differentiable_on [#]REAL & (IsqF e)`|[#]REAL = g &
+  g|[#]REAL is continuous
+proof
+  let e be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  set F = IsqF e;
+  set w = xslice(GclVelocity(e,e),0);
+  A3: dom F = REAL by FUNCT_2:def 1;
+  A4: dom g = REAL by FUNCT_2:def 1;
+  A5: dom w = REAL by FUNCT_2:def 1;
+  for x being Real st x in [#]REAL holds F is_differentiable_in x by A1,Th6;
+  hence A6: F is_differentiable_on [#]REAL by A3,FDIFF_1:9;
+  A7: dom (F`|[#]REAL) = [#]REAL by A6,FDIFF_1:def 7;
+  for x being Element of REAL st x in dom (F`|[#]REAL) holds
+    (F`|[#]REAL).x = g.x
+  proof
+    let x be Element of REAL;
+    assume A8: x in dom (F`|[#]REAL);
+    A9: g.x = (x/(e^2 + x^2))^2 by A2;
+    thus (F`|[#]REAL).x = diff(F,x) by A6,A7,A8,FDIFF_1:def 7
+      .= (x/(e^2 + x^2))*(x/(e^2 + x^2)) by A1,Th6
+      .= g.x by A9;
+  end;
+  hence F`|[#]REAL = g by A4,A7,PARTFUN1:5;
+  for x being Real st x in [#]REAL holds w is_differentiable_in x by A1,Th5;
+  then w is_differentiable_on [#]REAL by A5,FDIFF_1:9;
+  then A9: w|[#]REAL is continuous by FDIFF_1:25;
+  A10: dom (w(#)w) = dom w /\ dom w by VALUED_1:def 4
+    .= REAL by A5;
+  for x being Element of REAL st x in dom (w(#)w) holds (w(#)w).x = g.x
+  proof
+    let x be Element of REAL;
+    assume A11: x in dom (w(#)w);
+    A12: g.x = (x/(e^2 + x^2))^2 by A2;
+    thus (w(#)w).x = w.x*w.x by A11,VALUED_1:def 4
+      .= (x/(x^2 + e^2))*w.x by A1,Th5
+      .= (x/(e^2 + x^2))*(x/(e^2 + x^2)) by A1,Th5
+      .= g.x by A12;
+  end;
+  then A13: w(#)w = g by A4,A10,PARTFUN1:5;
+  [#]REAL c= dom w /\ dom w by A5;
+  hence thesis by A9,A13,FCONT_1:18;
+end;
+
+theorem Th8:
+  for e, a, b being Real, g being Function of REAL,REAL st 0 < e & a <= b &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  g is_integrable_on ['a,b'] & g|['a,b'] is bounded &
+  integral(g,a,b) = (IsqF e).b - (IsqF e).a
+proof
+  let e, a, b be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: a <= b and
+  A3: for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  set F = IsqF e;
+  A4: F is_differentiable_on [#]REAL & F`|[#]REAL = g &
+    g|[#]REAL is continuous by A1,A3,Th7;
+  dom g = REAL by FUNCT_2:def 1;
+  then A5: ['a,b'] c= dom g;
+  A6: g|['a,b'] is continuous by A4,FCONT_1:16;
+  thus A7: g is_integrable_on ['a,b'] by A5,A6,INTEGRA5:11;
+  thus A8: g|['a,b'] is bounded by A5,A6,INTEGRA5:10;
+  ['a,b'] c= [#]REAL;
+  then F.b = integral(g,a,b) + F.a by A2,A4,A7,A8,INTEGRA7:10;
+  hence thesis;
+end;
+
+theorem Th9:
+  for r being Real holds -PI/2 < arctan r & arctan r < PI/2
+proof
+  let r be Real;
+  A1: dom arctan = REAL by PARTFUN1:def 2;
+  r in REAL by XREAL_0:def 1;
+  then arctan.r in ].-PI/2,PI/2.[ by A1,FUNCT_1:3,SIN_COS9:11;
+  hence thesis by XXREAL_1:4;
+end;
+
+theorem Th10:
+  for r1, r2 being Real st r1 < r2 holds arctan r1 < arctan r2
+proof
+  let r1, r2 be Real;
+  assume A1: r1 < r2;
+  A2: tan.:].-PI/2,PI/2.[ = rng (tan|].-PI/2,PI/2.[) by RELAT_1:115
+    .= REAL by LEIBNIZ1:1;
+  A3: dom arctan = REAL by PARTFUN1:def 2;
+  r1 in REAL & r2 in REAL by XREAL_0:def 1;
+  then r1 in tan.:].-PI/2,PI/2.[ /\ dom arctan &
+    r2 in tan.:].-PI/2,PI/2.[ /\ dom arctan by A2,A3;
+  hence thesis by A1,SIN_COS9:45,RFUNCT_2:20;
+end;
+
+theorem Th11:
+  for e, g1, x being Real st 0 < e & 0 < g1 & 1/g1 < |.x.| holds
+  |.(-e/2)*x/(e*(x^2 + e^2)).| < g1/2
+proof
+  let e, g1, x be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1 and
+  A3: 1/g1 < |.x.|;
+  set y = |.x.|;
+  set D = e*(x^2 + e^2);
+  A4: 0 < 1/g1 by A2,XREAL_1:139;
+  then A5: 0 < y by A3,XXREAL_0:2;
+  A6: y*y = y^2
+    .= x^2 by COMPLEX1:75
+    .= x*x;
+  A7: 0 < e*e by A1,XREAL_1:129;
+  0 <= x*x by XREAL_1:63;
+  then A8: 0 < x^2 + e^2 by A7,XREAL_1:34;
+  then A9: 0 < D by A1,XREAL_1:129;
+  A10: |.(-e/2)*x.| = |.-((e/2)*x).|
+    .= |.(e/2)*x.| by COMPLEX1:52
+    .= |.e/2.|*y by COMPLEX1:65
+    .= (e/2)*y by A1,COMPLEX1:43;
+  A11: |.(-e/2)*x/D.| = |.(-e/2)*x.|/|.D.| by COMPLEX1:67
+    .= ((e/2)*y)/D by A9,A10,COMPLEX1:43;
+  (1/g1)*g1 < y*g1 by A2,A3,XREAL_1:68;
+  then A12: 1 < y*g1 by A2,XCMPLX_1:106;
+  then 1*y < (y*g1)*y by A5,XREAL_1:68;
+  then A13: y < g1*(y*y);
+  0 < g1*(e*e) by A2,A7,XREAL_1:129;
+  then A14: g1*(y*y) <= g1*(y*y) + g1*(e*e) by XREAL_1:31;
+  T1: g1*(y*y) = g1*(x*x) by A6;
+  T3: g1*(x*x) + g1*(e*e) = g1*(x^2 + e^2);
+  A15: g1*(y*y) + g1*(e*e) = g1*(x^2 + e^2) by T1,T3;
+  y < g1*(y*y) + g1*(e*e) by A13,A14,XXREAL_0:2;
+  then y < g1*(x^2 + e^2) by A15;
+  then y*e < (g1*(x^2 + e^2))*e by A1,XREAL_1:68;
+  then ((e/2)*y)*2 < g1*D;
+  hence thesis by A9,A11,XREAL_1:106;
+end;
+
+theorem Th12:
+  for e, g1 being Real st 0 < e & 0 < g1 ex R being Real st
+  for x being Real st R < x holds |.(IsqF e).x - PI/(4*e).| < g1
+proof
+  let e, g1 be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1;
+  A3: 0 < PI & -PI/2 < 0 by COMPTRIG:5;
+  A4: 0 < e*g1 by A1,A2,XREAL_1:129;
+  A5: 0 < PI/4 by A3,XREAL_1:139;
+  set d = min(e*g1,PI/4);
+  A6: 0 < d by A4,A5,XXREAL_0:21;
+  A7: d <= e*g1 & d <= PI/4 by XXREAL_0:17;
+  set a0 = PI/2 - d;
+  A8: a0 < PI/2 by A6,XREAL_1:44;
+  PI/2 - PI/4 <= PI/2 - d by A7,XREAL_1:10;
+  then 0 < a0 by A5,XXREAL_0:2;
+  then A9: -PI/2 < a0 by A3,XXREAL_0:2;
+  set y0 = tan.a0;
+  A10: arctan y0 = a0 by A8,A9,SIN_COS9:35;
+  set R = max(e*y0,1/g1);
+  take R;
+  let x be Real;
+  assume A11: R < x;
+  e*y0 <= R & 1/g1 <= R by XXREAL_0:25;
+  then A12: e*y0 < x & 1/g1 < x by A11,XXREAL_0:2;
+  A13: 0 < 1/g1 by A2,XREAL_1:139;
+  then A14: 0 < x by A12,XXREAL_0:2;
+  y0 < x/e by A1,A12,XREAL_1:81;
+  then A15: a0 < arctan(x/e) by A10,Th10;
+  A16: arctan(x/e) < PI/2 by Th9;
+  set t = PI/2 - arctan(x/e);
+  A17: 0 < t by A16,XREAL_1:50;
+  PI/2 - arctan(x/e) < PI/2 - a0 by A15,XREAL_1:15;
+  then A18: t < e*g1 by A7,XXREAL_0:2;
+  set v = (-e/2)*x/(e*(x^2 + e^2));
+  A19: (IsqF e).x = (1/(2*e))*arctan(x/e) + v by A1,Th6;
+  |.x.| = x by A14,COMPLEX1:43;
+  then A20: |.v.| < g1/2 by A1,A2,A12,Th11;
+  0 < 2*e by A1,XREAL_1:129;
+  then A21: 0 < 1/(2*e) by XREAL_1:139;
+  then A22: (1/(2*e))*t < (1/(2*e))*(e*g1) by A18,XREAL_1:68;
+  A23: (1/(2*e))*(e*g1) = (1*(e*g1))/(2*e) by XCMPLX_1:74
+    .= (g1*e)/(2*e)
+    .= g1/2 by A1,XCMPLX_1:91;
+  A24: 0 <= (1/(2*e))*t by A17,A21,XREAL_1:127;
+  A25: (1/(2*e))*(PI/2) = (1*PI)/((2*e)*2) by XCMPLX_1:76
+    .= PI/(4*e);
+  A26: (IsqF e).x - PI/(4*e) = v - (1/(2*e))*t by A19,A25;
+  |.v - (1/(2*e))*t.| <= |.v.| + |.(1/(2*e))*t.| by COMPLEX1:57;
+  then A27: |.(IsqF e).x - PI/(4*e).| <= |.v.| + (1/(2*e))*t
+    by A24,A26,COMPLEX1:43;
+  |.v.| + (1/(2*e))*t < g1/2 + g1/2 by A20,A22,A23,XREAL_1:8;
+  hence thesis by A27,XXREAL_0:2;
+end;
+
+theorem Th13:
+  for e, g1 being Real st 0 < e & 0 < g1 ex R being Real st
+  for x being Real st x < R holds |.(IsqF e).x + PI/(4*e).| < g1
+proof
+  let e, g1 be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1;
+  A3: 0 < PI & -PI/2 < 0 & 0 < PI/2 by COMPTRIG:5;
+  A4: 0 < e*g1 by A1,A2,XREAL_1:129;
+  A5: 0 < PI/4 by A3,XREAL_1:139;
+  set d = min(e*g1,PI/4);
+  A6: 0 < d by A4,A5,XXREAL_0:21;
+  A7: d <= e*g1 & d <= PI/4 by XXREAL_0:17;
+  set a0 = -PI/2 + d;
+  A8: -PI/2 < a0 by A6,XREAL_1:29;
+  A30: -PI/2 + d <= -PI/2 + PI/4 by A7,XREAL_1:6;
+  -(PI/4) < 0 by A5,XREAL_1:58;
+  then a0 < 0 by A30,XXREAL_0:2;
+  then A9: a0 < PI/2 by A3,XXREAL_0:2;
+  set y0 = tan.a0;
+  A10: arctan y0 = a0 by A8,A9,SIN_COS9:35;
+  set R = min(e*y0,-(1/g1));
+  take R;
+  let x be Real;
+  assume A11: x < R;
+  R <= e*y0 & R <= -(1/g1) by XXREAL_0:17;
+  then A12: x < e*y0 & x < -(1/g1) by A11,XXREAL_0:2;
+  A13: 0 < 1/g1 by A2,XREAL_1:139;
+  then A14: x < 0 by A12,XXREAL_0:2;
+  x/e < y0 by A1,A12,XREAL_1:83;
+  then A15: arctan(x/e) < a0 by A10,Th10;
+  A16: -PI/2 < arctan(x/e) by Th9;
+  set t = arctan(x/e) + PI/2;
+  A17: 0 < t by A16,XREAL_1:62;
+  arctan(x/e) + PI/2 < a0 + PI/2 by A15,XREAL_1:8;
+  then A18: t < e*g1 by A7,XXREAL_0:2;
+  set v = (-e/2)*x/(e*(x^2 + e^2));
+  A19: (IsqF e).x = (1/(2*e))*arctan(x/e) + v by A1,Th6;
+  A20: |.x.| = -x by A14,COMPLEX1:70;
+  x + 1/g1 < 0 by A12,XREAL_1:61;
+  then 0 < -(x + 1/g1) by XREAL_1:58;
+  then 1/g1 < 1/g1 + -(x + 1/g1) by XREAL_1:29;
+  then 1/g1 < -x;
+  then A21: |.v.| < g1/2 by A1,A2,A20,Th11;
+  0 < 2*e by A1,XREAL_1:129;
+  then A22: 0 < 1/(2*e) by XREAL_1:139;
+  then A23: (1/(2*e))*t < (1/(2*e))*(e*g1) by A18,XREAL_1:68;
+  A24: (1/(2*e))*(e*g1) = (1*(e*g1))/(2*e) by XCMPLX_1:74
+    .= (g1*e)/(2*e)
+    .= g1/2 by A1,XCMPLX_1:91;
+  A25: 0 <= (1/(2*e))*t by A17,A22,XREAL_1:127;
+  A26: (1/(2*e))*(PI/2) = (1*PI)/((2*e)*2) by XCMPLX_1:76
+    .= PI/(4*e);
+  A27: (IsqF e).x + PI/(4*e) = v + (1/(2*e))*t by A19,A26;
+  |.v + (1/(2*e))*t.| <= |.v.| + |.(1/(2*e))*t.| by COMPLEX1:56;
+  then A28: |.(IsqF e).x + PI/(4*e).| <= |.v.| + (1/(2*e))*t
+    by A25,A27,COMPLEX1:43;
+  |.v.| + (1/(2*e))*t < g1/2 + g1/2 by A21,A23,A24,XREAL_1:8;
+  hence thesis by A28,XXREAL_0:2;
+end;
+
+theorem Th14:
+  for e being Real st 0 < e holds (IsqF e).0 = 0
+proof
+  let e be Real;
+  assume A1: 0 < e;
+  thus (IsqF e).0 = (1/(2*e))*arctan(0/e) + (-e/2)*0/(e*(0^2 + e^2))
+    by A1,Th6
+    .= (1/(2*e))*arctan 0
+    .= 0 by SIN_COS9:43;
+end;
+
+theorem Th15:
+  for e being Real, g being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  g is_+infty_ext_Riemann_integrable_on 0 &
+  g is_+infty_improper_integrable_on 0 &
+  improper_integral_+infty(g,0) = PI/(4*e)
+proof
+  let e be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  set F = IsqF e;
+  set H = right_closed_halfline 0;
+  set Intf = F|H;
+  A3: dom F = REAL by FUNCT_2:def 1;
+  A4: dom Intf = H by A3,RELAT_1:62;
+  A5: F.0 = 0 by A1,Th14;
+  A6: for b being Real st 0 <= b holds
+    g is_integrable_on ['0,b'] & g|['0,b'] is bounded by A1,A2,Th8;
+  A7: for x being Real st x in dom Intf holds Intf.x = integral(g,0,x)
+  proof
+    let x be Real;
+    assume A8: x in dom Intf;
+    then 0 <= x by A4,XXREAL_1:236;
+    then integral(g,0,x) = F.x - F.0 by A1,A2,Th8;
+    hence thesis by A5,A8,FUNCT_1:47;
+  end;
+  A9: for r being Real ex x being Real st r < x & x in dom Intf
+  proof
+    let r be Real;
+    set m = max(r,0);
+    take x = m + 1;
+    A10: r <= m & 0 <= m by XXREAL_0:25;
+    A11: m < x by XREAL_1:29;
+    hence r < x by A10,XXREAL_0:2;
+    0 < x by A10,A11,XXREAL_0:2;
+    hence x in dom Intf by A4,XXREAL_1:236;
+  end;
+  A12: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r < r1 & r1 in dom Intf holds
+    |.Intf.r1 - PI/(4*e).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A13: for x being Real st R < x holds |.F.x - PI/(4*e).| < g1
+      by A1,Th12;
+    take R;
+    let r1 be Real;
+    assume that
+    A14: R < r1 and
+    A15: r1 in dom Intf;
+    Intf.r1 = F.r1 by A15,FUNCT_1:47;
+    hence thesis by A13,A14;
+  end;
+  then A16: Intf is convergent_in+infty by A9,LIMFUNC1:44;
+  then A17: lim_in+infty Intf = PI/(4*e) by A12,LIMFUNC1:79;
+  thus g is_+infty_ext_Riemann_integrable_on 0
+    by A4,A6,A7,A16,INTEGR10:def 5;
+  hence A18: g is_+infty_improper_integrable_on 0 by INTEGR25:21;
+  thus thesis by A4,A7,A16,A17,A18,INTEGR25:29;
+end;
+
+theorem Th16:
+  for e being Real, g being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  g is_-infty_ext_Riemann_integrable_on 0 &
+  g is_-infty_improper_integrable_on 0 &
+  improper_integral_-infty(g,0) = PI/(4*e)
+proof
+  let e be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  set F = IsqF e;
+  set H = left_closed_halfline 0;
+  set Intf = (-F)|H;
+  A3: dom (-F) = dom F by VALUED_1:8
+    .= REAL by FUNCT_2:def 1;
+  A4: dom Intf = H by A3,RELAT_1:62;
+  A5: F.0 = 0 by A1,Th14;
+  A6: for a being Real st a <= 0 holds
+    g is_integrable_on ['a,0'] & g|['a,0'] is bounded by A1,A2,Th8;
+  A7: for x being Real st x in dom Intf holds Intf.x = integral(g,x,0)
+  proof
+    let x be Real;
+    assume A8: x in dom Intf;
+    then x <= 0 by A4,XXREAL_1:234;
+    then A9: integral(g,x,0) = F.0 - F.x by A1,A2,Th8;
+    thus Intf.x = (-F).x by A8,FUNCT_1:47
+      .= -(F.x) by VALUED_1:8
+      .= integral(g,x,0) by A5,A9;
+  end;
+  A10: for r being Real ex x being Real st x < r & x in dom Intf
+  proof
+    let r be Real;
+    set m = min(r,0);
+    take x = m - 1;
+    A11: m <= r & m <= 0 by XXREAL_0:17;
+    A12: x < m by XREAL_1:44;
+    hence x < r by A11,XXREAL_0:2;
+    x < 0 by A11,A12,XXREAL_0:2;
+    hence x in dom Intf by A4,XXREAL_1:234;
+  end;
+  A13: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r1 < r & r1 in dom Intf holds
+    |.Intf.r1 - PI/(4*e).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A14: for x being Real st x < R holds |.F.x + PI/(4*e).| < g1
+      by A1,Th13;
+    take R;
+    let r1 be Real;
+    assume that
+    A15: r1 < R and
+    A16: r1 in dom Intf;
+    A17: Intf.r1 = (-F).r1 by A16,FUNCT_1:47
+      .= -(F.r1) by VALUED_1:8;
+    |.Intf.r1 - PI/(4*e).| = |.-(F.r1 + PI/(4*e)).| by A17
+      .= |.F.r1 + PI/(4*e).| by COMPLEX1:52;
+    hence thesis by A14,A15;
+  end;
+  then A18: Intf is convergent_in-infty by A10,LIMFUNC1:45;
+  then A19: lim_in-infty Intf = PI/(4*e) by A13,LIMFUNC1:78;
+  thus g is_-infty_ext_Riemann_integrable_on 0
+    by A4,A6,A7,A18,INTEGR10:def 6;
+  hence A20: g is_-infty_improper_integrable_on 0 by INTEGR25:20;
+  thus thesis by A4,A7,A18,A19,A20,INTEGR25:24;
+end;
+
+theorem Th17:
+  for e being Real, g being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  g is_integrable_on L-Meas & Integral(L-Meas,g) = PI/(2*e)
+proof
+  let e be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  A3: g is_+infty_ext_Riemann_integrable_on 0 &
+    g is_+infty_improper_integrable_on 0 &
+    improper_integral_+infty(g,0) = PI/(4*e) by A1,A2,Th15;
+  A4: g is_-infty_ext_Riemann_integrable_on 0 &
+    g is_-infty_improper_integrable_on 0 &
+    improper_integral_-infty(g,0) = PI/(4*e) by A1,A2,Th16;
+  A5: dom g = REAL by FUNCT_2:def 1;
+  A6: g is infty_ext_Riemann_integrable by A3,A4,INTEGR10:def 9;
+  A7: PI/(4*e) <> +infty & PI/(4*e) <> -infty;
+  A8: g is_improper_integrable_on_REAL by A3,A4,A7,INTEGR25:def 5;
+  A9: PI/(4*e) + PI/(4*e) = (PI*2)/((2*e)*2)
+    .= PI/(2*e) by XCMPLX_1:91;
+  A10: improper_integral_on_REAL g
+    = improper_integral_-infty(g,0) + improper_integral_+infty(g,0)
+    by A5,A8,INTEGR25:36
+    .= PI/(4*e) + PI/(4*e) by A3,A4,XXREAL_3:def 2
+    .= PI/(2*e) by A9;
+  for x being object st x in dom g holds 0 <= g.x
+  proof
+    let x be object;
+    assume x in dom g;
+    then reconsider x as Element of REAL by A5;
+    A11: g.x = (x/(e^2 + x^2))^2 by A2;
+    0 <= (x/(e^2 + x^2))*(x/(e^2 + x^2)) by XREAL_1:63;
+    hence thesis by A11;
+  end;
+  then A12: g is nonnegative by MESFUNC6:52;
+  A13: improper_integral_on_REAL g = Integral(L-Meas,g) &
+    (g is infty_ext_Riemann_integrable implies g is_integrable_on L-Meas)
+    by A5,A8,A12,MESFUN15:52;
+  thus g is_integrable_on L-Meas by A6,A13;
+  thus thesis by A10,A13;
+end;
+
+:: Mathlib MeasureTheory.integral volume f for f : R -> R (the Bochner
+:: integral): the Lebesgue integral of f for the Lebesgue measure if f is
+:: integrable (MeasureTheory.Integrable f volume, here
+:: f is_integrable_on L-Meas), 0 otherwise.
+definition
+  let f be Function of REAL,REAL;
+  func BochnerInt f -> Real means
+  :Def2:
+  ex R being Real st R = Integral(L-Meas,f) & it = R
+  if f is_integrable_on L-Meas
+  otherwise it = 0;
+  existence
+  proof
+    thus f is_integrable_on L-Meas implies
+      ex y being Real st ex R being Real st R = Integral(L-Meas,f) & y = R
+    proof
+      assume f is_integrable_on L-Meas;
+      then -infty < Integral(L-Meas,f) & Integral(L-Meas,f) < +infty
+        by MESFUNC6:90;
+      then Integral(L-Meas,f) in REAL by XXREAL_0:48;
+      then reconsider R = Integral(L-Meas,f) as Real by XREAL_0:def 1;
+      take R, R;
+      thus thesis;
+    end;
+    thus thesis;
+  end;
+  uniqueness;
+  consistency;
+end;
+
+theorem Th18:
+  for f being Function of REAL,REAL st f is_integrable_on L-Meas holds
+  BochnerInt f = Integral(L-Meas,f)
+proof
+  let f be Function of REAL,REAL;
+  assume f is_integrable_on L-Meas;
+  then consider R being Real such that
+  A1: R = Integral(L-Meas,f) & BochnerInt f = R by Def2;
+  thus thesis by A1;
+end;
+
+:: Lean PDE.Analysis.integral_sq_conjugate_poisson.
+theorem Th19:
+  for e being Real, g being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g.x = (x/(e^2 + x^2))^2) holds
+  BochnerInt g = PI/(2*e)
+proof
+  let e be Real, g be Function of REAL,REAL;
+  assume 0 < e & for x being Real holds g.x = (x/(e^2 + x^2))^2;
+  then A1: g is_integrable_on L-Meas & Integral(L-Meas,g) = PI/(2*e)
+    by Th17;
+  hence thesis by Th18;
+end;
+
+:: Lean GeneralizedCLM.integral_sq_velocity.
+theorem Th20:
+  for K, b0, t being Real, g being Function of REAL,REAL st
+  0 < GclHeight(K,b0).t &
+  (for x being Real holds g.x = (GclVelocity(K,b0).(x,t))^2) holds
+  g is_integrable_on L-Meas &
+  BochnerInt g = PI*K^2/(2*(GclHeight(K,b0).t)|^3)
+proof
+  let K, b0, t be Real, g be Function of REAL,REAL;
+  set b = GclHeight(K,b0).t;
+  assume that
+  A1: 0 < b and
+  A2: for x being Real holds g.x = (GclVelocity(K,b0).(x,t))^2;
+  deffunc G0(Real) = ($1/(b^2 + $1^2))^2;
+  consider g0 being Function of REAL,REAL such that
+  A3: for x being Real holds g0.x = G0(x) from PDE_GCL:sch 1;
+  A4: g0 is_integrable_on L-Meas & Integral(L-Meas,g0) = PI/(2*b)
+    by A1,A3,Th17;
+  set r = (K/b)^2;
+  A5: dom g = REAL by FUNCT_2:def 1;
+  A6: dom (r(#)g0) = dom g0 by VALUED_1:def 5
+    .= REAL by FUNCT_2:def 1;
+  for x being Element of REAL st x in dom g holds g.x = (r(#)g0).x
+  proof
+    let x be Element of REAL;
+    assume x in dom g;
+    set d = x^2 + b^2;
+    A7: g.x = (GclVelocity(K,b0).(x,t))^2 by A2;
+    A8: GclVelocity(K,b0).(x,t) = K*x/(b*d) by PDE_GCL:def 3
+      .= (K/b)*(x/d) by XCMPLX_1:76;
+    A9: g0.x = (x/(b^2 + x^2))^2 by A3;
+    thus g.x = ((K/b)*(x/d))*((K/b)*(x/d)) by A7,A8
+      .= r*((x/(b^2 + x^2))*(x/(b^2 + x^2)))
+      .= r*g0.x by A9
+      .= (r(#)g0).x by VALUED_1:6;
+  end;
+  then A10: g = r(#)g0 by A5,A6,PARTFUN1:5;
+  hence g is_integrable_on L-Meas by A4,MESFUNC6:102;
+  then A11: BochnerInt g = Integral(L-Meas,g) by Th18;
+  A12: Integral(L-Meas,g) = r*Integral(L-Meas,g0) by A4,A10,MESFUNC6:102
+    .= r*(PI/(2*b)) by A4,XXREAL_3:def 5;
+  A13: b|^3 = b^2*b by POLYEQ_2:4
+    .= b*b*b;
+  A14: r = (K*K)/(b*b) by XCMPLX_1:76;
+  thus BochnerInt g = ((K*K)/(b*b))*(PI/(2*b)) by A11,A12,A14
+    .= ((K*K)*PI)/((b*b)*(2*b)) by XCMPLX_1:76
+    .= PI*K^2/(2*(b*b*b))
+    .= PI*K^2/(2*b|^3) by A13;
+end;
+
+:: The Lebesgue integral of a nonnegative function on the real line with
+:: a primitive that has limits at both ends.
+theorem Th21:
+  for g, F being Function of REAL,REAL, L1, L2 being Real st
+  (for a, b being Real st a <= b holds g is_integrable_on ['a,b'] &
+    g|['a,b'] is bounded & integral(g,a,b) = F.b - F.a) &
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - L1.| < g1) &
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st x < R holds |.F.x - L2.| < g1) &
+  (for x being Real holds 0 <= g.x) holds
+  g is_integrable_on L-Meas & Integral(L-Meas,g) = L1 - L2
+proof
+  let g, F be Function of REAL,REAL, L1, L2 be Real;
+  assume that
+  A2: for a, b being Real st a <= b holds g is_integrable_on ['a,b'] &
+    g|['a,b'] is bounded & integral(g,a,b) = F.b - F.a and
+  A3: for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - L1.| < g1 and
+  A4: for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st x < R holds |.F.x - L2.| < g1 and
+  A5: for x being Real holds 0 <= g.x;
+  set c = F.0;
+  set H1 = right_closed_halfline 0;
+  set H2 = left_closed_halfline 0;
+  set G1 = (-c) + F;
+  set G2 = c + (-F);
+  set I1 = G1|H1;
+  set I2 = G2|H2;
+  A6: dom F = REAL by FUNCT_2:def 1;
+  A7: dom (-F) = REAL by A6,VALUED_1:8;
+  A50: dom G1 = REAL by A6,VALUED_1:def 2;
+  A51: dom G2 = REAL by A7,VALUED_1:def 2;
+  A52: for x being Real holds G1.x = F.x - c
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then G1.x = (-c) + F.x by A50,VALUED_1:def 2;
+    hence thesis;
+  end;
+  A53: for x being Real holds G2.x = c - F.x
+  proof
+    let x be Real;
+    x in REAL by XREAL_0:def 1;
+    then G2.x = c + (-F).x by A51,VALUED_1:def 2
+      .= c + -(F.x) by VALUED_1:8;
+    hence thesis;
+  end;
+  A8: dom I1 = H1 by A50,RELAT_1:62;
+  A9: dom I2 = H2 by A51,RELAT_1:62;
+  A10: for b being Real st 0 <= b holds
+    g is_integrable_on ['0,b'] & g|['0,b'] is bounded by A2;
+  A11: for a being Real st a <= 0 holds
+    g is_integrable_on ['a,0'] & g|['a,0'] is bounded by A2;
+  A12: for x being Real st x in dom I1 holds I1.x = integral(g,0,x)
+  proof
+    let x be Real;
+    assume A13: x in dom I1;
+    then 0 <= x by A8,XXREAL_1:236;
+    then A54: integral(g,0,x) = F.x - c by A2;
+    thus I1.x = G1.x by A13,FUNCT_1:47
+      .= integral(g,0,x) by A52,A54;
+  end;
+  A14: for x being Real st x in dom I2 holds I2.x = integral(g,x,0)
+  proof
+    let x be Real;
+    assume A15: x in dom I2;
+    then x <= 0 by A9,XXREAL_1:234;
+    then A16: integral(g,x,0) = c - F.x by A2;
+    thus I2.x = G2.x by A15,FUNCT_1:47
+      .= integral(g,x,0) by A16,A53;
+  end;
+  A17: for r being Real ex x being Real st r < x & x in dom I1
+  proof
+    let r be Real;
+    set m = max(r,0);
+    take x = m + 1;
+    A18: r <= m & 0 <= m by XXREAL_0:25;
+    A19: m < x by XREAL_1:29;
+    hence r < x by A18,XXREAL_0:2;
+    0 < x by A18,A19,XXREAL_0:2;
+    hence x in dom I1 by A8,XXREAL_1:236;
+  end;
+  A20: for r being Real ex x being Real st x < r & x in dom I2
+  proof
+    let r be Real;
+    set m = min(r,0);
+    take x = m - 1;
+    A21: m <= r & m <= 0 by XXREAL_0:17;
+    A22: x < m by XREAL_1:44;
+    hence x < r by A21,XXREAL_0:2;
+    x < 0 by A21,A22,XXREAL_0:2;
+    hence x in dom I2 by A9,XXREAL_1:234;
+  end;
+  A23: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r < r1 & r1 in dom I1 holds
+    |.I1.r1 - (L1 - c).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A24: for x being Real st R < x holds |.F.x - L1.| < g1 by A3;
+    take R;
+    let r1 be Real;
+    assume that
+    A25: R < r1 and
+    A26: r1 in dom I1;
+    A55: I1.r1 = G1.r1 by A26,FUNCT_1:47
+      .= F.r1 - c by A52;
+    I1.r1 - (L1 - c) = F.r1 - L1 by A55;
+    hence thesis by A24,A25;
+  end;
+  A27: for g1 being Real st 0 < g1 ex r being Real st
+    for r1 being Real st r1 < r & r1 in dom I2 holds
+    |.I2.r1 - (c - L2).| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then consider R being Real such that
+    A28: for x being Real st x < R holds |.F.x - L2.| < g1 by A4;
+    take R;
+    let r1 be Real;
+    assume that
+    A29: r1 < R and
+    A30: r1 in dom I2;
+    A31: I2.r1 = G2.r1 by A30,FUNCT_1:47
+      .= c - F.r1 by A53;
+    |.I2.r1 - (c - L2).| = |.-(F.r1 - L2).| by A31
+      .= |.F.r1 - L2.| by COMPLEX1:52;
+    hence thesis by A28,A29;
+  end;
+  A32: I1 is convergent_in+infty by A17,A23,LIMFUNC1:44;
+  then A33: lim_in+infty I1 = L1 - c by A23,LIMFUNC1:79;
+  A34: I2 is convergent_in-infty by A20,A27,LIMFUNC1:45;
+  then A35: lim_in-infty I2 = c - L2 by A27,LIMFUNC1:78;
+  A36: g is_+infty_ext_Riemann_integrable_on 0
+    by A8,A10,A12,A32,INTEGR10:def 5;
+  then A37: g is_+infty_improper_integrable_on 0 by INTEGR25:21;
+  then A38: improper_integral_+infty(g,0) = L1 - c
+    by A8,A12,A32,A33,INTEGR25:29;
+  A39: g is_-infty_ext_Riemann_integrable_on 0
+    by A9,A11,A14,A34,INTEGR10:def 6;
+  then A40: g is_-infty_improper_integrable_on 0 by INTEGR25:20;
+  then A41: improper_integral_-infty(g,0) = c - L2
+    by A9,A14,A34,A35,INTEGR25:24;
+  A42: dom g = REAL by FUNCT_2:def 1;
+  A43: g is infty_ext_Riemann_integrable by A36,A39,INTEGR10:def 9;
+  A44: L1 - c <> +infty & L1 - c <> -infty & c - L2 <> +infty &
+    c - L2 <> -infty;
+  A45: g is_improper_integrable_on_REAL
+    by A37,A38,A40,A41,A44,INTEGR25:def 5;
+  A46: improper_integral_on_REAL g
+    = improper_integral_-infty(g,0) + improper_integral_+infty(g,0)
+    by A42,A45,INTEGR25:36
+    .= (c - L2) + (L1 - c) by A38,A41,XXREAL_3:def 2
+    .= L1 - L2;
+  for x being object st x in dom g holds 0 <= g.x
+  proof
+    let x be object;
+    assume x in dom g;
+    then reconsider x as Element of REAL by A42;
+    0 <= g.x by A5;
+    hence thesis;
+  end;
+  then A47: g is nonnegative by MESFUNC6:52;
+  A48: improper_integral_on_REAL g = Integral(L-Meas,g) &
+    (g is infty_ext_Riemann_integrable implies g is_integrable_on L-Meas)
+    by A42,A45,A47,MESFUN15:52;
+  thus g is_integrable_on L-Meas by A43,A48;
+  thus thesis by A46,A48;
+end;
+
+:: The translated conjugate Poisson kernel and its square.
+theorem Th22:
+  for e, x0 being Real, w1, F1 being Function of REAL,REAL st 0 < e &
+  (for y being Real holds w1.y = (y - x0)/((y - x0)^2 + e^2)) &
+  (for y being Real holds F1.y = (IsqF e).(y - x0)) holds
+  for y being Real holds w1 is_differentiable_in y &
+  F1 is_differentiable_in y & diff(F1,y) = w1.y*w1.y
+proof
+  let e, x0 be Real, w1, F1 be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for y being Real holds w1.y = (y - x0)/((y - x0)^2 + e^2) and
+  A3: for y being Real holds F1.y = (IsqF e).(y - x0);
+  let y be Real;
+  set w = xslice(GclVelocity(e,e),0);
+  set F = IsqF e;
+  A4: for z being Real holds w1.z = w.(z - x0)
+  proof
+    let z be Real;
+    thus w1.z = (z - x0)/((z - x0)^2 + e^2) by A2
+      .= w.(z - x0) by A1,Th5;
+  end;
+  w is_differentiable_in y - x0 by A1,Th5;
+  then w has_ederiv_at diff(w,y - x0),y - x0 by PDE_CAL:1;
+  then w1 has_ederiv_at diff(w,y - x0),y by A4,PDE_GCD:11;
+  hence w1 is_differentiable_in y by PDE_CAL:2;
+  A5: F is_differentiable_in y - x0 &
+    diff(F,y - x0) = ((y - x0)/((y - x0)^2 + e^2))*
+      ((y - x0)/((y - x0)^2 + e^2)) by A1,Th6;
+  then F has_ederiv_at diff(F,y - x0),y - x0 by PDE_CAL:1;
+  then F1 has_ederiv_at diff(F,y - x0),y by A3,PDE_GCD:11;
+  then A7: F1 is_differentiable_in y & diff(F1,y) = diff(F,y - x0)
+    by PDE_CAL:2;
+  hence F1 is_differentiable_in y;
+  A6: w1.y = (y - x0)/((y - x0)^2 + e^2) by A2;
+  thus thesis by A5,A6,A7;
+end;
+
+theorem Th23:
+  for e, x0 being Real, g1, F1 being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g1.x = ((x - x0)/(e^2 + (x - x0)^2))^2) &
+  (for y being Real holds F1.y = (IsqF e).(y - x0)) holds
+  for a, b being Real st a <= b holds
+  g1 is_integrable_on ['a,b'] & g1|['a,b'] is bounded &
+  integral(g1,a,b) = F1.b - F1.a
+proof
+  let e, x0 be Real, g1, F1 be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g1.x = ((x - x0)/(e^2 + (x - x0)^2))^2 and
+  A3: for y being Real holds F1.y = (IsqF e).(y - x0);
+  let a, b be Real;
+  assume A4: a <= b;
+  deffunc W(Real) = ($1 - x0)/(($1 - x0)^2 + e^2);
+  consider w1 being Function of REAL,REAL such that
+  A5: for y being Real holds w1.y = W(y) from PDE_GCL:sch 1;
+  A6: for y being Real holds w1 is_differentiable_in y &
+    F1 is_differentiable_in y & diff(F1,y) = w1.y*w1.y by A1,A3,A5,Th22;
+  A7: dom F1 = REAL by FUNCT_2:def 1;
+  A8: dom g1 = REAL by FUNCT_2:def 1;
+  A9: dom w1 = REAL by FUNCT_2:def 1;
+  A30: for y being Real holds w1.y*w1.y = g1.y
+  proof
+    let y be Real;
+    A31: g1.y = ((y - x0)/(e^2 + (y - x0)^2))^2 by A2;
+    thus w1.y*w1.y = ((y - x0)/((y - x0)^2 + e^2))*w1.y by A5
+      .= ((y - x0)/(e^2 + (y - x0)^2))*((y - x0)/(e^2 + (y - x0)^2))
+        by A5
+      .= g1.y by A31;
+  end;
+  for y being Real st y in [#]REAL holds F1 is_differentiable_in y by A6;
+  then A10: F1 is_differentiable_on [#]REAL by A7,FDIFF_1:9;
+  A11: dom (F1`|[#]REAL) = [#]REAL by A10,FDIFF_1:def 7;
+  for y being Element of REAL st y in dom (F1`|[#]REAL) holds
+    (F1`|[#]REAL).y = g1.y
+  proof
+    let y be Element of REAL;
+    assume A12: y in dom (F1`|[#]REAL);
+    thus (F1`|[#]REAL).y = diff(F1,y) by A10,A11,A12,FDIFF_1:def 7
+      .= w1.y*w1.y by A6
+      .= g1.y by A30;
+  end;
+  then A13: F1`|[#]REAL = g1 by A8,A11,PARTFUN1:5;
+  for y being Real st y in [#]REAL holds w1 is_differentiable_in y by A6;
+  then w1 is_differentiable_on [#]REAL by A9,FDIFF_1:9;
+  then A14: w1|[#]REAL is continuous by FDIFF_1:25;
+  A15: dom (w1(#)w1) = dom w1 /\ dom w1 by VALUED_1:def 4
+    .= REAL by A9;
+  for y being Element of REAL st y in dom (w1(#)w1) holds
+    (w1(#)w1).y = g1.y
+  proof
+    let y be Element of REAL;
+    assume A16: y in dom (w1(#)w1);
+    thus (w1(#)w1).y = w1.y*w1.y by A16,VALUED_1:def 4
+      .= g1.y by A30;
+  end;
+  then A17: w1(#)w1 = g1 by A8,A15,PARTFUN1:5;
+  [#]REAL c= dom w1 /\ dom w1 by A9;
+  then A18: g1|[#]REAL is continuous by A14,A17,FCONT_1:18;
+  A19: ['a,b'] c= dom g1 by A8;
+  A20: g1|['a,b'] is continuous by A18,FCONT_1:16;
+  thus A21: g1 is_integrable_on ['a,b'] by A19,A20,INTEGRA5:11;
+  thus A22: g1|['a,b'] is bounded by A19,A20,INTEGRA5:10;
+  ['a,b'] c= [#]REAL;
+  then F1.b = integral(g1,a,b) + F1.a by A4,A10,A13,A21,A22,INTEGRA7:10;
+  hence thesis;
+end;
+
+:: The square integral of the translated conjugate Poisson kernel.
+theorem Th24:
+  for e, x0 being Real, g1 being Function of REAL,REAL st 0 < e &
+  (for x being Real holds g1.x = ((x - x0)/(e^2 + (x - x0)^2))^2) holds
+  g1 is_integrable_on L-Meas & Integral(L-Meas,g1) = PI/(2*e)
+proof
+  let e, x0 be Real, g1 be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g1.x = ((x - x0)/(e^2 + (x - x0)^2))^2;
+  set F = IsqF e;
+  deffunc FF(Real) = F.($1 - x0);
+  consider F1 being Function of REAL,REAL such that
+  A3: for y being Real holds F1.y = FF(y) from PDE_GCL:sch 1;
+  A4: for a, b being Real st a <= b holds g1 is_integrable_on ['a,b'] &
+    g1|['a,b'] is bounded & integral(g1,a,b) = F1.b - F1.a
+    by A1,A2,A3,Th23;
+  A5: for g2 being Real st 0 < g2 ex R being Real st
+    for x being Real st R < x holds |.F1.x - PI/(4*e).| < g2
+  proof
+    let g2 be Real;
+    assume 0 < g2;
+    then consider R being Real such that
+    A6: for x being Real st R < x holds |.F.x - PI/(4*e).| < g2
+      by A1,Th12;
+    take R + x0;
+    let x be Real;
+    assume R + x0 < x;
+    then A7: R < x - x0 by XREAL_1:20;
+    F1.x = F.(x - x0) by A3;
+    hence thesis by A6,A7;
+  end;
+  A8: for g2 being Real st 0 < g2 ex R being Real st
+    for x being Real st x < R holds |.F1.x - -PI/(4*e).| < g2
+  proof
+    let g2 be Real;
+    assume 0 < g2;
+    then consider R being Real such that
+    A9: for x being Real st x < R holds |.F.x + PI/(4*e).| < g2
+      by A1,Th13;
+    take R + x0;
+    let x be Real;
+    assume x < R + x0;
+    then A10: x - x0 < R by XREAL_1:19;
+    F1.x = F.(x - x0) by A3;
+    then F1.x - -PI/(4*e) = F.(x - x0) + PI/(4*e);
+    hence thesis by A9,A10;
+  end;
+  for x being Real holds 0 <= g1.x
+  proof
+    let x be Real;
+    A11: g1.x = ((x - x0)/(e^2 + (x - x0)^2))^2 by A2;
+    0 <= ((x - x0)/(e^2 + (x - x0)^2))*((x - x0)/(e^2 + (x - x0)^2))
+      by XREAL_1:63;
+    hence thesis by A11;
+  end;
+  then A12: g1 is_integrable_on L-Meas &
+    Integral(L-Meas,g1) = PI/(4*e) - -PI/(4*e) by A4,A5,A8,Th21;
+  PI/(4*e) - -PI/(4*e) = (PI*2)/((2*e)*2)
+    .= PI/(2*e) by XCMPLX_1:91;
+  hence thesis by A12;
+end;
+
+:: The kinetic energy of the translated fields (Lean GeneralizedCLM.blowup
+:: takes it from integral_sq_velocity and integral_sub_right_eq_self).
+theorem Th25:
+  for K, b0, t, x0 being Real, g being Function of REAL,REAL st
+  0 < GclHeight(K,b0).t &
+  (for x being Real holds
+    g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2) holds
+  g is_integrable_on L-Meas &
+  BochnerInt g = PI*K^2/(2*(GclHeight(K,b0).t)|^3)
+proof
+  let K, b0, t, x0 be Real, g be Function of REAL,REAL;
+  set b = GclHeight(K,b0).t;
+  assume that
+  A1: 0 < b and
+  A2: for x being Real holds
+    g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2;
+  A15: the velocity of DGTranslate(GclFields(K,b0),x0)
+    = xshift(the velocity of GclFields(K,b0),x0) by PDE_GCL:2
+    .= xshift(GclVelocity(K,b0),x0) by PDE_GCL:1;
+  deffunc G0(Real) = (($1 - x0)/(b^2 + ($1 - x0)^2))^2;
+  consider g0 being Function of REAL,REAL such that
+  A3: for x being Real holds g0.x = G0(x) from PDE_GCL:sch 1;
+  A4: g0 is_integrable_on L-Meas & Integral(L-Meas,g0) = PI/(2*b)
+    by A1,A3,Th24;
+  set r = (K/b)^2;
+  A5: dom g = REAL by FUNCT_2:def 1;
+  A6: dom (r(#)g0) = dom g0 by VALUED_1:def 5
+    .= REAL by FUNCT_2:def 1;
+  for x being Element of REAL st x in dom g holds g.x = (r(#)g0).x
+  proof
+    let x be Element of REAL;
+    assume x in dom g;
+    set y = x - x0;
+    set d = y^2 + b^2;
+    A7: g.x = (xshift(GclVelocity(K,b0),x0).(x,t))^2 by A2,A15
+      .= (GclVelocity(K,b0).(y,t))^2 by PDE_GCL:def 7;
+    A8: GclVelocity(K,b0).(y,t) = K*y/(b*d) by PDE_GCL:def 3
+      .= (K/b)*(y/d) by XCMPLX_1:76;
+    A9: g0.x = (y/(b^2 + y^2))^2 by A3;
+    thus g.x = ((K/b)*(y/d))*((K/b)*(y/d)) by A7,A8
+      .= r*((y/(b^2 + y^2))*(y/(b^2 + y^2)))
+      .= r*g0.x by A9
+      .= (r(#)g0).x by VALUED_1:6;
+  end;
+  then A10: g = r(#)g0 by A5,A6,PARTFUN1:5;
+  hence g is_integrable_on L-Meas by A4,MESFUNC6:102;
+  then A11: BochnerInt g = Integral(L-Meas,g) by Th18;
+  A12: Integral(L-Meas,g) = r*Integral(L-Meas,g0) by A4,A10,MESFUNC6:102
+    .= r*(PI/(2*b)) by A4,XXREAL_3:def 5;
+  A13: b|^3 = b^2*b by POLYEQ_2:4
+    .= b*b*b;
+  A14: r = (K*K)/(b*b) by XCMPLX_1:76;
+  thus BochnerInt g = ((K*K)/(b*b))*(PI/(2*b)) by A11,A12,A14
+    .= ((K*K)*PI)/((b*b)*(2*b)) by XCMPLX_1:76
+    .= PI*K^2/(2*(b*b*b))
+    .= PI*K^2/(2*b|^3) by A13;
+end;
+
+:: The kinetic energy as in Lean GeneralizedCLM.blowup: 4 PI K/3 w(t) with
+:: w = NonlinearHeat.odeSolution 2 (3 K/(8 b0^3)).
+theorem Th26:
+  for K, b0, t, x0 being Real, g being Function of REAL,REAL st
+  0 < K & t < 8*b0|^3/(3*K) &
+  (for x being Real holds
+    g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2) holds
+  g is_integrable_on L-Meas &
+  BochnerInt g = 4*PI*K/3*odeSolution(2,3*K/(8*b0|^3)).t
+proof
+  let K, b0, t, x0 be Real, g be Function of REAL,REAL;
+  set b = GclHeight(K,b0).t;
+  set c = b|^3;
+  assume that
+  A1: 0 < K and
+  A2: t < 8*b0|^3/(3*K) and
+  A3: for x being Real holds
+    g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2;
+  A4: 0 < b0|^3 - 3*K*t/8 by A1,A2,PDE_GCL:3;
+  then 0 < b by PDE_GCL:6;
+  then A5: g is_integrable_on L-Meas & BochnerInt g = PI*K^2/(2*c)
+    by A3,Th25;
+  A6: odeSolution(2,3*K/(8*b0|^3)).t = 3*K/(8*c) by A1,A4,PDE_GCL:8;
+  thus g is_integrable_on L-Meas by A5;
+  A7: 4*PI*K/3*(3*K/(8*c)) = (4*PI*K*(3*K))/(3*(8*c)) by XCMPLX_1:76
+    .= ((PI*K^2)*12)/((2*c)*12)
+    .= PI*K^2/(2*c) by XCMPLX_1:91;
+  thus thesis by A5,A6,A7;
+end;

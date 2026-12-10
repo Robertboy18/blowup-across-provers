@@ -1,0 +1,81 @@
+diff --git a/Complex/Canalysis_def.v b/Complex/Canalysis_def.v
+index e8cb790..77f3910 100644
+--- a/Complex/Canalysis_def.v
++++ b/Complex/Canalysis_def.v
+@@ -43,15 +43,15 @@ Definition constant f : Prop := forall x y, f x = f y.
+ Declare Scope Cfun_scope.
+ Delimit Scope Cfun_scope with F.
+ 
+-Arguments plus_fct f1%Cfun_scope f2%Cfun_scope x%C_scope.
+-Arguments mult_fct f1%Cfun_scope f2%Cfun_scope x%C_scope.
+-Arguments minus_fct f1%Cfun_scope f2%Cfun_scope x%C_scope.
+-Arguments div_fct f1%Cfun_scope f2%Cfun_scope x%C_scope.
+-Arguments inv_fct f%Cfun_scope x%C_scope.
+-Arguments opp_fct f%Cfun_scope x%C_scope.
+-Arguments mult_real_fct a%C_scope f%Cfun_scope x%C_scope.
+-Arguments div_real_fct a%C_scope f%Cfun_scope x%C_scope.
+-Arguments comp f1%Cfun_scope f2%Cfun_scope x%C_scope.
++Arguments plus_fct f1%_F f2%_F x%_C.
++Arguments mult_fct f1%_F f2%_F x%_C.
++Arguments minus_fct f1%_F f2%_F x%_C.
++Arguments div_fct f1%_F f2%_F x%_C.
++Arguments inv_fct f%_F x%_C.
++Arguments opp_fct f%_F x%_C.
++Arguments mult_real_fct a%_C f%_F x%_C.
++Arguments div_real_fct a%_C f%_F x%_C.
++Arguments comp f1%_F f2%_F x%_C.
+ 
+ Infix "+" := plus_fct : Cfun_scope.
+ Notation "- x" := (opp_fct x) : Cfun_scope.
+@@ -81,9 +81,9 @@ Definition continuity_along_axis_pt f v x := forall eps:R, eps > 0 ->
+  exists delta:posreal, forall h:R, Rabs h < delta ->
+  dist C_met (f (x + h * v)) (f x) < eps.
+ 
+-Arguments continuity_pt f%Cfun_scope z%C_scope.
+-Arguments continuity_along_axis_pt f%Cfun_scope v%C_scope x%C_scope.
+-Arguments continuity f%Cfun_scope.
++Arguments continuity_pt f%_F z%_C.
++Arguments continuity_along_axis_pt f%_F v%_C x%_C.
++Arguments continuity f%_F.
+ 
+ 
+ Definition growth_rate f x := (fun y => (f y - f x) / (y - x)).
+@@ -104,12 +104,12 @@ Definition derivable f := forall x, derivable_pt f x.
+ Definition derive_pt f x (pr:derivable_pt f x) := proj1_sig pr.
+ Definition derive f (pr:derivable f) x := derive_pt f x (pr x).
+ 
+-Arguments derivable_pt_lim f%Cfun_scope x%C_scope l%C_scope.
+-Arguments derivable_pt_abs f%Cfun_scope x%C_scope l%C_scope.
+-Arguments derivable_pt f%Cfun_scope x%C_scope.
+-Arguments derivable f%Cfun_scope.
+-Arguments derive_pt f%Cfun_scope x%C_scope pr.
+-Arguments derive f%Cfun_scope pr x.
++Arguments derivable_pt_lim f%_F x%_C l%_C.
++Arguments derivable_pt_abs f%_F x%_C l%_C.
++Arguments derivable_pt f%_F x%_C.
++Arguments derivable f%_F.
++Arguments derive_pt f%_F x%_C pr.
++Arguments derive f%_F pr x.
+ 
+ 
+ (*****************************************************)
+@@ -130,11 +130,11 @@ Definition fully_differentiable f := forall v, differentiable f v.
+ Definition differential_pt f x v (pr:differentiable_pt f x v) := proj1_sig pr.
+ Definition differential f v (pr:differentiable f v) x := differential_pt f x v (pr x).
+ 
+-Arguments differentiable_pt_lim f%Cfun_scope (x v l)%C_scope .
+-Arguments differentiable_pt_abs f%Cfun_scope (x v l)%C_scope.
+-Arguments differentiable_pt f%Cfun_scope (x v)%C_scope.
+-Arguments differentiable f%Cfun_scope v%C_scope.
+-Arguments fully_differentiable_pt f%Cfun_scope x%C_scope.
+-Arguments fully_differentiable f%Cfun_scope.
+-Arguments differential_pt f%Cfun_scope x%C_scope v%C_scope pr.
+-Arguments differential f%Cfun_scope v%C_scope pr x%C_scope.
++Arguments differentiable_pt_lim f%_F (x v l)%_C .
++Arguments differentiable_pt_abs f%_F (x v l)%_C.
++Arguments differentiable_pt f%_F (x v)%_C.
++Arguments differentiable f%_F v%_C.
++Arguments fully_differentiable_pt f%_F x%_C.
++Arguments fully_differentiable f%_F.
++Arguments differential_pt f%_F x%_C v%_C pr.
++Arguments differential f%_F v%_C pr x%_C.

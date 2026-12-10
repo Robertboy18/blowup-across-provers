@@ -1,0 +1,440 @@
+:: Complex L^2(R), the L^2 Fourier transform, the Hilbert transform as the
+:: Fourier multiplier -i sgn(xi), Hilbert pairs and the principal value of
+:: the Hilbert integral, as in PDEAtlas (BlowupZoo 5fc473b5):
+:: PDE/Analysis/Fourier/HilbertTransform.lean (ComplexL2, hilbertSymbol,
+:: hilbertMultiplier, hilbertTransform), HilbertTransform/RealPair.lean
+:: (IsHilbertPair) and HilbertTransform/PrincipalValue.lean
+:: (hilbertTruncation, HasHilbertPV).
+::
+:: The measure is L-Meas, Lebesgue measure on the Lebesgue sets L-Field
+:: (MEASUR12). It is the completion of Lean's volume on the Borel sets:
+:: both have the same null sets and the same integrable functions.
+:: An element of Lean's ComplexL2 = Lp C 2 volume is represented by a
+:: square-integrable function (Lebesgue measurable, |f|^2 integrable).
+:: The L^2 Fourier transform of Mathlib (Lp.fourierTransformLI, the
+:: continuous extension to L^2 of the Fourier integral
+:: int f(x) e^(-2 pi i x xi) dx) is the L^2 limit of the Fourier
+:: integrals of the truncations f 1_[-n,n]; the inverse transform uses
+:: the kernel e^(2 pi i x xi). Such a limit is unique up to null sets;
+:: L2Fourier f is one of them (and 0 if there is none).
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, NAT_1, FUNCOP_1, SIN_COS, XXREAL_1, PROB_1, MESFUNC1,
+   MESFUNC5, INTEGRA5, MEASUR12, LPSPACC1, PDE_HIL;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ORDINAL1, NUMBERS, XCMPLX_0, XXREAL_0,
+   XREAL_0, XXREAL_3, COMPLEX1, REAL_1, NAT_1, RELAT_1, FUNCT_1, RELSET_1,
+   PARTFUN1, FUNCT_2, FUNCOP_1, VALUED_0, VALUED_1, XXREAL_1, RCOMP_1,
+   SIN_COS, PROB_1, MEASURE1, MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12,
+   MESFUN6C, LPSPACC1;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, VALUED_0,
+   VALUED_1, XXREAL_1, XXREAL_3, RCOMP_1, SIN_COS, COMPLEX1, NAT_1, PROB_1,
+   MEASURE1, MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C, LPSPACC1,
+   EXTREAL1, SUPINF_1, MESFUNC2;
+ registrations XREAL_0, NAT_1, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, FUNCOP_1, PARTFUN1, VALUED_0,
+   VALUED_1, XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, MEASURE1, SIN_COS;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ equalities XCMPLX_0;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XXREAL_0, RELAT_1, FUNCT_1,
+   FUNCT_2, FUNCOP_1, NUMBERS, MESFUNC6, SUBSET_1;
+ schemes FUNCT_2;
+
+begin
+
+scheme PDERealLambda {F(Real) -> Complex}:
+  ex G being Function of REAL,COMPLEX st
+    for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of COMPLEX st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of COMPLEX by XCMPLX_0:def 2;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,COMPLEX such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+scheme PDERealLambdaR {F(Real) -> Real}:
+  ex G being Function of REAL,REAL st
+    for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,REAL such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+:: Complex L^2(R) (Lean ComplexL2): Lebesgue measurable complex functions
+:: with |f|^2 Lebesgue integrable.
+definition
+  let f be PartFunc of REAL,COMPLEX;
+  attr f is square-integrable means
+  :Def1:
+  (ex E being Element of L-Field st E = dom f & f is E-measurable) &
+  |.f.| (#) |.f.| is_integrable_on L-Meas;
+end;
+
+:: A real function as a complex function (Lean's coercion
+:: fun x => (w x : C)).
+definition
+  let w be Function of REAL,REAL;
+  func R2C w -> Function of REAL,COMPLEX equals
+  :Def2:
+  w;
+  coherence by FUNCT_2:7, NUMBERS:11;
+end;
+
+:: The kernel of the Fourier integral (s = 1):
+:: e^(-2 pi i x xi) = cos(2 pi x xi) - sin(2 pi x xi) i,
+:: and of the inverse Fourier integral (s = -1):
+:: e^(2 pi i x xi) = cos(2 pi x xi) + sin(2 pi x xi) i.
+definition
+  let s, xi be Real;
+  func FourierKernel(s,xi) -> Function of REAL,COMPLEX means
+  :Def3:
+  for x being Real holds it.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i>;
+  existence
+  proof
+    deffunc FF(Real) = cos(2*PI*$1*xi) - s*sin(2*PI*$1*xi)*<i>;
+    consider G being Function of REAL,COMPLEX such that
+    A1: for x being Real holds G.x = FF(x) from PDERealLambda;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,COMPLEX such that
+    A1: for x being Real holds f1.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i>
+    and
+    A2: for x being Real holds f2.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i>;
+    for x being Element of REAL holds f1.x = f2.x
+    proof
+      let x be Element of REAL;
+      thus f1.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i> by A1
+        .= f2.x by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: The Fourier integrals (s = 1) and the inverse Fourier integrals (s = -1)
+:: of the truncation f 1_[-n,n]:
+:: xi |-> int_[-n,n] f(x) e^(-2 pi i s x xi) dx.
+definition
+  let f be PartFunc of REAL,COMPLEX, s be Real, n be Nat;
+  func TruncFourier(f,s,n) -> Function of REAL,COMPLEX means
+  :Def4:
+  for xi being Real holds
+  it.xi = Integral(L-Meas,(f (#) FourierKernel(s,xi))|[.-n,n.]);
+  existence
+  proof
+    deffunc FF(Real) = Integral(L-Meas,(f (#) FourierKernel(s,$1))|[.-n,n.]);
+    consider G being Function of REAL,COMPLEX such that
+    A1: for x being Real holds G.x = FF(x) from PDERealLambda;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,COMPLEX such that
+    A1: for xi being Real holds
+      f1.xi = Integral(L-Meas,(f (#) FourierKernel(s,xi))|[.-n,n.]) and
+    A2: for xi being Real holds
+      f2.xi = Integral(L-Meas,(f (#) FourierKernel(s,xi))|[.-n,n.]);
+    for x being Element of REAL holds f1.x = f2.x
+    proof
+      let x be Element of REAL;
+      thus f1.x = Integral(L-Meas,(f (#) FourierKernel(s,x))|[.-n,n.]) by A1
+        .= f2.x by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: g is square-integrable and the L^2 limit of TruncFourier(f,s,n):
+:: TruncFourier(f,s,n) - g is eventually in L^2 and
+:: int |TruncFourier(f,s,n) - g|^2 -> 0 as n -> oo.
+definition
+  let f, g be PartFunc of REAL,COMPLEX, s be Real;
+  pred g is_L2FourierLimit_of f,s means
+  :Def5:
+  g is square-integrable &
+  for e being Real st 0 < e ex N being Nat st
+  for n being Nat st N <= n holds
+  TruncFourier(f,s,n) - g is square-integrable &
+  Integral(L-Meas,|.TruncFourier(f,s,n) - g.| (#)
+    |.TruncFourier(f,s,n) - g.|) < e;
+end;
+
+definition
+  let f be PartFunc of REAL,COMPLEX, s be Real;
+  func L2FourierLimits(f,s) -> Subset of Funcs(REAL,COMPLEX) equals
+  :Def6:
+  {g where g is Function of REAL,COMPLEX : g is_L2FourierLimit_of f,s};
+  coherence
+  proof
+    now
+      let y be object;
+      assume y in
+        {g where g is Function of REAL,COMPLEX : g is_L2FourierLimit_of f,s};
+      then ex g being Function of REAL,COMPLEX st y = g &
+        g is_L2FourierLimit_of f,s;
+      hence y in Funcs(REAL,COMPLEX) by FUNCT_2:8;
+    end;
+    hence thesis by TARSKI:def 3;
+  end;
+end;
+
+:: One L^2 limit of the truncated Fourier integrals (0 if there is none).
+definition
+  let f be PartFunc of REAL,COMPLEX, s be Real;
+  func L2FourierOp(f,s) -> Function of REAL,COMPLEX equals
+  :Def7:
+  the Element of L2FourierLimits(f,s) if L2FourierLimits(f,s) <> {}
+  otherwise REAL --> 0c;
+  coherence
+  proof
+    hereby
+      assume L2FourierLimits(f,s) <> {};
+      then the Element of L2FourierLimits(f,s) in Funcs(REAL,COMPLEX)
+        by TARSKI:def 3;
+      hence the Element of L2FourierLimits(f,s) is Function of REAL,COMPLEX
+        by FUNCT_2:66;
+    end;
+    assume not L2FourierLimits(f,s) <> {};
+    thus REAL --> 0c is Function of REAL,COMPLEX;
+  end;
+  consistency;
+end;
+
+:: The L^2 Fourier transform (Mathlib's Fourier transform on Lp C 2) and
+:: its inverse (Mathlib's inverse Fourier transform on Lp C 2).
+definition
+  let f be PartFunc of REAL,COMPLEX;
+  func L2Fourier f -> Function of REAL,COMPLEX equals
+  :Def8:
+  L2FourierOp(f,1);
+  coherence;
+  func L2FourierInv f -> Function of REAL,COMPLEX equals
+  :Def9:
+  L2FourierOp(f,-1);
+  coherence;
+end;
+
+:: Lean hilbertSymbol xi = if xi < 0 then I else if 0 < xi then -I else 0.
+definition
+  func hilbertSymbol -> Function of REAL,COMPLEX means
+  :Def10:
+  for xi being Real holds
+  (xi < 0 implies it.xi = <i>) & (0 < xi implies it.xi = -<i>) &
+  (xi = 0 implies it.xi = 0);
+  existence
+  proof
+    defpred P[object,object] means
+      for xi being Real st xi = $1 holds
+      (xi < 0 implies $2 = <i>) & (0 < xi implies $2 = -<i>) &
+      (xi = 0 implies $2 = 0);
+    A1: for x being Element of REAL ex y being Element of COMPLEX st P[x,y]
+    proof
+      let x be Element of REAL;
+      per cases by XXREAL_0:1;
+      suppose
+        A2: x < 0;
+        reconsider y = <i> as Element of COMPLEX by XCMPLX_0:def 2;
+        take y;
+        thus thesis by A2;
+      end;
+      suppose
+        A3: 0 < x;
+        reconsider y = -<i> as Element of COMPLEX by XCMPLX_0:def 2;
+        take y;
+        thus thesis by A3;
+      end;
+      suppose
+        A4: x = 0;
+        reconsider y = 0 as Element of COMPLEX by XCMPLX_0:def 2;
+        take y;
+        thus thesis by A4;
+      end;
+    end;
+    consider G being Function of REAL,COMPLEX such that
+    A5: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+    take G;
+    let xi be Real;
+    reconsider x = xi as Element of REAL by XREAL_0:def 1;
+    A6: P[x,G.x] by A5;
+    thus thesis by A6;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,COMPLEX such that
+    A1: for xi being Real holds
+      (xi < 0 implies f1.xi = <i>) & (0 < xi implies f1.xi = -<i>) &
+      (xi = 0 implies f1.xi = 0) and
+    A2: for xi being Real holds
+      (xi < 0 implies f2.xi = <i>) & (0 < xi implies f2.xi = -<i>) &
+      (xi = 0 implies f2.xi = 0);
+    for x being Element of REAL holds f1.x = f2.x
+    proof
+      let x be Element of REAL;
+      per cases by XXREAL_0:1;
+      suppose
+        A3: x < 0;
+        hence f1.x = <i> by A1
+          .= f2.x by A2,A3;
+      end;
+      suppose
+        A4: 0 < x;
+        hence f1.x = -<i> by A1
+          .= f2.x by A2,A4;
+      end;
+      suppose
+        A5: x = 0;
+        hence f1.x = 0 by A1
+          .= f2.x by A2,A5;
+      end;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: Lean hilbertMultiplier: multiplication by hilbertSymbol.
+definition
+  let g be PartFunc of REAL,COMPLEX;
+  func hilbertMultiplier g -> PartFunc of REAL,COMPLEX equals
+  :Def11:
+  hilbertSymbol (#) g;
+  coherence;
+end;
+
+:: Lean hilbertTransform f = Finv (hilbertMultiplier (F f)) on ComplexL2.
+definition
+  let f be PartFunc of REAL,COMPLEX;
+  func hilbertTransform f -> Function of REAL,COMPLEX equals
+  :Def12:
+  L2FourierInv(hilbertMultiplier(L2Fourier f));
+  coherence;
+end;
+
+:: Lean IsHilbertPair w v: there is f in ComplexL2 with w = f a.e. and
+:: v = hilbertTransform f a.e.
+definition
+  let w, v be Function of REAL,REAL;
+  pred w,v are_Hilbert_pair means
+  :Def13:
+  ex f being Function of REAL,COMPLEX st f is square-integrable &
+  R2C w a.e.cpfunc= f,L-Meas & R2C v a.e.cpfunc= hilbertTransform f,L-Meas;
+end;
+
+:: t |-> f(x - t)/t (division by 0 gives 0, as in Lean).
+definition
+  let f be Function of REAL,REAL, x be Real;
+  func HilbertPVIntegrand(f,x) -> Function of REAL,REAL means
+  :Def14:
+  for t being Real holds it.t = f.(x-t)/t;
+  existence
+  proof
+    deffunc FF(Real) = f.(x-$1)/$1;
+    consider G being Function of REAL,REAL such that
+    A1: for t being Real holds G.t = FF(t) from PDERealLambdaR;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of REAL,REAL such that
+    A1: for t being Real holds f1.t = f.(x-t)/t and
+    A2: for t being Real holds f2.t = f.(x-t)/t;
+    for t being Element of REAL holds f1.t = f2.t
+    proof
+      let t be Element of REAL;
+      thus f1.t = f.(x-t)/t by A1
+        .= f2.t by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: The set {t : e < |t|}.
+definition
+  let e be Real;
+  func PVRegion e -> Subset of REAL equals
+  :Def15:
+  {t where t is Real : e < |.t.|};
+  coherence
+  proof
+    now
+      let y be object;
+      assume y in {t where t is Real : e < |.t.|};
+      then ex t being Real st y = t & e < |.t.|;
+      hence y in REAL by XREAL_0:def 1;
+    end;
+    hence thesis by TARSKI:def 3;
+  end;
+end;
+
+:: Lean hilbertTruncation f x e = pi^(-1) * int_{e < |t|} f(x - t)/t dt
+:: (the Bochner integral, 0 when the integrand is not integrable).
+definition
+  let f be Function of REAL,REAL, x, e be Real;
+  func hilbertTruncation(f,x,e) -> Real means
+  :Def16:
+  ex R being Real st
+  R = Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) & it = (1/PI)*R
+  if HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas
+  otherwise it = 0;
+  existence
+  proof
+    thus HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas implies
+      ex y being Real st ex R being Real st
+      R = Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) & y = (1/PI)*R
+    proof
+      assume HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas;
+      then -infty < Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) &
+        Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) < +infty
+        by MESFUNC6:90;
+      then Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) in REAL
+        by XXREAL_0:48;
+      then reconsider R = Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e)
+        as Real by XREAL_0:def 1;
+      take (1/PI)*R, R;
+      thus thesis;
+    end;
+    thus thesis;
+  end;
+  uniqueness;
+  consistency;
+end;
+
+:: Lean HasHilbertPV f x h: the integrand is integrable on {e < |t|} for
+:: every e > 0, and hilbertTruncation f x e -> h as e -> 0+.
+definition
+  let f be Function of REAL,REAL, x, h be Real;
+  pred f has_HilbertPV_at x,h means
+  :Def17:
+  (for e being Real st 0 < e holds
+    HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas) &
+  for r being Real st 0 < r ex d being Real st 0 < d &
+  for e being Real st 0 < e & e < d holds |.hilbertTruncation(f,x,e) - h.| < r;
+end;

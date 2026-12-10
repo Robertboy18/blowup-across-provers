@@ -1,0 +1,74 @@
+:: The generalized De Gregorio equation w_t + a u w_x = u_x w, u_x = H w,
+:: on the real line, as in PDEAtlas (LeanPDE, BlowupZoo 5fc473b5):
+:: PDE/Fluid/DeGregorio/Model.lean (Fields, HasClassicalRegularityOn,
+:: SatisfiesTransportEquationOn, SatisfiesBiotSavartOn,
+:: IsClassicalSolutionOn). Fields take the spatial variable before time.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1, VALUED_0,
+   ZFMISC_1, BINOP_1, STRUCT_0, FDIFF_1, PDE_CAL, PDE_HIL, PDE_DGM;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, XCMPLX_0,
+   XXREAL_0, XREAL_0, REAL_1, RELAT_1, FUNCT_1, RELSET_1, PARTFUN1, FUNCT_2,
+   BINOP_1, VALUED_0, STRUCT_0, FDIFF_1, PDE_CAL, PDE_HIL;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2,
+   VALUED_0, STRUCT_0, FDIFF_1, PDE_CAL, PDE_HIL;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, XCMPLX_0,
+   XXREAL_0, BINOP_2, ZFMISC_1, STRUCT_0;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+
+begin
+
+:: Lean DeGregorio.Fields: real vorticity and velocity, functions of
+:: (x,t) with the spatial variable x first.
+definition
+  struct DGFields (# vorticity, velocity -> Function of [:REAL,REAL:],REAL #);
+end;
+
+:: Lean DeGregorio.HasClassicalRegularityOn fields times: the vorticity is
+:: (jointly) differentiable at (x,t) and the velocity is differentiable in
+:: x at (x,t), for every x and every t in times.
+definition
+  let F be DGFields, I be Subset of REAL;
+  pred F has_classical_regularity_on I means
+  :Def1:
+  (for x, t being Real st t in I holds
+    the vorticity of F is_differentiable_at x,t) &
+  (for x, t being Real st t in I holds
+    xslice(the velocity of F,t) is_differentiable_in x);
+end;
+
+:: Lean DeGregorio.SatisfiesTransportEquationOn a fields times:
+:: deriv (vorticity x) t + a * velocity x t * deriv (fun y => vorticity y t) x
+:: = deriv (fun y => velocity y t) x * vorticity x t for t in times.
+definition
+  let a be Real, F be DGFields, I be Subset of REAL;
+  pred F satisfies_transport_equation_on a,I means
+  :Def2:
+  for x, t being Real st t in I holds
+  (deriv tslice(the vorticity of F,x)).t +
+    a * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x =
+  (deriv xslice(the velocity of F,t)).x * (the vorticity of F).(x,t);
+end;
+
+:: Lean DeGregorio.SatisfiesBiotSavartOn fields times: for t in times,
+:: IsHilbertPair (fun x => vorticity x t) (deriv (fun x => velocity x t)).
+definition
+  let F be DGFields, I be Subset of REAL;
+  pred F satisfies_Biot_Savart_on I means
+  :Def3:
+  for t being Real st t in I holds
+  xslice(the vorticity of F,t), deriv xslice(the velocity of F,t)
+    are_Hilbert_pair;
+end;
+
+:: Lean DeGregorio.IsClassicalSolutionOn a fields times.
+definition
+  let a be Real, F be DGFields, I be Subset of REAL;
+  pred F is_classical_solution_on a,I means
+  :Def4:
+  F has_classical_regularity_on I &
+  F satisfies_transport_equation_on a,I &
+  F satisfies_Biot_Savart_on I;
+end;

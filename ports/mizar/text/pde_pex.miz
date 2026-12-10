@@ -1,0 +1,1121 @@
+:: Explicit integrals for the Poisson kernels: the antiderivatives of
+:: e^(a t) cos(k t) and e^(a t) sin(k t), their Riemann integrals over
+:: intervals and over [-M,M] for the weights e^(-c |t|); the primitives
+:: arctan(x/e) of e/(e^2 + x^2) and (e^(c min(t,0)) - e^(-c max(t,0)))/c
+:: of e^(-c |t|) with their limits at +infty and -infty.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, NAT_1, FUNCOP_1, SIN_COS, XXREAL_1, INTEGRA1,
+   INTEGRA5, ORDINAL2, XXREAL_2, STRUCT_0, SQUARE_1, FDIFF_1, FCONT_1, SEQ_1,
+   SEQ_2, RCOMP_1, ZFMISC_1, JGRAPH_2, REALSET1, SIN_COS9, ORDINAL4;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS,
+   XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, RELAT_1, FUNCT_1,
+   RELSET_1, PARTFUN1, FUNCT_2, NAT_1, FUNCOP_1, VALUED_0, VALUED_1,
+   XXREAL_1, XXREAL_2, RCOMP_1, SIN_COS, SEQ_1, COMSEQ_2, SEQ_2, RFUNCT_1,
+   FCONT_1, INTEGRA1, INTEGRA5, SQUARE_1, FDIFF_1, SIN_COS9;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, VALUED_0,
+   VALUED_1, XXREAL_1, RCOMP_1, SIN_COS, COMPLEX1, NAT_1, FCONT_1, INTEGRA5,
+   INTEGRA1, COMSEQ_2, SEQ_2, SQUARE_1, FDIFF_1, RFUNCT_1, SEQ_4, INTEGRA2,
+   INTEGRA3, SIN_COS4, SIN_COS9;
+ registrations XREAL_0, NAT_1, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0,
+   SUBSET_1, RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, FUNCOP_1, PARTFUN1,
+   VALUED_0, VALUED_1, XCMPLX_0, COMPLEX1, XXREAL_0, SIN_COS, FCONT_1,
+   INTEGRA1, XXREAL_1, XXREAL_2, RCOMP_1, SQUARE_1, FCONT_3, FDIFF_1,
+   SIN_COS6, SEQ_1, SIN_COS9, LEIBNIZ1;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ equalities XCMPLX_0, SQUARE_1, SUBSET_1, SIN_COS9;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XXREAL_0, XXREAL_1, RELAT_1,
+   FUNCT_1, FUNCT_2, FUNCOP_1, NUMBERS, SUBSET_1, ORDINAL1, COMPLEX1,
+   VALUED_1, FCONT_1, SIN_COS, INTEGRA5, XREAL_1, XCMPLX_1, PARTFUN1,
+   SQUARE_1, FDIFF_1, FDIFF_2, TAYLOR_1, INTEGRA7, INTEGRA6, ABSVALUE,
+   RFUNCT_1, LEIBNIZ1, SIN_COS9, COMPTRIG, BOR_CANT, PDE_ISQ, PDE_PLN;
+ schemes PDE_HIL;
+
+begin
+
+theorem Th1:
+  for a, b, x being Real holds AffineMap(a,b) is_differentiable_in x &
+  diff(AffineMap(a,b),x) = a
+proof
+  let a, b, x be Real;
+  set L = AffineMap(a,b), Z = [#]REAL;
+  A1: dom L = REAL by FUNCT_2:def 1;
+  A2: for y being Real st y in Z holds
+    L.y = (a qua Complex)*(y qua Complex) + (b qua Complex) by FCONT_1:def 4;
+  A3: L is_differentiable_on Z & for y being Real st y in Z holds
+    (L`|Z).y = a by A1, A2, FDIFF_1:23;
+  A4: x in Z by XREAL_0:def 1;
+  thus L is_differentiable_in x by A3, A4, FDIFF_1:9;
+  thus diff(L,x) = (L`|Z).x by A3, A4, FDIFF_1:def 7
+    .= a by A3, A4;
+end;
+
+:: The functions e^(a t) (r1 cos(k t) + r2 sin(k t)) and their derivatives.
+theorem Th2:
+  for a, k, r1, r2 being Real, F being Function of REAL,REAL st
+  for t being Real holds
+    F.t = exp_R.(a*t)*(r1*cos.(k*t) + r2*sin.(k*t))
+  holds for x being Real holds F is_differentiable_in x &
+  diff(F,x) = exp_R.(a*x)*((a*r1 + r2*k)*cos.(k*x) + (a*r2 - r1*k)*sin.(k*x))
+proof
+  let a, k, r1, r2 be Real, F be Function of REAL,REAL;
+  assume A1: for t being Real holds
+    F.t = exp_R.(a*t)*(r1*cos.(k*t) + r2*sin.(k*t));
+  set La = AffineMap(a,0), Lk = AffineMap(k,0);
+  reconsider E = exp_R*La, C = cos*Lk, S = sin*Lk as Function of REAL,REAL;
+  reconsider C1 = r1(#)C, S1 = r2(#)S as Function of REAL,REAL;
+  reconsider U = C1 + S1 as Function of REAL,REAL;
+  reconsider F0 = E (#) U as Function of REAL,REAL;
+  A2: for t being Real holds La.t = a*t & Lk.t = k*t
+  proof
+    let t be Real;
+    thus La.t = a*t + 0 by FCONT_1:def 4
+      .= a*t;
+    thus Lk.t = k*t + 0 by FCONT_1:def 4
+      .= k*t;
+  end;
+  A3: for t being Real holds E.t = exp_R.(a*t) & C.t = cos.(k*t) &
+    S.t = sin.(k*t) & U.t = r1*cos.(k*t) + r2*sin.(k*t)
+  proof
+    let t be Real;
+    A4: t in REAL by XREAL_0:def 1;
+    thus E.t = exp_R.(La.t) by A4, FUNCT_2:15
+      .= exp_R.(a*t) by A2;
+    thus A5: C.t = cos.(Lk.t) by A4, FUNCT_2:15
+      .= cos.(k*t) by A2;
+    thus A6: S.t = sin.(Lk.t) by A4, FUNCT_2:15
+      .= sin.(k*t) by A2;
+    thus U.t = C1.t + S1.t by A4, VALUED_1:1
+      .= r1*C.t + S1.t by VALUED_1:6
+      .= r1*cos.(k*t) + r2*sin.(k*t) by A5, A6, VALUED_1:6;
+  end;
+  for t being Element of REAL holds F.t = F0.t
+  proof
+    let t be Element of REAL;
+    thus F.t = exp_R.(a*t)*(r1*cos.(k*t) + r2*sin.(k*t)) by A1
+      .= E.t*(r1*cos.(k*t) + r2*sin.(k*t)) by A3
+      .= E.t*U.t by A3
+      .= F0.t by VALUED_1:5;
+  end;
+  then A7: F = F0 by FUNCT_2:63;
+  let x be Real;
+  A8: La is_differentiable_in x & diff(La,x) = a by Th1;
+  A9: Lk is_differentiable_in x & diff(Lk,x) = k by Th1;
+  A10: exp_R is_differentiable_in La.x & cos is_differentiable_in Lk.x &
+    sin is_differentiable_in Lk.x by SIN_COS:63, SIN_COS:64, SIN_COS:65;
+  A11: E is_differentiable_in x & diff(E,x) = exp_R.(La.x)*diff(La,x)
+    by A8, TAYLOR_1:19;
+  A12: C is_differentiable_in x & diff(C,x) = diff(cos,Lk.x)*diff(Lk,x)
+    by A9, A10, FDIFF_2:13;
+  A13: S is_differentiable_in x & diff(S,x) = diff(sin,Lk.x)*diff(Lk,x)
+    by A9, A10, FDIFF_2:13;
+  A14: diff(E,x) = exp_R.(a*x)*a by A2, A8, A11;
+  A15a: Lk.x = k*x by A2;
+  A15b: diff(cos,Lk.x) = -sin.(Lk.x) & diff(sin,Lk.x) = cos.(Lk.x)
+    by SIN_COS:63, SIN_COS:64;
+  A15: diff(C,x) = (-sin.(k*x))*k by A9, A12, A15a, A15b;
+  A16: diff(S,x) = cos.(k*x)*k by A9, A13, A15a, A15b;
+  A17: C1 is_differentiable_in x & diff(C1,x) = r1*diff(C,x)
+    by A12, FDIFF_1:15;
+  A18: S1 is_differentiable_in x & diff(S1,x) = r2*diff(S,x)
+    by A13, FDIFF_1:15;
+  A19: U is_differentiable_in x & diff(U,x) = diff(C1,x) + diff(S1,x)
+    by A17, A18, FDIFF_1:13;
+  A20: F0 is_differentiable_in x &
+    diff(F0,x) = (U.x)*diff(E,x) + (E.x)*diff(U,x) by A11, A19, FDIFF_1:16;
+  thus F is_differentiable_in x by A7, A20;
+  A21: U.x = r1*cos.(k*x) + r2*sin.(k*x) & E.x = exp_R.(a*x) by A3;
+  thus diff(F,x) = (r1*cos.(k*x) + r2*sin.(k*x))*(exp_R.(a*x)*a) +
+      exp_R.(a*x)*(r1*((-sin.(k*x))*k) + r2*(cos.(k*x)*k))
+      by A7, A14, A15, A16, A17, A18, A19, A20, A21
+    .= exp_R.(a*x)*((a*r1 + r2*k)*cos.(k*x) + (a*r2 - r1*k)*sin.(k*x));
+end;
+
+:: The fundamental theorem of calculus for this family.
+theorem Th3:
+  for a, k, r1, r2, p, q being Real, F, h being Function of REAL,REAL st
+  p <= q &
+  (for t being Real holds F.t = exp_R.(a*t)*(r1*cos.(k*t) + r2*sin.(k*t))) &
+  (for t being Real holds h.t =
+    exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t)))
+  holds h is_integrable_on ['p,q'] & h|['p,q'] is bounded &
+  integral(h,p,q) = F.q - F.p
+proof
+  let a, k, r1, r2, p, q be Real, F, h be Function of REAL,REAL;
+  assume that
+  A1: p <= q and
+  A2: for t being Real holds
+    F.t = exp_R.(a*t)*(r1*cos.(k*t) + r2*sin.(k*t)) and
+  A3: for t being Real holds h.t =
+    exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t));
+  set Z = [#]REAL;
+  A4: dom F = REAL & dom h = REAL by FUNCT_2:def 1;
+  for x being Real st x in Z holds F is_differentiable_in x by A2, Th2;
+  then A5: F is_differentiable_on Z by A4, FDIFF_1:9;
+  A6: dom (F`|Z) = Z by A5, FDIFF_1:def 7;
+  for x being Element of REAL st x in dom (F`|Z) holds (F`|Z).x = h.x
+  proof
+    let x be Element of REAL;
+    assume A7: x in dom (F`|Z);
+    thus (F`|Z).x = diff(F,x) by A5, A6, A7, FDIFF_1:def 7
+      .= exp_R.(a*x)*((a*r1 + r2*k)*cos.(k*x) + (a*r2 - r1*k)*sin.(k*x))
+        by A2, Th2
+      .= h.x by A3;
+  end;
+  then A8: F`|Z = h by A4, A6, PARTFUN1:5;
+  for x being Real st x in Z holds h is_differentiable_in x by A3, Th2;
+  then h is_differentiable_on Z by A4, FDIFF_1:9;
+  then A9: h|Z is continuous by FDIFF_1:25;
+  A10: ['p,q'] c= dom h by A4;
+  A11: h|['p,q'] is continuous by A9, FCONT_1:16;
+  thus A12: h is_integrable_on ['p,q'] by A10, A11, INTEGRA5:11;
+  thus A13: h|['p,q'] is bounded by A10, A11, INTEGRA5:10;
+  ['p,q'] c= Z;
+  then F.q = integral(h,p,q) + F.p by A1, A5, A8, A12, A13, INTEGRA7:10;
+  hence thesis;
+end;
+
+:: Functions that agree on ['a,b'] have the same integral there.
+theorem Th4:
+  for f, g being PartFunc of REAL,REAL, a, b being Real st
+  a <= b & ['a,b'] c= dom f & ['a,b'] c= dom g &
+  (for x being Real st x in ['a,b'] holds f.x = g.x) holds
+  f|['a,b'] = g|['a,b'] &
+  (f is_integrable_on ['a,b'] implies g is_integrable_on ['a,b']) &
+  (f|['a,b'] is bounded implies g|['a,b'] is bounded) &
+  integral(f,a,b) = integral(g,a,b)
+proof
+  let f, g be PartFunc of REAL,REAL, a, b be Real;
+  assume that
+  A1: a <= b and
+  A2: ['a,b'] c= dom f and
+  A3: ['a,b'] c= dom g and
+  A4: for x being Real st x in ['a,b'] holds f.x = g.x;
+  set A = ['a,b'];
+  A5: dom (f|A) = A by A2, RELAT_1:62;
+  A6: dom (g|A) = A by A3, RELAT_1:62;
+  for x being object st x in dom (f|A) holds (f|A).x = (g|A).x
+  proof
+    let x be object;
+    assume A7: x in dom (f|A);
+    then reconsider y = x as Real by A5;
+    thus (f|A).x = f.y by A5, A7, FUNCT_1:49
+      .= g.y by A4, A5, A7
+      .= (g|A).x by A5, A7, FUNCT_1:49;
+  end;
+  hence A8: f|A = g|A by A5, A6, FUNCT_1:2;
+  thus f is_integrable_on A implies g is_integrable_on A
+  proof
+    assume f is_integrable_on A;
+    then f||A is integrable by INTEGRA5:def 1;
+    hence thesis by A8, INTEGRA5:def 1;
+  end;
+  thus f|A is bounded implies g|A is bounded by A8;
+  thus integral(f,a,b) = integral(f,A) by A1, INTEGRA5:def 4
+    .= integral(f||A) by INTEGRA5:def 2
+    .= integral(g||A) by A8
+    .= integral(g,A) by INTEGRA5:def 2
+    .= integral(g,a,b) by A1, INTEGRA5:def 4;
+end;
+
+:: int_p^q e^(a t) cos(k t) dt.
+theorem Th5:
+  for a, k, p, q being Real, h being Function of REAL,REAL st
+  p <= q & 0 < a^2 + k^2 &
+  (for t being Real holds h.t = exp_R.(a*t)*cos.(k*t)) holds
+  h is_integrable_on ['p,q'] & h|['p,q'] is bounded &
+  integral(h,p,q) = (exp_R.(a*q)*(a*cos.(k*q) + k*sin.(k*q)) -
+    exp_R.(a*p)*(a*cos.(k*p) + k*sin.(k*p)))/(a^2 + k^2)
+proof
+  let a, k, p, q be Real, h be Function of REAL,REAL;
+  assume that
+  A1: p <= q and
+  A2: 0 < a^2 + k^2 and
+  A3: for t being Real holds h.t = exp_R.(a*t)*cos.(k*t);
+  set D = a^2 + k^2, r1 = a/D, r2 = k/D;
+  deffunc FF(Real) = exp_R.(a*$1)*(r1*cos.(k*$1) + r2*sin.(k*$1));
+  consider F being Function of REAL,REAL such that
+  A4: for t being Real holds F.t = FF(t) from PDE_HIL:sch 2;
+  A5: a*r1 + r2*k = D/D & a*r2 - r1*k = 0;
+  A6: a*r1 + r2*k = 1 by A2, A5, XCMPLX_1:60;
+  A7: for t being Real holds h.t =
+    exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t))
+  proof
+    let t be Real;
+    thus h.t = exp_R.(a*t)*cos.(k*t) by A3
+      .= exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t))
+        by A5, A6;
+  end;
+  hence h is_integrable_on ['p,q'] & h|['p,q'] is bounded by A1, A4, Th3;
+  thus integral(h,p,q) = F.q - F.p by A1, A4, A7, Th3
+    .= FF(q) - F.p by A4
+    .= FF(q) - FF(p) by A4
+    .= (exp_R.(a*q)*(a*cos.(k*q) + k*sin.(k*q)) -
+      exp_R.(a*p)*(a*cos.(k*p) + k*sin.(k*p)))/(a^2 + k^2);
+end;
+
+:: int_p^q e^(a t) sin(k t) dt.
+theorem Th6:
+  for a, k, p, q being Real, h being Function of REAL,REAL st
+  p <= q & 0 < a^2 + k^2 &
+  (for t being Real holds h.t = exp_R.(a*t)*sin.(k*t)) holds
+  h is_integrable_on ['p,q'] & h|['p,q'] is bounded &
+  integral(h,p,q) = (exp_R.(a*q)*(a*sin.(k*q) - k*cos.(k*q)) -
+    exp_R.(a*p)*(a*sin.(k*p) - k*cos.(k*p)))/(a^2 + k^2)
+proof
+  let a, k, p, q be Real, h be Function of REAL,REAL;
+  assume that
+  A1: p <= q and
+  A2: 0 < a^2 + k^2 and
+  A3: for t being Real holds h.t = exp_R.(a*t)*sin.(k*t);
+  set D = a^2 + k^2, r1 = -k/D, r2 = a/D;
+  deffunc FF(Real) = exp_R.(a*$1)*(r1*cos.(k*$1) + r2*sin.(k*$1));
+  consider F being Function of REAL,REAL such that
+  A4: for t being Real holds F.t = FF(t) from PDE_HIL:sch 2;
+  A5: a*r2 - r1*k = D/D & a*r1 + r2*k = 0;
+  A6: a*r2 - r1*k = 1 by A2, A5, XCMPLX_1:60;
+  A7: for t being Real holds h.t =
+    exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t))
+  proof
+    let t be Real;
+    thus h.t = exp_R.(a*t)*sin.(k*t) by A3
+      .= exp_R.(a*t)*((a*r1 + r2*k)*cos.(k*t) + (a*r2 - r1*k)*sin.(k*t))
+        by A5, A6;
+  end;
+  hence h is_integrable_on ['p,q'] & h|['p,q'] is bounded by A1, A4, Th3;
+  thus integral(h,p,q) = F.q - F.p by A1, A4, A7, Th3
+    .= FF(q) - F.p by A4
+    .= FF(q) - FF(p) by A4
+    .= (exp_R.(a*q)*(a*sin.(k*q) - k*cos.(k*q)) -
+      exp_R.(a*p)*(a*sin.(k*p) - k*cos.(k*p)))/(a^2 + k^2);
+end;
+
+theorem Th7:
+  exp_R is continuous & sin is continuous & cos is continuous
+proof
+  for x0 being Real st x0 in dom exp_R holds exp_R is_continuous_in x0
+    by SIN_COS:65, FDIFF_1:24;
+  hence exp_R is continuous by FCONT_1:def 2;
+  for x0 being Real st x0 in dom sin holds sin is_continuous_in x0
+    by SIN_COS:64, FDIFF_1:24;
+  hence sin is continuous by FCONT_1:def 2;
+  for x0 being Real st x0 in dom cos holds cos is_continuous_in x0
+    by SIN_COS:63, FDIFF_1:24;
+  hence cos is continuous by FCONT_1:def 2;
+end;
+
+theorem Th8:
+  for g, F being Function of REAL,REAL, k being Real st g is continuous &
+  for t being Real holds F.t = g.(k*|.t.|)
+  holds F is continuous
+proof
+  let g, F be Function of REAL,REAL, k be Real;
+  assume that
+  A1: g is continuous and
+  A2: for t being Real holds F.t = g.(k*|.t.|);
+  set L = AffineMap(1,0), Lk = AffineMap(k,0);
+  A3: dom L = REAL & dom Lk = REAL & dom g = REAL & dom F = REAL
+    by FUNCT_2:def 1;
+  A4: dom abs L = REAL by A3, VALUED_1:def 11;
+  rng abs L c= REAL by RELAT_1:def 19;
+  then reconsider Ab = abs L as Function of REAL,REAL by A4, FUNCT_2:2;
+  reconsider G1 = Lk*Ab as Function of REAL,REAL;
+  reconsider G = g*G1 as Function of REAL,REAL;
+  for t being Element of REAL holds F.t = G.t
+  proof
+    let t be Element of REAL;
+    A5: L.t = 1*t + 0 by FCONT_1:def 4;
+    A6: Ab.t = |.L.t.| by VALUED_1:18;
+    A7: Lk.(Ab.t) = k*(Ab.t) + 0 by FCONT_1:def 4;
+    thus F.t = g.(k*|.t.|) by A2
+      .= g.(Lk.(Ab.t)) by A5, A6, A7
+      .= g.(G1.t) by FUNCT_2:15
+      .= G.t by FUNCT_2:15;
+  end;
+  then A8: F = G by FUNCT_2:63;
+  for x0 being Real st x0 in dom F holds F is_continuous_in x0
+  proof
+    let x0 be Real;
+    assume x0 in dom F;
+    A9: x0 in REAL & Ab.x0 in REAL & G1.x0 in REAL by XREAL_0:def 1;
+    A10: L is_continuous_in x0 by A3, A9, FCONT_1:def 2;
+    A11: Ab is_continuous_in x0 by A3, A9, A10, FCONT_1:9;
+    A12: Lk is_continuous_in Ab.x0 by A3, A9, FCONT_1:def 2;
+    A13: dom G1 = REAL & dom G = REAL by FUNCT_2:def 1;
+    A14: G1 is_continuous_in x0 by A9, A11, A12, A13, FCONT_1:12;
+    A15: g is_continuous_in G1.x0 by A1, A3, A9, FCONT_1:def 2;
+    thus F is_continuous_in x0 by A8, A9, A13, A14, A15, FCONT_1:12;
+  end;
+  hence thesis by FCONT_1:def 2;
+end;
+
+theorem Th9:
+  for g, F being Function of REAL,REAL, k being Real st g is continuous &
+  for t being Real holds F.t = g.(k*t)
+  holds F is continuous
+proof
+  let g, F be Function of REAL,REAL, k be Real;
+  assume that
+  A1: g is continuous and
+  A2: for t being Real holds F.t = g.(k*t);
+  reconsider g1 = g as continuous Function of REAL,REAL by A1;
+  set Lk = AffineMap(k,0);
+  reconsider G = g1*Lk as continuous Function of REAL,REAL;
+  for t being Element of REAL holds F.t = G.t
+  proof
+    let t be Element of REAL;
+    thus F.t = g.(k*t + 0) by A2
+      .= g.(Lk.t) by FCONT_1:def 4
+      .= G.t by FUNCT_2:15;
+  end;
+  hence thesis by FUNCT_2:63;
+end;
+
+:: int_-M^M e^(-c |t|) cos(k t) dt.
+theorem Th10:
+  for c, k, M being Real, h being Function of REAL,REAL st 0 < c & 0 <= M &
+  (for t being Real holds h.t = exp_R.(-(c*|.t.|))*cos.(k*t)) holds
+  h is continuous & integral(h,-M,M) =
+    2*((c - exp_R.(-(c*M))*(c*cos.(k*M) - k*sin.(k*M)))/(c^2 + k^2))
+proof
+  let c, k, M be Real, h be Function of REAL,REAL;
+  assume that
+  A1: 0 < c and
+  A2: 0 <= M and
+  A3: for t being Real holds h.t = exp_R.(-(c*|.t.|))*cos.(k*t);
+  deffunc FE(Real) = exp_R.((-c)*|.$1.|);
+  consider E being Function of REAL,REAL such that
+  A4: for t being Real holds E.t = FE(t) from PDE_HIL:sch 2;
+  deffunc FC(Real) = cos.(k*$1);
+  consider C being Function of REAL,REAL such that
+  A5: for t being Real holds C.t = FC(t) from PDE_HIL:sch 2;
+  A6: E is continuous by A4, Th7, Th8;
+  A7: C is continuous by A5, Th7, Th9;
+  reconsider E1 = E, C1 = C as continuous Function of REAL,REAL by A6, A7;
+  reconsider EC = E1 (#) C1 as continuous Function of REAL,REAL;
+  for t being Element of REAL holds h.t = EC.t
+  proof
+    let t be Element of REAL;
+    -(c*|.t.|) = (-c)*|.t.|;
+    hence h.t = exp_R.((-c)*|.t.|)*cos.(k*t) by A3
+      .= E.t*cos.(k*t) by A4
+      .= E.t*C.t by A5
+      .= EC.t by VALUED_1:5;
+  end;
+  then A8: h = EC by FUNCT_2:63;
+  thus h is continuous by A8;
+  set D = c^2 + k^2;
+  A9: 0 < c^2 by A1, SQUARE_1:12;
+  0 <= k^2 by XREAL_1:63;
+  then A10: 0 < D by A9, XREAL_1:34;
+  A11: (-c)^2 + k^2 = D;
+  A12: -M <= 0 & 0 <= M by A2;
+  then A13: -M <= M by XXREAL_0:2;
+  A14: ['-M,M'] c= dom h & h is_integrable_on ['-M,M'] &
+    h|['-M,M'] is bounded by A8, PDE_PLN:18;
+  A15a: ['-M,M'] = [.-M,M.] by A13, INTEGRA5:def 3;
+  A15: 0 in ['-M,M'] by A12, A15a, XXREAL_1:1;
+  A16: integral(h,-M,M) = integral(h,-M,0) + integral(h,0,M)
+    by A13, A14, A15, INTEGRA6:17;
+  deffunc F0(Real) = exp_R.((-c)*$1)*cos.(k*$1);
+  consider h0 being Function of REAL,REAL such that
+  A17: for t being Real holds h0.t = F0(t) from PDE_HIL:sch 2;
+  deffunc F1(Real) = exp_R.(c*$1)*cos.(k*$1);
+  consider h1 being Function of REAL,REAL such that
+  A18: for t being Real holds h1.t = F1(t) from PDE_HIL:sch 2;
+  A19: dom h = REAL & dom h0 = REAL & dom h1 = REAL by FUNCT_2:def 1;
+  for t being Real st t in ['0,M'] holds h.t = h0.t
+  proof
+    let t be Real;
+    assume t in ['0,M'];
+    then t in [.0,M.] by A2, INTEGRA5:def 3;
+    then 0 <= t by XXREAL_1:1;
+    then A20: |.t.| = t by ABSVALUE:def 1;
+    A20a: -(c*|.t.|) = (-c)*t by A20;
+    thus h.t = exp_R.(-(c*|.t.|))*cos.(k*t) by A3
+      .= h0.t by A17, A20a;
+  end;
+  then A21: integral(h,0,M) = integral(h0,0,M) by A2, A19, Th4;
+  for t being Real st t in ['-M,0'] holds h.t = h1.t
+  proof
+    let t be Real;
+    assume t in ['-M,0'];
+    then t in [.-M,0.] by A12, INTEGRA5:def 3;
+    then t <= 0 by XXREAL_1:1;
+    then A22: |.t.| = -t by ABSVALUE:30;
+    A22a: -(c*|.t.|) = c*t by A22;
+    thus h.t = exp_R.(-(c*|.t.|))*cos.(k*t) by A3
+      .= h1.t by A18, A22a;
+  end;
+  then A23: integral(h,-M,0) = integral(h1,-M,0) by A12, A19, Th4;
+  A24: exp_R.0 = 1 by SIN_COS:51, SIN_COS:def 23;
+  A25: cos.0 = 1 & sin.0 = 0 & cos.(-(k*M)) = cos.(k*M) &
+    sin.(-(k*M)) = -sin.(k*M) by SIN_COS:30;
+  A26: integral(h0,0,M) = (exp_R.((-c)*M)*((-c)*cos.(k*M) + k*sin.(k*M)) -
+    exp_R.((-c)*0)*((-c)*cos.(k*0) + k*sin.(k*0)))/((-c)^2 + k^2)
+    by A2, A10, A11, A17, Th5;
+  A27: integral(h0,0,M) = (c - exp_R.(-(c*M))*(c*cos.(k*M) - k*sin.(k*M)))/D
+    by A24, A25, A26;
+  A28: integral(h1,-M,0) = (exp_R.(c*0)*(c*cos.(k*0) + k*sin.(k*0)) -
+    exp_R.(c*(-M))*(c*cos.(k*(-M)) + k*sin.(k*(-M))))/D
+    by A10, A12, A18, Th5;
+  A29: integral(h1,-M,0) = (c - exp_R.(-(c*M))*(c*cos.(k*M) - k*sin.(k*M)))/D
+    by A24, A25, A28;
+  thus thesis by A16, A21, A23, A27, A29;
+end;
+
+:: int_-M^M e^(-c |t|) sin(k t) dt = 0 and
+:: int_-M^M e^(-c |t|) sin(k |t|) dt.
+theorem Th11:
+  for c, k, M being Real, h, hs being Function of REAL,REAL st
+  0 < c & 0 <= M &
+  (for t being Real holds h.t = exp_R.(-(c*|.t.|))*sin.(k*t)) &
+  (for t being Real holds hs.t = exp_R.(-(c*|.t.|))*sin.(k*|.t.|)) holds
+  h is continuous & integral(h,-M,M) = 0 & hs is continuous &
+  integral(hs,-M,M) =
+    2*((k - exp_R.(-(c*M))*(c*sin.(k*M) + k*cos.(k*M)))/(c^2 + k^2))
+proof
+  let c, k, M be Real, h, hs be Function of REAL,REAL;
+  assume that
+  A1: 0 < c and
+  A2: 0 <= M and
+  A3: for t being Real holds h.t = exp_R.(-(c*|.t.|))*sin.(k*t) and
+  A3s: for t being Real holds hs.t = exp_R.(-(c*|.t.|))*sin.(k*|.t.|);
+  deffunc FE(Real) = exp_R.((-c)*|.$1.|);
+  consider E being Function of REAL,REAL such that
+  A4: for t being Real holds E.t = FE(t) from PDE_HIL:sch 2;
+  deffunc FS(Real) = sin.(k*$1);
+  consider S being Function of REAL,REAL such that
+  A5: for t being Real holds S.t = FS(t) from PDE_HIL:sch 2;
+  deffunc FSs(Real) = sin.(k*|.$1.|);
+  consider Ss being Function of REAL,REAL such that
+  A5s: for t being Real holds Ss.t = FSs(t) from PDE_HIL:sch 2;
+  A6: E is continuous by A4, Th7, Th8;
+  A7: S is continuous by A5, Th7, Th9;
+  A7s: Ss is continuous by A5s, Th7, Th8;
+  reconsider E1 = E, S1 = S, Ss1 = Ss as continuous Function of REAL,REAL
+    by A6, A7, A7s;
+  reconsider ES = E1 (#) S1, ESs = E1 (#) Ss1
+    as continuous Function of REAL,REAL;
+  for t being Element of REAL holds h.t = ES.t
+  proof
+    let t be Element of REAL;
+    -(c*|.t.|) = (-c)*|.t.|;
+    hence h.t = exp_R.((-c)*|.t.|)*sin.(k*t) by A3
+      .= E.t*sin.(k*t) by A4
+      .= E.t*S.t by A5
+      .= ES.t by VALUED_1:5;
+  end;
+  then A8: h = ES by FUNCT_2:63;
+  thus h is continuous by A8;
+  for t being Element of REAL holds hs.t = ESs.t
+  proof
+    let t be Element of REAL;
+    -(c*|.t.|) = (-c)*|.t.|;
+    hence hs.t = exp_R.((-c)*|.t.|)*sin.(k*|.t.|) by A3s
+      .= E.t*sin.(k*|.t.|) by A4
+      .= E.t*Ss.t by A5s
+      .= ESs.t by VALUED_1:5;
+  end;
+  then A8s: hs = ESs by FUNCT_2:63;
+  set D = c^2 + k^2;
+  A9: 0 < c^2 by A1, SQUARE_1:12;
+  0 <= k^2 by XREAL_1:63;
+  then A10: 0 < D by A9, XREAL_1:34;
+  A11: (-c)^2 + k^2 = D & c^2 + (-k)^2 = D;
+  A12: -M <= 0 & 0 <= M by A2;
+  then A13: -M <= M by XXREAL_0:2;
+  A14: ['-M,M'] c= dom h & h is_integrable_on ['-M,M'] &
+    h|['-M,M'] is bounded by A8, PDE_PLN:18;
+  A14s: ['-M,M'] c= dom hs & hs is_integrable_on ['-M,M'] &
+    hs|['-M,M'] is bounded by A8s, PDE_PLN:18;
+  A15a: ['-M,M'] = [.-M,M.] by A13, INTEGRA5:def 3;
+  A15: 0 in ['-M,M'] by A12, A15a, XXREAL_1:1;
+  A16: integral(h,-M,M) = integral(h,-M,0) + integral(h,0,M)
+    by A13, A14, A15, INTEGRA6:17;
+  A16s: integral(hs,-M,M) = integral(hs,-M,0) + integral(hs,0,M)
+    by A13, A14s, A15, INTEGRA6:17;
+  deffunc F0(Real) = exp_R.((-c)*$1)*sin.(k*$1);
+  consider h0 being Function of REAL,REAL such that
+  A17: for t being Real holds h0.t = F0(t) from PDE_HIL:sch 2;
+  deffunc F1(Real) = exp_R.(c*$1)*sin.(k*$1);
+  consider h1 being Function of REAL,REAL such that
+  A18: for t being Real holds h1.t = F1(t) from PDE_HIL:sch 2;
+  deffunc F2(Real) = exp_R.(c*$1)*sin.((-k)*$1);
+  consider h2 being Function of REAL,REAL such that
+  A18s: for t being Real holds h2.t = F2(t) from PDE_HIL:sch 2;
+  A19: dom h = REAL & dom hs = REAL & dom h0 = REAL & dom h1 = REAL &
+    dom h2 = REAL by FUNCT_2:def 1;
+  A20: for t being Real st t in ['0,M'] holds h.t = h0.t & hs.t = h0.t
+  proof
+    let t be Real;
+    assume t in ['0,M'];
+    then t in [.0,M.] by A2, INTEGRA5:def 3;
+    then 0 <= t by XXREAL_1:1;
+    then A21: |.t.| = t by ABSVALUE:def 1;
+    A21a: -(c*|.t.|) = (-c)*t by A21;
+    thus h.t = exp_R.(-(c*|.t.|))*sin.(k*t) by A3
+      .= h0.t by A17, A21a;
+    thus hs.t = exp_R.(-(c*|.t.|))*sin.(k*|.t.|) by A3s
+      .= h0.t by A17, A21, A21a;
+  end;
+  then for t being Real st t in ['0,M'] holds h.t = h0.t;
+  then A22: integral(h,0,M) = integral(h0,0,M) by A2, A19, Th4;
+  for t being Real st t in ['0,M'] holds hs.t = h0.t by A20;
+  then A22s: integral(hs,0,M) = integral(h0,0,M) by A2, A19, Th4;
+  for t being Real st t in ['-M,0'] holds h.t = h1.t
+  proof
+    let t be Real;
+    assume t in ['-M,0'];
+    then t in [.-M,0.] by A12, INTEGRA5:def 3;
+    then t <= 0 by XXREAL_1:1;
+    then A23: |.t.| = -t by ABSVALUE:30;
+    A23a: -(c*|.t.|) = c*t by A23;
+    thus h.t = exp_R.(-(c*|.t.|))*sin.(k*t) by A3
+      .= h1.t by A18, A23a;
+  end;
+  then A24: integral(h,-M,0) = integral(h1,-M,0) by A12, A19, Th4;
+  for t being Real st t in ['-M,0'] holds hs.t = h2.t
+  proof
+    let t be Real;
+    assume t in ['-M,0'];
+    then t in [.-M,0.] by A12, INTEGRA5:def 3;
+    then t <= 0 by XXREAL_1:1;
+    then A25: |.t.| = -t by ABSVALUE:30;
+    A25a: -(c*|.t.|) = c*t & k*|.t.| = (-k)*t by A25;
+    thus hs.t = exp_R.(-(c*|.t.|))*sin.(k*|.t.|) by A3s
+      .= h2.t by A18s, A25a;
+  end;
+  then A24s: integral(hs,-M,0) = integral(h2,-M,0) by A12, A19, Th4;
+  A26: exp_R.0 = 1 by SIN_COS:51, SIN_COS:def 23;
+  A27: cos.0 = 1 & sin.0 = 0 & cos.(-(k*M)) = cos.(k*M) &
+    sin.(-(k*M)) = -sin.(k*M) by SIN_COS:30;
+  A28: integral(h0,0,M) = (exp_R.((-c)*M)*((-c)*sin.(k*M) - k*cos.(k*M)) -
+    exp_R.((-c)*0)*((-c)*sin.(k*0) - k*cos.(k*0)))/((-c)^2 + k^2)
+    by A2, A10, A11, A17, Th6;
+  A29: integral(h0,0,M) = (k - exp_R.(-(c*M))*(c*sin.(k*M) + k*cos.(k*M)))/D
+    by A11, A26, A27, A28;
+  A30: integral(h1,-M,0) = (exp_R.(c*0)*(c*sin.(k*0) - k*cos.(k*0)) -
+    exp_R.(c*(-M))*(c*sin.(k*(-M)) - k*cos.(k*(-M))))/D
+    by A10, A12, A18, Th6;
+  A31: integral(h1,-M,0) =
+    (-k + exp_R.(-(c*M))*(c*sin.(k*M) + k*cos.(k*M)))/D
+    by A26, A27, A30;
+  thus integral(h,-M,M) = 0 by A16, A22, A24, A29, A31;
+  thus hs is continuous by A8s;
+  A32: integral(h2,-M,0) =
+    (exp_R.(c*0)*(c*sin.((-k)*0) - (-k)*cos.((-k)*0)) -
+    exp_R.(c*(-M))*(c*sin.((-k)*(-M)) - (-k)*cos.((-k)*(-M))))/
+    (c^2 + (-k)^2) by A10, A11, A12, A18s, Th6;
+  A33: integral(h2,-M,0) =
+    (k - exp_R.(-(c*M))*(c*sin.(k*M) + k*cos.(k*M)))/D
+    by A11, A26, A27, A32;
+  thus thesis by A16s, A22s, A24s, A29, A33;
+end;
+
+:: Quotients of continuous functions.
+theorem Th12:
+  for P, Q, g being Function of REAL,REAL st P is continuous &
+  Q is continuous & (for x being Real holds Q.x <> 0) &
+  (for x being Real holds g.x = P.x/Q.x) holds g is continuous
+proof
+  let P, Q, g be Function of REAL,REAL;
+  assume that
+  A1: P is continuous and
+  A2: Q is continuous and
+  A3: for x being Real holds Q.x <> 0 and
+  A4: for x being Real holds g.x = P.x/Q.x;
+  A5: dom P = REAL & dom Q = REAL & dom g = REAL by FUNCT_2:def 1;
+  A6: Q"{0} = {}
+  proof
+    assume Q"{0} <> {};
+    then consider y being object such that
+    A7: y in Q"{0} by XBOOLE_0:def 1;
+    A8: y in dom Q & Q.y in {0} by A7, FUNCT_1:def 7;
+    reconsider y as Real by A8;
+    Q.y = 0 by A8, TARSKI:def 1;
+    hence contradiction by A3;
+  end;
+  A9: dom (Q^) = REAL \ {} by A5, A6, RFUNCT_1:def 2
+    .= REAL;
+  set H = P (#) (Q^);
+  A10: dom H = REAL /\ REAL by A5, A9, VALUED_1:def 4
+    .= REAL;
+  for x being object st x in dom g holds g.x = H.x
+  proof
+    let x be object;
+    assume x in dom g;
+    then reconsider y = x as Real by A5;
+    A11: y in dom H & y in dom (Q^) by A9, A10, XREAL_0:def 1;
+    thus g.x = P.y/Q.y by A4
+      .= P.y*(Q.y)" by XCMPLX_0:def 9
+      .= P.y*(Q^).y by A11, RFUNCT_1:def 2
+      .= H.x by A11, VALUED_1:def 4;
+  end;
+  then A13: g = H by A5, A10, FUNCT_1:2;
+  for x0 being Real st x0 in dom g holds g is_continuous_in x0
+  proof
+    let x0 be Real;
+    assume A14: x0 in dom g;
+    A15: P is_continuous_in x0 & Q is_continuous_in x0
+      by A1, A2, A5, A14, FCONT_1:def 2;
+    A15a: Q.x0 <> 0 by A3;
+    A16: Q^ is_continuous_in x0 by A15, A15a, FCONT_1:10;
+    x0 in dom P /\ dom (Q^) by A5, A9, A14;
+    hence g is_continuous_in x0 by A13, A15, A16, FCONT_1:7;
+  end;
+  hence thesis by FCONT_1:def 2;
+end;
+
+theorem Th13:
+  for a, b, e being Real, g being Function of REAL,REAL st 0 < e &
+  for x being Real holds g.x = (a*x + b)/(e^2 + x^2)
+  holds g is continuous
+proof
+  let a, b, e be Real, g be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: for x being Real holds g.x = (a*x + b)/(e^2 + x^2);
+  set L = AffineMap(1,0), P = AffineMap(a,b), C = AffineMap(0,e^2);
+  reconsider Q = C + (L (#) L) as continuous Function of REAL,REAL;
+  A3: for x being Real holds Q.x = e^2 + x^2
+  proof
+    let x be Real;
+    A4: x in REAL by XREAL_0:def 1;
+    A5: L.x = 1*x + 0 & C.x = 0*x + e^2 by FCONT_1:def 4;
+    thus Q.x = C.x + (L (#) L).x by A4, VALUED_1:1
+      .= C.x + L.x*L.x by VALUED_1:5
+      .= e^2 + x^2 by A5;
+  end;
+  A6: 0 < e^2 by A1, SQUARE_1:12;
+  A7: for x being Real holds Q.x <> 0
+  proof
+    let x be Real;
+    0 <= x^2 by XREAL_1:63;
+    then 0 < e^2 + x^2 by A6, XREAL_1:34;
+    hence thesis by A3;
+  end;
+  for x being Real holds g.x = P.x/Q.x
+  proof
+    let x be Real;
+    thus g.x = (a*x + b)/(e^2 + x^2) by A2
+      .= P.x/(e^2 + x^2) by FCONT_1:def 4
+      .= P.x/Q.x by A3;
+  end;
+  hence thesis by A7, Th12;
+end;
+
+:: int_p^q e/(e^2 + x^2) dx = arctan(q/e) - arctan(p/e).
+theorem Th14:
+  for e, p, q being Real, g, F being Function of REAL,REAL st
+  0 < e & p <= q &
+  (for x being Real holds g.x = e/(e^2 + x^2)) &
+  (for x being Real holds F.x = arctan(x/e)) holds
+  g is continuous & g is_integrable_on ['p,q'] & g|['p,q'] is bounded &
+  integral(g,p,q) = F.q - F.p
+proof
+  let e, p, q be Real, g, F be Function of REAL,REAL;
+  assume that
+  A1: 0 < e and
+  A2: p <= q and
+  A3: for x being Real holds g.x = e/(e^2 + x^2) and
+  A4: for x being Real holds F.x = arctan(x/e);
+  reconsider AT = arctan as Function of REAL,REAL;
+  set L = AffineMap(1/e,0), Z = [#]REAL;
+  reconsider F0 = AT*L as Function of REAL,REAL;
+  A5: for x being Real holds L.x = x/e
+  proof
+    let x be Real;
+    thus L.x = (1/e)*x + 0 by FCONT_1:def 4
+      .= x/e by XCMPLX_1:99;
+  end;
+  for x being Element of REAL holds F.x = F0.x
+  proof
+    let x be Element of REAL;
+    thus F.x = arctan(x/e) by A4
+      .= AT.(L.x) by A5
+      .= F0.x by FUNCT_2:15;
+  end;
+  then A6: F = F0 by FUNCT_2:63;
+  A7: for x being Real holds F is_differentiable_in x & diff(F,x) = g.x
+  proof
+    let x be Real;
+    set r = L.x;
+    A8: L is_differentiable_in x & diff(L,x) = 1/e by Th1;
+    A9: arctan is_differentiable_in r
+    proof
+      A10: arctan is_differentiable_on [#]REAL by LEIBNIZ1:3;
+      r in [#]REAL by XREAL_0:def 1;
+      hence thesis by A10, FDIFF_1:9;
+    end;
+    A11: F0 is_differentiable_in x & diff(F0,x) = diff(AT,r)*diff(L,x)
+      by A8, A9, FDIFF_2:13;
+    A12: diff(AT,r) = 1/(1+r^2) by LEIBNIZ1:2;
+    A13: r = x/e by A5;
+    A14: r*e = x by A1, A13, XCMPLX_1:87;
+    A15: x^2 + e^2 = (r*e)*(r*e) + e*e by A14
+      .= (1+r^2)*e*e;
+    A16: (1/(1+r^2))*(1/e) = 1/((1+r^2)*e) by XCMPLX_1:102
+      .= (1*e)/((1+r^2)*e*e) by A1, XCMPLX_1:91
+      .= e/(e^2 + x^2) by A15;
+    thus F is_differentiable_in x by A6, A11;
+    thus diff(F,x) = e/(e^2 + x^2) by A6, A8, A11, A12, A16
+      .= g.x by A3;
+  end;
+  A17: dom F = REAL & dom g = REAL by FUNCT_2:def 1;
+  for x being Real st x in Z holds F is_differentiable_in x by A7;
+  then A18: F is_differentiable_on Z by A17, FDIFF_1:9;
+  A19: dom (F`|Z) = Z by A18, FDIFF_1:def 7;
+  for x being Element of REAL st x in dom (F`|Z) holds (F`|Z).x = g.x
+  proof
+    let x be Element of REAL;
+    assume A20: x in dom (F`|Z);
+    thus (F`|Z).x = diff(F,x) by A18, A19, A20, FDIFF_1:def 7
+      .= g.x by A7;
+  end;
+  then A21: F`|Z = g by A17, A19, PARTFUN1:5;
+  for x being Real holds g.x = (0*x + e)/(e^2 + x^2) by A3;
+  hence g is continuous by A1, Th13;
+  then A22: ['p,q'] c= dom g & g is_integrable_on ['p,q'] &
+    g|['p,q'] is bounded by PDE_PLN:18;
+  thus g is_integrable_on ['p,q'] & g|['p,q'] is bounded by A22;
+  ['p,q'] c= Z;
+  then F.q = integral(g,p,q) + F.p by A2, A18, A21, A22, INTEGRA7:10;
+  hence thesis;
+end;
+
+:: arctan(x/e) tends to PI/2 and -PI/2 at +infty and -infty.
+theorem Th15:
+  for e, g1 being Real st 0 < e & 0 < g1 holds
+  (ex R being Real st for x being Real st R < x holds
+    |.arctan(x/e) - PI/2.| < g1) &
+  (ex R being Real st for x being Real st x < R holds
+    |.arctan(x/e) - -PI/2.| < g1)
+proof
+  let e, g1 be Real;
+  assume that
+  A1: 0 < e and
+  A2: 0 < g1;
+  A3: 0 < PI by COMPTRIG:5;
+  A5: 0 < PI/4 by A3, XREAL_1:139;
+  set d = min(g1,PI/4);
+  A6: 0 < d by A2, A5, XXREAL_0:21;
+  A7: d <= g1 & d <= PI/4 by XXREAL_0:17;
+  thus ex R being Real st for x being Real st R < x holds
+    |.arctan(x/e) - PI/2.| < g1
+  proof
+    set a0 = PI/2 - d;
+    A8: a0 < PI/2 by A6, XREAL_1:44;
+    PI/2 - PI/4 <= PI/2 - d by A7, XREAL_1:10;
+    then 0 < a0 by A5, XXREAL_0:2;
+    then A9: -PI/2 < a0 by A3;
+    set y0 = tan.a0;
+    A10: arctan y0 = a0 by A8, A9, SIN_COS9:35;
+    take R = e*y0;
+    let x be Real;
+    assume R < x;
+    then y0 < x/e by A1, XREAL_1:81;
+    then A11: a0 < arctan(x/e) by A10, PDE_ISQ:10;
+    A12: arctan(x/e) < PI/2 by PDE_ISQ:9;
+    A13: arctan(x/e) - PI/2 < 0 by A12, XREAL_1:49;
+    A14: |.arctan(x/e) - PI/2.| = -(arctan(x/e) - PI/2)
+      by A13, ABSVALUE:30;
+    PI/2 - arctan(x/e) < PI/2 - a0 by A11, XREAL_1:15;
+    hence |.arctan(x/e) - PI/2.| < g1 by A7, A14, XXREAL_0:2;
+  end;
+  set b0 = -PI/2 + d;
+  A15: -PI/2 < b0 by A6, XREAL_1:29;
+  A15b: -PI/2 + PI/4 = -PI/4;
+  -PI/2 + d <= -PI/2 + PI/4 by A7, XREAL_1:6;
+  then b0 <= -PI/4 by A15b;
+  then b0 < 0 by A5;
+  then A16: b0 < PI/2 by A3;
+  set y1 = tan.b0;
+  A17: arctan y1 = b0 by A15, A16, SIN_COS9:35;
+  take R = e*y1;
+  let x be Real;
+  assume x < R;
+  then x/e < y1 by A1, XREAL_1:83;
+  then A18: arctan(x/e) < b0 by A17, PDE_ISQ:10;
+  A19: -PI/2 < arctan(x/e) by PDE_ISQ:9;
+  A20: 0 < arctan(x/e) - -PI/2 by A19, XREAL_1:50;
+  A21: |.arctan(x/e) - -PI/2.| = arctan(x/e) - -PI/2
+    by A20, ABSVALUE:def 1;
+  arctan(x/e) - -PI/2 < b0 - -PI/2 by A18, XREAL_1:14;
+  hence |.arctan(x/e) - -PI/2.| < g1 by A7, A21, XXREAL_0:2;
+end;
+
+:: int_p^q e^(a t) dt.
+theorem Th16:
+  for a, p, q being Real, h being Function of REAL,REAL st
+  p <= q & a <> 0 & (for t being Real holds h.t = exp_R.(a*t)) holds
+  h is_integrable_on ['p,q'] & h|['p,q'] is bounded &
+  integral(h,p,q) = (exp_R.(a*q) - exp_R.(a*p))/a
+proof
+  let a, p, q be Real, h be Function of REAL,REAL;
+  assume that
+  A1: p <= q and
+  A2: a <> 0 and
+  A3: for t being Real holds h.t = exp_R.(a*t);
+  A4: 0 < a^2 + 0^2 by A2, SQUARE_1:12;
+  A5: cos.0 = 1 & sin.0 = 0 by SIN_COS:30;
+  A6: for t being Real holds h.t = exp_R.(a*t)*cos.(0*t)
+  proof
+    let t be Real;
+    A7: 0*t = 0;
+    thus h.t = exp_R.(a*t)*1 by A3
+      .= exp_R.(a*t)*cos.(0*t) by A5, A7;
+  end;
+  hence h is_integrable_on ['p,q'] & h|['p,q'] is bounded by A1, A4, Th5;
+  A8: 0*q = 0 & 0*p = 0;
+  thus integral(h,p,q) = (exp_R.(a*q)*(a*cos.(0*q) + 0*sin.(0*q)) -
+    exp_R.(a*p)*(a*cos.(0*p) + 0*sin.(0*p)))/(a^2 + 0^2) by A1, A4, A6, Th5
+    .= ((exp_R.(a*q) - exp_R.(a*p))*a)/(a*a) by A5, A8
+    .= (exp_R.(a*q) - exp_R.(a*p))/a by A2, XCMPLX_1:91;
+end;
+
+:: The weight e^(-c |t|) and its primitive
+:: F(t) = (e^(c min(t,0)) - e^(-c max(t,0)))/c.
+theorem Th17:
+  for c being Real, E, F being Function of REAL,REAL st 0 < c &
+  (for t being Real holds E.t = exp_R.(-(c*|.t.|))) &
+  (for t being Real holds
+    F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c)
+  holds E is continuous &
+  for a, b being Real st a <= b holds E is_integrable_on ['a,b'] &
+    E|['a,b'] is bounded & integral(E,a,b) = F.b - F.a
+proof
+  let c be Real, E, F be Function of REAL,REAL;
+  assume that
+  A1: 0 < c and
+  A2: for t being Real holds E.t = exp_R.(-(c*|.t.|)) and
+  A3: for t being Real holds
+    F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c;
+  A4: exp_R.0 = 1 by SIN_COS:51, SIN_COS:def 23;
+  for t being Real holds E.t = exp_R.((-c)*|.t.|)
+  proof
+    let t be Real;
+    -(c*|.t.|) = (-c)*|.t.|;
+    hence thesis by A2;
+  end;
+  hence A5: E is continuous by Th7, Th8;
+  A6: for t being Real st 0 <= t holds
+    F.t = (1 - exp_R.((-c)*t))/c & E.t = exp_R.((-c)*t)
+  proof
+    let t be Real;
+    assume A7: 0 <= t;
+    A8: min(t,0) = 0 & max(t,0) = t by A7, XXREAL_0:def 9, XXREAL_0:def 10;
+    A9: c*0 = 0 & -(c*t) = (-c)*t;
+    thus F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c by A3
+      .= (1 - exp_R.((-c)*t))/c by A4, A8, A9;
+    A10: |.t.| = t by A7, ABSVALUE:def 1;
+    thus E.t = exp_R.(-(c*|.t.|)) by A2
+      .= exp_R.((-c)*t) by A9, A10;
+  end;
+  A11: for t being Real st t <= 0 holds
+    F.t = (exp_R.(c*t) - 1)/c & E.t = exp_R.(c*t)
+  proof
+    let t be Real;
+    assume A12: t <= 0;
+    A13: min(t,0) = t & max(t,0) = 0 by A12, XXREAL_0:def 9, XXREAL_0:def 10;
+    A14: -(c*0) = 0;
+    thus F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c by A3
+      .= (exp_R.(c*t) - 1)/c by A4, A13, A14;
+    A15: |.t.| = -t by A12, ABSVALUE:30;
+    A16: -(c*(-t)) = c*t;
+    thus E.t = exp_R.(-(c*|.t.|)) by A2
+      .= exp_R.(c*t) by A15, A16;
+  end;
+  A17: dom E = REAL by FUNCT_2:def 1;
+  A18: for a, b being Real st 0 <= a & a <= b holds
+    integral(E,a,b) = F.b - F.a
+  proof
+    let a, b be Real;
+    assume that
+    A19: 0 <= a and
+    A20: a <= b;
+    deffunc H0(Real) = exp_R.((-c)*$1);
+    consider h0 being Function of REAL,REAL such that
+    A21: for t being Real holds h0.t = H0(t) from PDE_HIL:sch 2;
+    A22: -c <> 0 by A1;
+    A23: integral(h0,a,b) = (exp_R.((-c)*b) - exp_R.((-c)*a))/(-c)
+      by A20, A21, A22, Th16;
+    A24: dom h0 = REAL by FUNCT_2:def 1;
+    A25: ['a,b'] = [.a,b.] by A20, INTEGRA5:def 3;
+    for x being Real st x in ['a,b'] holds h0.x = E.x
+    proof
+      let x be Real;
+      assume x in ['a,b'];
+      then a <= x by A25, XXREAL_1:1;
+      then 0 <= x by A19, XXREAL_0:2;
+      then E.x = exp_R.((-c)*x) by A6;
+      hence h0.x = E.x by A21;
+    end;
+    then A26: integral(h0,a,b) = integral(E,a,b) by A17, A20, A24, Th4;
+    A27: 0 <= b by A19, A20, XXREAL_0:2;
+    thus integral(E,a,b)
+      = (-(exp_R.((-c)*b) - exp_R.((-c)*a)))/c by A23, A26, XCMPLX_1:192
+      .= (1 - exp_R.((-c)*b))/c - (1 - exp_R.((-c)*a))/c by XCMPLX_1:120
+      .= F.b - (1 - exp_R.((-c)*a))/c by A6, A27
+      .= F.b - F.a by A6, A19;
+  end;
+  A28: for a, b being Real st a <= b & b <= 0 holds
+    integral(E,a,b) = F.b - F.a
+  proof
+    let a, b be Real;
+    assume that
+    A29: a <= b and
+    A30: b <= 0;
+    deffunc H1(Real) = exp_R.(c*$1);
+    consider h1 being Function of REAL,REAL such that
+    A31: for t being Real holds h1.t = H1(t) from PDE_HIL:sch 2;
+    A32: integral(h1,a,b) = (exp_R.(c*b) - exp_R.(c*a))/c
+      by A1, A29, A31, Th16;
+    A33: dom h1 = REAL by FUNCT_2:def 1;
+    A34: ['a,b'] = [.a,b.] by A29, INTEGRA5:def 3;
+    for x being Real st x in ['a,b'] holds h1.x = E.x
+    proof
+      let x be Real;
+      assume x in ['a,b'];
+      then x <= b by A34, XXREAL_1:1;
+      then x <= 0 by A30, XXREAL_0:2;
+      then E.x = exp_R.(c*x) by A11;
+      hence h1.x = E.x by A31;
+    end;
+    then A35: integral(h1,a,b) = integral(E,a,b) by A17, A29, A33, Th4;
+    A36: a <= 0 by A29, A30, XXREAL_0:2;
+    thus integral(E,a,b)
+      = (exp_R.(c*b) - 1)/c - (exp_R.(c*a) - 1)/c by A32, A35, XCMPLX_1:120
+      .= F.b - (exp_R.(c*a) - 1)/c by A11, A30
+      .= F.b - F.a by A11, A36;
+  end;
+  let a, b be Real;
+  assume A37: a <= b;
+  thus A38: E is_integrable_on ['a,b'] & E|['a,b'] is bounded
+    by A5, PDE_PLN:18;
+  per cases;
+  suppose 0 <= a;
+    hence thesis by A18, A37;
+  end;
+  suppose b <= 0;
+    hence thesis by A28, A37;
+  end;
+  suppose A39: a < 0 & 0 < b;
+    A40: ['a,b'] = [.a,b.] by A37, INTEGRA5:def 3;
+    A41: 0 in ['a,b'] by A39, A40, XXREAL_1:1;
+    A42: ['a,b'] c= dom E by A17;
+    thus integral(E,a,b) = integral(E,a,0) + integral(E,0,b)
+        by A37, A38, A41, A42, INTEGRA6:17
+      .= (F.0 - F.a) + integral(E,0,b) by A28, A39
+      .= (F.0 - F.a) + (F.b - F.0) by A18, A39
+      .= F.b - F.a;
+  end;
+end;
+
+:: e^(-c x) is eventually small.
+theorem Th18:
+  for c, u being Real st 0 < c & 0 < u ex R being Real st 0 <= R &
+  for x being Real st R < x holds exp_R.(-(c*x)) < u
+proof
+  let c, u be Real;
+  assume that
+  A1: 0 < c and
+  A2: 0 < u;
+  A3: 0 < c*u by A1, A2, XREAL_1:129;
+  take R = 1/(c*u);
+  thus 0 <= R by A3, XREAL_1:139;
+  let x be Real;
+  assume R < x;
+  then A4: c*R < c*x by A1, XREAL_1:68;
+  A5: c*R = (c*1)/(c*u) by XCMPLX_1:74
+    .= 1/u by A1, XCMPLX_1:91;
+  reconsider y = c*x as Element of REAL by XREAL_0:def 1;
+  A6: 1 + y <= exp_R.y by BOR_CANT:2;
+  A7: 0 < 1/u by A2, XREAL_1:139;
+  A8: 1/u < c*x by A4, A5;
+  y < 1 + y by XREAL_1:29;
+  then c*x < exp_R.(c*x) by A6, XXREAL_0:2;
+  then A9: 1/u < exp_R.(c*x) by A8, XXREAL_0:2;
+  A10a: exp_R.(c*x) = exp_R(c*x) by SIN_COS:def 23;
+  A10b: exp_R.(-(c*x)) = exp_R(-(c*x)) by SIN_COS:def 23;
+  A10: exp_R.(c*x)*exp_R.(-(c*x)) = exp_R(c*x)*exp_R(-(c*x))
+      by A10a, A10b
+    .= exp_R(c*x + -(c*x)) by SIN_COS:50
+    .= 1 by SIN_COS:51;
+  A11: exp_R.(-(c*x)) = (exp_R.(c*x))" by A10, XCMPLX_1:210;
+  (exp_R.(c*x))" < (1/u)" by A7, A9, XREAL_1:88;
+  hence exp_R.(-(c*x)) < u by A11, XCMPLX_1:216;
+end;
+
+:: The limits of the primitive of Th17 at +infty and -infty.
+theorem Th19:
+  for c being Real, F being Function of REAL,REAL st 0 < c &
+  (for t being Real holds
+    F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c)
+  holds
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - 1/c.| < g1) &
+  (for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st x < R holds |.F.x - -1/c.| < g1)
+proof
+  let c be Real, F be Function of REAL,REAL;
+  assume that
+  A1: 0 < c and
+  A2: for t being Real holds
+    F.t = (exp_R.(c*min(t,0)) - exp_R.(-(c*max(t,0))))/c;
+  A3: exp_R.0 = 1 by SIN_COS:51, SIN_COS:def 23;
+  thus for g1 being Real st 0 < g1 ex R being Real st
+    for x being Real st R < x holds |.F.x - 1/c.| < g1
+  proof
+    let g1 be Real;
+    assume 0 < g1;
+    then 0 < c*g1 by A1, XREAL_1:129;
+    then consider R being Real such that
+    A4: 0 <= R and
+    A5: for x being Real st R < x holds exp_R.(-(c*x)) < c*g1 by A1, Th18;
+    take R;
+    let x be Real;
+    assume A6: R < x;
+    then A7: 0 <= x by A4, XXREAL_0:2;
+    A8: min(x,0) = 0 & max(x,0) = x by A7, XXREAL_0:def 9, XXREAL_0:def 10;
+    A9: c*0 = 0;
+    A10: F.x = (exp_R.(c*min(x,0)) - exp_R.(-(c*max(x,0))))/c by A2
+      .= (1 - exp_R.(-(c*x)))/c by A3, A8, A9;
+    A11: F.x - 1/c = (1 - exp_R.(-(c*x)))/c - 1/c by A10
+      .= ((1 - exp_R.(-(c*x))) - 1)/c by XCMPLX_1:120
+      .= -(exp_R.(-(c*x))/c) by XCMPLX_1:187;
+    A12: 0 < exp_R.(-(c*x)) by SIN_COS:54;
+    A13: 0 < exp_R.(-(c*x))/c by A1, A12, XREAL_1:139;
+    A14: |.F.x - 1/c.| = |.exp_R.(-(c*x))/c.| by A11, COMPLEX1:52
+      .= exp_R.(-(c*x))/c by A13, ABSVALUE:def 1;
+    exp_R.(-(c*x))/c < (c*g1)/c by A1, A5, A6, XREAL_1:74;
+    hence thesis by A1, A14, XCMPLX_1:89;
+  end;
+  let g1 be Real;
+  assume 0 < g1;
+  then 0 < c*g1 by A1, XREAL_1:129;
+  then consider R being Real such that
+  A15: 0 <= R and
+  A16: for x being Real st R < x holds exp_R.(-(c*x)) < c*g1 by A1, Th18;
+  take -R;
+  let x be Real;
+  assume A17: x < -R;
+  then A18: R < -x by XREAL_1:26;
+  A19: x <= 0 by A15, A17;
+  A20: min(x,0) = x & max(x,0) = 0 by A19, XXREAL_0:def 9, XXREAL_0:def 10;
+  A21: -(c*0) = 0;
+  A22: F.x = (exp_R.(c*min(x,0)) - exp_R.(-(c*max(x,0))))/c by A2
+    .= (exp_R.(c*x) - 1)/c by A3, A20, A21;
+  A23: F.x - -1/c = (exp_R.(c*x) - 1)/c + 1/c by A22
+    .= ((exp_R.(c*x) - 1) + 1)/c by XCMPLX_1:62
+    .= exp_R.(c*x)/c;
+  A24: -(c*(-x)) = c*x;
+  A25: exp_R.(c*x) < c*g1 by A16, A18, A24;
+  A26: 0 < exp_R.(c*x) by SIN_COS:54;
+  A27: 0 < exp_R.(c*x)/c by A1, A26, XREAL_1:139;
+  A28: |.F.x - -1/c.| = exp_R.(c*x)/c by A23, A27, ABSVALUE:def 1;
+  exp_R.(c*x)/c < (c*g1)/c by A1, A25, XREAL_1:74;
+  hence thesis by A1, A28, XCMPLX_1:89;
+end;

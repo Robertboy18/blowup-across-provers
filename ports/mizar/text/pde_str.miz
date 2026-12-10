@@ -1,0 +1,727 @@
+:: The vortex stretching model w_t = (H w) w on the real line, the member
+:: a = 0 of the De Gregorio family, as in BlowupZoo 5fc473b5,
+:: Stretching/Blowup.lean (height, vorticity, velocity, fields, height_pos,
+:: hasDerivAt_velocity, hasDerivAt_vorticity, isHilbertPair,
+:: isClassicalSolutionOn, solution_two_eq, isGreatest_abs_vorticity,
+:: blowup): the explicit solution -A x/(x^2 + b^2) with b = c - A t/2 and
+:: velocity A arctan(x/b), and its blowup at T = 2 c/A.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, MEMBERED, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3,
+   CARD_1, REAL_1, VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, STRUCT_0, FDIFF_1,
+   XXREAL_1, SQUARE_1, SIN_COS, SIN_COS9, PDE_CAL, PDE_HIL, PDE_ODE,
+   PDE_DGM, PDE_STR;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, MEMBERED,
+   XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, RELAT_1, FUNCT_1,
+   RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, VALUED_0, VALUED_1, STRUCT_0,
+   XXREAL_1, RCOMP_1, SQUARE_1, SIN_COS, FDIFF_1, SIN_COS9, PDE_CAL,
+   PDE_HIL, PDE_ODE, PDE_DGM;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2,
+   VALUED_0, VALUED_1, COMPLEX1, STRUCT_0, XXREAL_1, RCOMP_1, SQUARE_1,
+   SIN_COS, FDIFF_1, SIN_COS9, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, XXREAL_0, BINOP_2, ZFMISC_1, STRUCT_0, SQUARE_1, SIN_COS,
+   SIN_COS9, LEIBNIZ1, FCONT_3, RCOMP_1, XXREAL_1;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ definitions PDE_DGM;
+ equalities XCMPLX_0, BINOP_1, SQUARE_1, SIN_COS9, SUBSET_1;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1,
+   COMPLEX1, ABSVALUE, RELAT_1, FUNCT_1, FUNCT_2, BINOP_1, ZFMISC_1,
+   XTUPLE_0, XXREAL_1, SQUARE_1, SIN_COS9, LEIBNIZ1, FDIFF_1, VALUED_1,
+   PDE_CAL, PDE_ODE, PDE_DGM;
+ schemes FUNCT_2;
+
+begin
+
+scheme StrLambda {F(Real) -> Real}:
+  ex G being Function of REAL,REAL st
+    for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,REAL such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+scheme StrLambda2 {F(Real,Real) -> Real}:
+  ex G being Function of [:REAL,REAL:],REAL st
+    for x,t being Real holds G.(x,t) = F(x,t)
+proof
+  defpred P[object,object] means
+    ex x,t being Real st $1 = [x,t] & $2 = F(x,t);
+  A1: for p being Element of [:REAL,REAL:]
+    ex y being Element of REAL st P[p,y]
+  proof
+    let p be Element of [:REAL,REAL:];
+    consider x,t being object such that
+    A2: x in REAL & t in REAL & p = [x,t] by ZFMISC_1:def 2;
+    reconsider x, t as Real by A2;
+    reconsider y = F(x,t) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis by A2;
+  end;
+  consider G being Function of [:REAL,REAL:],REAL such that
+  A2: for p being Element of [:REAL,REAL:] holds P[p,G.p]
+    from FUNCT_2:sch 3(A1);
+  take G;
+  let x,t be Real;
+  x in REAL & t in REAL by XREAL_0:def 1;
+  then reconsider p = [x,t] as Element of [:REAL,REAL:] by ZFMISC_1:87;
+  consider x1,t1 being Real such that
+  A3: p = [x1,t1] & G.p = F(x1,t1) by A2;
+  x = x1 & t = t1 by A3,XTUPLE_0:1;
+  hence thesis by A3;
+end;
+
+:: Lean Stretching.height A c t = c - A * t / 2, the height of the pole
+:: of -i A/(x - i (c - A t/2)) above the real line.
+definition
+  let A, c, t be Real;
+  func StrHeight(A,c,t) -> Real equals
+  :Def1:
+  c - A*t/2;
+  coherence;
+end;
+
+:: Lean Stretching.vorticity A c x t = -(A * x) / (x ^ 2 + height A c t ^ 2).
+definition
+  let A, c be Real;
+  func StrVorticity(A,c) -> Function of [:REAL,REAL:],REAL means
+  :Def2:
+  for x, t being Real holds
+    it.(x,t) = (-(A*x))/(x^2 + StrHeight(A,c,t)^2);
+  existence
+  proof
+    deffunc F(Real,Real) = (-(A*$1))/($1^2 + StrHeight(A,c,$2)^2);
+    consider G being Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds G.(x,t) = F(x,t) from StrLambda2;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds
+      f1.(x,t) = (-(A*x))/(x^2 + StrHeight(A,c,t)^2) and
+    A2: for x, t being Real holds
+      f2.(x,t) = (-(A*x))/(x^2 + StrHeight(A,c,t)^2);
+    now
+      let x, t be Element of REAL;
+      thus f1.(x,t) = (-(A*x))/(x^2 + StrHeight(A,c,t)^2) by A1
+        .= f2.(x,t) by A2;
+    end;
+    hence thesis by BINOP_1:2;
+  end;
+end;
+
+:: Lean Stretching.velocity A c x t = A * Real.arctan (x / height A c t),
+:: with x/0 = 0.  MML's arctan (SIN_COS9) is the inverse of tan on
+:: ].-PI/2,PI/2.[, defined on all of REAL (LEIBNIZ1), as Real.arctan.
+definition
+  let A, c be Real;
+  func StrVelocity(A,c) -> Function of [:REAL,REAL:],REAL means
+  :Def3:
+  for x, t being Real holds it.(x,t) = A*arctan(x/StrHeight(A,c,t));
+  existence
+  proof
+    deffunc F(Real,Real) = A*arctan($1/StrHeight(A,c,$2));
+    consider G being Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds G.(x,t) = F(x,t) from StrLambda2;
+    take G;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let f1, f2 be Function of [:REAL,REAL:],REAL such that
+    A1: for x, t being Real holds f1.(x,t) = A*arctan(x/StrHeight(A,c,t))
+    and
+    A2: for x, t being Real holds f2.(x,t) = A*arctan(x/StrHeight(A,c,t));
+    now
+      let x, t be Element of REAL;
+      thus f1.(x,t) = A*arctan(x/StrHeight(A,c,t)) by A1
+        .= f2.(x,t) by A2;
+    end;
+    hence thesis by BINOP_1:2;
+  end;
+end;
+
+:: Lean Stretching.fields A c = <vorticity A c, velocity A c>.
+definition
+  let A, c be Real;
+  func StrFields(A,c) -> DGFields equals
+  :Def4:
+  DGFields(# StrVorticity(A,c), StrVelocity(A,c) #);
+  coherence;
+end;
+
+:: Mathlib IsGreatest S a: a in S and a is an upper bound of S.
+definition
+  let S be real-membered set, a be Real;
+  pred a is_greatest_in S means
+  :Def5:
+  a in S & for b being Real st b in S holds b <= a;
+end;
+
+theorem Th1:
+  for A, c being Real holds
+  the vorticity of StrFields(A,c) = StrVorticity(A,c) &
+  the velocity of StrFields(A,c) = StrVelocity(A,c)
+proof
+  let A, c be Real;
+  StrFields(A,c) = DGFields(# StrVorticity(A,c), StrVelocity(A,c) #)
+    by Def4;
+  hence thesis;
+end;
+
+:: Lean Stretching.height_pos.
+theorem Th2:
+  for A, c, t being Real st 0 < A & t < 2*c/A holds 0 < StrHeight(A,c,t)
+proof
+  let A, c, t be Real;
+  assume that
+  A1: 0 < A and
+  A2: t < 2*c/A;
+  t*A < 2*c/A*A by A1,A2,XREAL_1:68;
+  then t*A < 2*c by A1,XCMPLX_1:87;
+  then A3: 0 < 2*c - t*A by XREAL_1:50;
+  StrHeight(A,c,t) = (2*c - t*A)/2 by Def1;
+  hence thesis by A3,XREAL_1:139;
+end;
+
+:: Lean Stretching.hasDerivAt_velocity.
+theorem Th3:
+  for A, c, x, t being Real st 0 < StrHeight(A,c,t) holds
+  xslice(StrVelocity(A,c),t) has_ederiv_at
+    A*StrHeight(A,c,t)/(x^2 + StrHeight(A,c,t)^2),x
+proof
+  let A, c, x, t be Real;
+  set b = StrHeight(A,c,t);
+  assume A1: 0 < b;
+  reconsider AT = arctan as Function of REAL,REAL;
+  deffunc LF(Real,Real) = (1/b)*$1 + 0*$2 + 0;
+  consider L being Function of [:REAL,REAL:],REAL such that
+  A2: for y, s being Real holds L.(y,s) = LF(y,s) from StrLambda2;
+  A3: L has_jderiv_at 1/b,0,x,t by A2,PDE_CAL:4;
+  deffunc GF(Real,Real) = AT.(L.($1,$2));
+  consider G being Function of [:REAL,REAL:],REAL such that
+  A4: for y, s being Real holds G.(y,s) = GF(y,s) from StrLambda2;
+  set r = L.(x,t);
+  A5: arctan is_differentiable_in r
+  proof
+    A6: arctan is_differentiable_on [#]REAL by LEIBNIZ1:3;
+    r in [#]REAL by XREAL_0:def 1;
+    hence thesis by A6,FDIFF_1:9;
+  end;
+  A7: AT has_ederiv_at diff(AT,r),r by A5,PDE_CAL:1;
+  diff(AT,r) = 1/(1+r^2) by LEIBNIZ1:2;
+  then A8: G has_jderiv_at (1/(1+r^2))*(1/b),(1/(1+r^2))*0,x,t
+    by A3,A4,A7,PDE_CAL:7;
+  deffunc KF(Real,Real) = 0*$1 + 0*$2 + A;
+  consider K being Function of [:REAL,REAL:],REAL such that
+  A9: for y, s being Real holds K.(y,s) = KF(y,s) from StrLambda2;
+  A10: K has_jderiv_at 0,0,x,t by A9,PDE_CAL:4;
+  deffunc VF(Real,Real) = K.($1,$2)*G.($1,$2);
+  consider V being Function of [:REAL,REAL:],REAL such that
+  A11: for y, s being Real holds V.(y,s) = VF(y,s) from StrLambda2;
+  V has_jderiv_at K.(x,t)*((1/(1+r^2))*(1/b)) + G.(x,t)*0,
+    K.(x,t)*((1/(1+r^2))*0) + G.(x,t)*0,x,t by A8,A10,A11,PDE_CAL:6;
+  then A12: xslice(V,t) has_ederiv_at
+    K.(x,t)*((1/(1+r^2))*(1/b)) + G.(x,t)*0,x by PDE_CAL:8;
+  now
+    let y be Element of REAL;
+    A13: (1/b)*y + 0*t + 0 = y/b by XCMPLX_1:99;
+    thus xslice(V,t).y = V.(y,t) by PDE_CAL:def 2
+      .= K.(y,t)*G.(y,t) by A11
+      .= (0*y + 0*t + A)*G.(y,t) by A9
+      .= A*AT.(L.(y,t)) by A4
+      .= A*AT.((1/b)*y + 0*t + 0) by A2
+      .= A*arctan(y/b) by A13
+      .= StrVelocity(A,c).(y,t) by Def3
+      .= xslice(StrVelocity(A,c),t).y by PDE_CAL:def 2;
+  end;
+  then A14: xslice(V,t) = xslice(StrVelocity(A,c),t) by FUNCT_2:63;
+  A15: K.(x,t) = 0*x + 0*t + A by A9;
+  A16: r = (1/b)*x + 0*t + 0 by A2;
+  A17: r*b = (1/b)*b*x by A16
+    .= 1*x by A1,XCMPLX_1:106
+    .= x;
+  A18: x^2 + b^2 = (r*b)*(r*b) + b*b by A17
+    .= (1+r^2)*b*b;
+  A19: 0 < 1 + r^2 by XREAL_1:34,XREAL_1:63;
+  A20: (1/(1+r^2))*(1/b) = 1/((1+r^2)*b) by XCMPLX_1:102
+    .= (1*b)/((1+r^2)*b*b) by A1,XCMPLX_1:91
+    .= b/(x^2 + b^2) by A18;
+  K.(x,t)*((1/(1+r^2))*(1/b)) + G.(x,t)*0 = A*(b/(x^2 + b^2)) by A15,A20
+    .= A*b/(x^2 + b^2) by XCMPLX_1:74;
+  hence thesis by A12,A14;
+end;
+
+:: The joint derivative of the vorticity at (x,t), as used for
+:: Lean Stretching.hasDerivAt_vorticity and for the classical regularity.
+theorem Th4:
+  for A, c, x, t being Real st 0 < StrHeight(A,c,t) holds
+  ex a being Real st StrVorticity(A,c) has_jderiv_at a,
+    (-(A^2*x*StrHeight(A,c,t)))/((x^2 + StrHeight(A,c,t)^2)^2),x,t
+proof
+  let A, c, x, t be Real;
+  set h = StrHeight(A,c,t);
+  set d = x^2 + h^2;
+  assume A1: 0 < h;
+  deffunc PF(Real,Real) = 1*$1 + 0*$2 + 0;
+  consider P being Function of [:REAL,REAL:],REAL such that
+  A2: for y, s being Real holds P.(y,s) = PF(y,s) from StrLambda2;
+  A3: P has_jderiv_at 1,0,x,t by A2,PDE_CAL:4;
+  deffunc HF(Real,Real) = 0*$1 + (-A/2)*$2 + c;
+  consider Hh being Function of [:REAL,REAL:],REAL such that
+  A4: for y, s being Real holds Hh.(y,s) = HF(y,s) from StrLambda2;
+  A5: Hh has_jderiv_at 0,-A/2,x,t by A4,PDE_CAL:4;
+  A6: for y, s being Real holds P.(y,s) = y
+  proof
+    let y, s be Real;
+    thus P.(y,s) = 1*y + 0*s + 0 by A2
+      .= y;
+  end;
+  A7: for y, s being Real holds Hh.(y,s) = StrHeight(A,c,s)
+  proof
+    let y, s be Real;
+    thus Hh.(y,s) = 0*y + (-A/2)*s + c by A4
+      .= c - A*s/2
+      .= StrHeight(A,c,s) by Def1;
+  end;
+  A8: P.(x,t) = x by A6;
+  A9: Hh.(x,t) = h by A7;
+  deffunc Q1F(Real,Real) = P.($1,$2)*P.($1,$2);
+  consider Q1 being Function of [:REAL,REAL:],REAL such that
+  A10: for y, s being Real holds Q1.(y,s) = Q1F(y,s) from StrLambda2;
+  A11: Q1 has_jderiv_at P.(x,t)*1 + P.(x,t)*1, P.(x,t)*0 + P.(x,t)*0,x,t
+    by A3,A10,PDE_CAL:6;
+  A12: P.(x,t)*1 + P.(x,t)*1 = x*1 + x*1 by A8
+    .= 2*x;
+  A13: P.(x,t)*0 + P.(x,t)*0 = 0;
+  A14: Q1 has_jderiv_at 2*x,0,x,t by A11,A12,A13;
+  deffunc Q2F(Real,Real) = Hh.($1,$2)*Hh.($1,$2);
+  consider Q2 being Function of [:REAL,REAL:],REAL such that
+  A15: for y, s being Real holds Q2.(y,s) = Q2F(y,s) from StrLambda2;
+  A16: Q2 has_jderiv_at Hh.(x,t)*0 + Hh.(x,t)*0,
+    Hh.(x,t)*(-A/2) + Hh.(x,t)*(-A/2),x,t by A5,A15,PDE_CAL:6;
+  A17: Hh.(x,t)*0 + Hh.(x,t)*0 = 0;
+  A18: Hh.(x,t)*(-A/2) + Hh.(x,t)*(-A/2) = h*(-A/2) + h*(-A/2) by A9
+    .= -(A*h);
+  A19: Q2 has_jderiv_at 0,-(A*h),x,t by A16,A17,A18;
+  deffunc DF(Real,Real) = Q1.($1,$2) + Q2.($1,$2);
+  consider D being Function of [:REAL,REAL:],REAL such that
+  A20: for y, s being Real holds D.(y,s) = DF(y,s) from StrLambda2;
+  A21: D has_jderiv_at 2*x + 0,0 + -(A*h),x,t by A14,A19,A20,PDE_CAL:5;
+  A22: for y, s being Real holds
+    D.(y,s) = y^2 + StrHeight(A,c,s)^2
+  proof
+    let y, s be Real;
+    thus D.(y,s) = Q1.(y,s) + Q2.(y,s) by A20
+      .= P.(y,s)*P.(y,s) + Q2.(y,s) by A10
+      .= P.(y,s)*P.(y,s) + Hh.(y,s)*Hh.(y,s) by A15
+      .= y*P.(y,s) + Hh.(y,s)*Hh.(y,s) by A6
+      .= y*y + Hh.(y,s)*Hh.(y,s) by A6
+      .= y*y + StrHeight(A,c,s)*Hh.(y,s) by A7
+      .= y*y + StrHeight(A,c,s)*StrHeight(A,c,s) by A7
+      .= y^2 + StrHeight(A,c,s)^2;
+  end;
+  A23: D.(x,t) = d by A22;
+  A24: 0 < h*h by A1,XREAL_1:129;
+  0 <= x*x by XREAL_1:63;
+  then A25: 0 < d by A24,XREAL_1:34;
+  deffunc gF(Real) = 1/$1;
+  consider g being Function of REAL,REAL such that
+  A26: for z being Real holds g.z = gF(z) from StrLambda;
+  A27: g has_ederiv_at -(1/(D.(x,t)*D.(x,t))),D.(x,t)
+    by A23,A25,A26,PDE_CAL:10;
+  deffunc RF(Real,Real) = g.(D.($1,$2));
+  consider R being Function of [:REAL,REAL:],REAL such that
+  A28: for y, s being Real holds R.(y,s) = RF(y,s) from StrLambda2;
+  A29: R has_jderiv_at (-(1/(D.(x,t)*D.(x,t))))*(2*x + 0),
+    (-(1/(D.(x,t)*D.(x,t))))*(0 + -(A*h)),x,t by A21,A27,A28,PDE_CAL:7;
+  deffunc NF(Real,Real) = (-A)*$1 + 0*$2 + 0;
+  consider N being Function of [:REAL,REAL:],REAL such that
+  A30: for y, s being Real holds N.(y,s) = NF(y,s) from StrLambda2;
+  A31: N has_jderiv_at -A,0,x,t by A30,PDE_CAL:4;
+  A32: for y, s being Real holds
+    StrVorticity(A,c).(y,s) = N.(y,s)*R.(y,s)
+  proof
+    let y, s be Real;
+    A33: N.(y,s) = (-A)*y + 0*s + 0 by A30
+      .= -(A*y);
+    A34: R.(y,s) = g.(D.(y,s)) by A28
+      .= 1/D.(y,s) by A26
+      .= 1/(y^2 + StrHeight(A,c,s)^2) by A22;
+    thus StrVorticity(A,c).(y,s) = (-(A*y))/(y^2 + StrHeight(A,c,s)^2)
+      by Def2
+      .= (-(A*y))*(1/(y^2 + StrHeight(A,c,s)^2)) by XCMPLX_1:99
+      .= N.(y,s)*R.(y,s) by A33,A34;
+  end;
+  A35: StrVorticity(A,c) has_jderiv_at
+    N.(x,t)*((-(1/(D.(x,t)*D.(x,t))))*(2*x + 0)) + R.(x,t)*(-A),
+    N.(x,t)*((-(1/(D.(x,t)*D.(x,t))))*(0 + -(A*h))) + R.(x,t)*0,x,t
+    by A29,A31,A32,PDE_CAL:6;
+  A36: N.(x,t) = (-A)*x + 0*t + 0 by A30
+    .= -(A*x);
+  A37: N.(x,t)*((-(1/(D.(x,t)*D.(x,t))))*(0 + -(A*h))) + R.(x,t)*0
+    = (-(A*x))*((-(1/(d*d)))*(0 + -(A*h))) + R.(x,t)*0 by A23,A36
+    .= (-(A^2*x*h))*(1/(d*d))
+    .= (-(A^2*x*h))/(d*d) by XCMPLX_1:99
+    .= (-(A^2*x*h))/(d^2);
+  take N.(x,t)*((-(1/(D.(x,t)*D.(x,t))))*(2*x + 0)) + R.(x,t)*(-A);
+  thus thesis by A35,A37;
+end;
+
+:: Lean Stretching.hasDerivAt_vorticity.
+theorem Th5:
+  for A, c, x, t being Real st 0 < StrHeight(A,c,t) holds
+  tslice(StrVorticity(A,c),x) has_ederiv_at
+    (-(A^2*x*StrHeight(A,c,t)))/((x^2 + StrHeight(A,c,t)^2)^2),t
+proof
+  let A, c, x, t be Real;
+  assume 0 < StrHeight(A,c,t);
+  then consider a being Real such that
+  A1: StrVorticity(A,c) has_jderiv_at a,
+    (-(A^2*x*StrHeight(A,c,t)))/((x^2 + StrHeight(A,c,t)^2)^2),x,t by Th4;
+  thus thesis by A1,PDE_CAL:8;
+end;
+
+:: Lean Stretching.solution_two_eq.
+theorem Th6:
+  for A, c, t being Real st 0 < A & 0 < c holds
+  odeSolution(2,A/(2*c)).t = A/(2*StrHeight(A,c,t))
+proof
+  let A, c, t be Real;
+  assume that
+  A1: 0 < A and
+  0 < c;
+  A2: (A/(2*c))" = (2*c)/A by XCMPLX_1:213;
+  A3: (2*c)/A - t = (2*c - t*A)/A by A1,XCMPLX_1:126;
+  A4: 2*c - t*A = 2*(c - A*t/2)
+    .= 2*StrHeight(A,c,t) by Def1;
+  thus odeSolution(2,A/(2*c)).t = ((A/(2*c))" - t)" by PDE_ODE:3
+    .= ((2*c)/A - t)" by A2
+    .= ((2*c - t*A)/A)" by A3
+    .= ((2*StrHeight(A,c,t))/A)" by A4
+    .= A/(2*StrHeight(A,c,t)) by XCMPLX_1:213;
+end;
+
+:: Lean Stretching.isGreatest_abs_vorticity.
+theorem Th7:
+  for A, c, t being Real st 0 < StrHeight(A,c,t) & 0 < A holds
+  A/(2*StrHeight(A,c,t)) is_greatest_in rng |.xslice(StrVorticity(A,c),t).|
+proof
+  let A, c, t be Real;
+  set b = StrHeight(A,c,t);
+  set f = xslice(StrVorticity(A,c),t);
+  assume that
+  A1: 0 < b and
+  A2: 0 < A;
+  A3: dom |.f.| = dom f by VALUED_1:def 11
+    .= REAL by FUNCT_2:def 1;
+  A4: 0 < b*b by A1,XREAL_1:129;
+  A5: for x being Real holds 0 < x^2 + b^2
+  proof
+    let x be Real;
+    0 <= x*x by XREAL_1:63;
+    hence thesis by A4,XREAL_1:34;
+  end;
+  A6: for x being Real holds |.f.|.x = A*|.x.|/(x^2 + b^2)
+  proof
+    let x be Real;
+    A7: 0 < x^2 + b^2 by A5;
+    thus |.f.|.x = |.f.x.| by VALUED_1:18
+      .= |.StrVorticity(A,c).(x,t).| by PDE_CAL:def 2
+      .= |.(-(A*x))/(x^2 + b^2).| by Def2
+      .= |.-(A*x).|/|.x^2 + b^2.| by COMPLEX1:67
+      .= |.A*x.|/|.x^2 + b^2.| by COMPLEX1:52
+      .= (|.A.|*|.x.|)/|.x^2 + b^2.| by COMPLEX1:65
+      .= (A*|.x.|)/|.x^2 + b^2.| by A2,COMPLEX1:43
+      .= A*|.x.|/(x^2 + b^2) by A7,COMPLEX1:43;
+  end;
+  A8: |.f.|.b = A*|.b.|/(b^2 + b^2) by A6
+    .= A*b/(b^2 + b^2) by A1,COMPLEX1:43
+    .= (A*b)/((2*b)*b)
+    .= A/(2*b) by A1,XCMPLX_1:91;
+  b in REAL by XREAL_0:def 1;
+  then A9: A/(2*b) in rng |.f.| by A3,A8,FUNCT_1:3;
+  A10: 0 < 2*b by A1,XREAL_1:129;
+  for y being Real st y in rng |.f.| holds y <= A/(2*b)
+  proof
+    let y be Real;
+    assume y in rng |.f.|;
+    then consider x being object such that
+    A11: x in dom |.f.| & y = |.f.|.x by FUNCT_1:def 3;
+    reconsider x as Real by A11;
+    set u = |.x.|;
+    A12: y = A*u/(x^2 + b^2) by A6,A11;
+    A13: u*u = u^2
+      .= x^2 by COMPLEX1:75
+      .= x*x;
+    0 <= (u-b)*(u-b) by XREAL_1:63;
+    then A14: 0 <= A*((u-b)*(u-b)) by A2,XREAL_1:127;
+    A15: A*((u-b)*(u-b)) = A*(u*u + b*b) - (A*u)*(2*b)
+      .= A*(x^2 + b^2) - (A*u)*(2*b) by A13;
+    A16: (A*u)*(2*b) <= A*(x^2 + b^2) - (A*u)*(2*b) + (A*u)*(2*b)
+      by A14,A15,XREAL_1:31;
+    A17: (A*u)*(2*b) <= A*(x^2 + b^2) by A16;
+    0 < x^2 + b^2 by A5;
+    hence thesis by A10,A12,A17,XREAL_1:102;
+  end;
+  hence thesis by A9,Def5;
+end;
+
+:: The classical regularity of Lean Stretching.isClassicalSolutionOn.
+theorem Th8:
+  for A, c being Real st 0 < A holds
+  StrFields(A,c) has_classical_regularity_on [.0,2*c/A.[
+proof
+  let A, c be Real;
+  assume A1: 0 < A;
+  set F = StrFields(A,c);
+  A2: for t being Real st t in [.0,2*c/A.[ holds 0 < StrHeight(A,c,t)
+  proof
+    let t be Real;
+    assume t in [.0,2*c/A.[;
+    then t < 2*c/A by XXREAL_1:3;
+    hence thesis by A1,Th2;
+  end;
+  A3: the vorticity of F = StrVorticity(A,c) &
+    the velocity of F = StrVelocity(A,c) by Th1;
+  thus for x, t being Real st t in [.0,2*c/A.[ holds
+    the vorticity of F is_differentiable_at x,t
+  proof
+    let x, t be Real;
+    assume t in [.0,2*c/A.[;
+    then 0 < StrHeight(A,c,t) by A2;
+    then consider a being Real such that
+    A4: StrVorticity(A,c) has_jderiv_at a,
+      (-(A^2*x*StrHeight(A,c,t)))/((x^2 + StrHeight(A,c,t)^2)^2),x,t
+      by Th4;
+    thus thesis by A3,A4,PDE_CAL:9;
+  end;
+  let x, t be Real;
+  assume t in [.0,2*c/A.[;
+  then 0 < StrHeight(A,c,t) by A2;
+  then xslice(StrVelocity(A,c),t) has_ederiv_at
+    A*StrHeight(A,c,t)/(x^2 + StrHeight(A,c,t)^2),x by Th3;
+  hence thesis by A3,PDE_CAL:2;
+end;
+
+:: The transport equation (a = 0) of Lean Stretching.isClassicalSolutionOn.
+theorem Th9:
+  for A, c being Real st 0 < A holds
+  StrFields(A,c) satisfies_transport_equation_on 0,[.0,2*c/A.[
+proof
+  let A, c be Real;
+  assume A1: 0 < A;
+  set F = StrFields(A,c);
+  let x, t be Real;
+  assume t in [.0,2*c/A.[;
+  then t < 2*c/A by XXREAL_1:3;
+  then A2: 0 < StrHeight(A,c,t) by A1,Th2;
+  set h = StrHeight(A,c,t);
+  set d = x^2 + h^2;
+  A3: tslice(StrVorticity(A,c),x) has_ederiv_at (-(A^2*x*h))/(d^2),t
+    by A2,Th5;
+  A4: tslice(StrVorticity(A,c),x) is_differentiable_in t &
+    diff(tslice(StrVorticity(A,c),x),t) = (-(A^2*x*h))/(d^2)
+    by A3,PDE_CAL:2;
+  A5: xslice(StrVelocity(A,c),t) has_ederiv_at A*h/d,x by A2,Th3;
+  A6: xslice(StrVelocity(A,c),t) is_differentiable_in x &
+    diff(xslice(StrVelocity(A,c),t),x) = A*h/d by A5,PDE_CAL:2;
+  A7: (deriv tslice(StrVorticity(A,c),x)).t = (-(A^2*x*h))/(d^2)
+    by A4,PDE_CAL:def 1;
+  A8: (deriv xslice(StrVelocity(A,c),t)).x = A*h/d by A6,PDE_CAL:def 1;
+  A9: StrVorticity(A,c).(x,t) = (-(A*x))/d by Def2;
+  A10: (A*h/d)*((-(A*x))/d) = ((A*h)*(-(A*x)))/(d*d) by XCMPLX_1:76
+    .= (-(A^2*x*h))/(d^2);
+  A11: the vorticity of F = StrVorticity(A,c) &
+    the velocity of F = StrVelocity(A,c) by Th1;
+  thus (deriv tslice(the vorticity of F,x)).t +
+    0 * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x
+    = (deriv tslice(StrVorticity(A,c),x)).t +
+    0 * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x
+    by A11
+    .= (-(A^2*x*h))/(d^2) +
+    0 * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x
+    by A7
+    .= (-(A^2*x*h))/(d^2)
+    .= (deriv xslice(StrVelocity(A,c),t)).x * StrVorticity(A,c).(x,t)
+    by A8,A9,A10
+    .= (deriv xslice(the velocity of F,t)).x * (the vorticity of F).(x,t)
+    by A11;
+end;
+
+:: The initial vorticity in Lean Stretching.blowup.
+theorem Th10:
+  for A, c, x being Real holds
+  (the vorticity of StrFields(A,c)).(x,0) = (-(A*x))/(x^2 + c^2)
+proof
+  let A, c, x be Real;
+  A1: StrHeight(A,c,0) = c - A*0/2 by Def1
+    .= c;
+  thus (the vorticity of StrFields(A,c)).(x,0) = StrVorticity(A,c).(x,0)
+    by Th1
+    .= (-(A*x))/(x^2 + StrHeight(A,c,0)^2) by Def2
+    .= (-(A*x))/(x^2 + c^2) by A1;
+end;
+
+:: The velocity vanishes at x = 0 (Lean Stretching.blowup).
+theorem Th11:
+  for A, c, t being Real holds (the velocity of StrFields(A,c)).(0,t) = 0
+proof
+  let A, c, t be Real;
+  thus (the velocity of StrFields(A,c)).(0,t) = StrVelocity(A,c).(0,t)
+    by Th1
+    .= A*arctan(0/StrHeight(A,c,t)) by Def3
+    .= A*arctan 0
+    .= A*0 by SIN_COS9:43
+    .= 0;
+end;
+
+:: The velocity bound |velocity x t| <= A * (pi/2) (Lean Stretching.blowup).
+theorem Th12:
+  for A, c, x, t being Real st 0 < A holds
+  |.(the velocity of StrFields(A,c)).(x,t).| <= A*(PI/2)
+proof
+  let A, c, x, t be Real;
+  assume A1: 0 < A;
+  set r = x/StrHeight(A,c,t);
+  reconsider AT = arctan as Function of REAL,REAL;
+  A2: dom AT = REAL by FUNCT_2:def 1;
+  r in REAL by XREAL_0:def 1;
+  then AT.r in rng AT by A2,FUNCT_1:3;
+  then -PI/2 < arctan r & arctan r < PI/2 by SIN_COS9:11,XXREAL_1:4;
+  then A3: |.arctan r.| <= PI/2 by ABSVALUE:5;
+  A4: |.arctan r.|*A <= (PI/2)*A by A1,A3,XREAL_1:64;
+  (the velocity of StrFields(A,c)).(x,t) = StrVelocity(A,c).(x,t) by Th1
+    .= A*arctan r by Def3;
+  then |.(the velocity of StrFields(A,c)).(x,t).| = |.A.|*|.arctan r.|
+    by COMPLEX1:65
+    .= A*|.arctan r.| by A1,COMPLEX1:43;
+  hence thesis by A4;
+end;
+
+:: deriv (fun x => velocity x t) 0 = 2 * w t in Lean Stretching.blowup.
+theorem Th13:
+  for A, c, t being Real st 0 < A & 0 < c & t in [.0,2*c/A.[ holds
+  (deriv xslice(the velocity of StrFields(A,c),t)).0 =
+    2*(odeSolution(2,A/(2*c)).t)
+proof
+  let A, c, t be Real;
+  assume that
+  A1: 0 < A and
+  A2: 0 < c and
+  A3: t in [.0,2*c/A.[;
+  t < 2*c/A by A3,XXREAL_1:3;
+  then A4: 0 < StrHeight(A,c,t) by A1,Th2;
+  set h = StrHeight(A,c,t);
+  A5: xslice(StrVelocity(A,c),t) has_ederiv_at A*h/(0^2 + h^2),0 by A4,Th3;
+  A6: xslice(StrVelocity(A,c),t) is_differentiable_in 0 &
+    diff(xslice(StrVelocity(A,c),t),0) = A*h/(0^2 + h^2) by A5,PDE_CAL:2;
+  A7: A*h/(0^2 + h^2) = (A*h)/(h*h)
+    .= A/h by A4,XCMPLX_1:91
+    .= (A*2)/(h*2) by XCMPLX_1:91
+    .= 2*(A/(2*h)) by XCMPLX_1:74;
+  thus (deriv xslice(the velocity of StrFields(A,c),t)).0
+    = (deriv xslice(StrVelocity(A,c),t)).0 by Th1
+    .= A*h/(0^2 + h^2) by A6,PDE_CAL:def 1
+    .= 2*(A/(2*h)) by A7
+    .= 2*(odeSolution(2,A/(2*c)).t) by A1,A2,Th6;
+end;
+
+:: T = odeBlowUpTime 2 (A/(2*c)) in Lean Stretching.blowup.
+theorem Th14:
+  for A, c being Real holds 2*c/A = odeBlowUpTime(2,A/(2*c))
+proof
+  let A, c be Real;
+  thus odeBlowUpTime(2,A/(2*c)) = (A/(2*c))" by PDE_ODE:2
+    .= 2*c/A by XCMPLX_1:213;
+end;
+
+:: Tendsto w (nhds[<] T) atTop in Lean Stretching.blowup.
+theorem Th15:
+  for A, c being Real holds
+  odeSolution(2,A/(2*c)) tends_to_infty_from_left_at 2*c/A
+proof
+  let A, c be Real;
+  2*c/A = odeBlowUpTime(2,A/(2*c)) by Th14;
+  hence thesis by PDE_ODE:5;
+end;
+
+:: IsGreatest (range fun x => |vorticity x t|) (w t) in Lean
+:: Stretching.blowup.
+theorem Th16:
+  for A, c, t being Real st 0 < A & 0 < c & t in [.0,2*c/A.[ holds
+  odeSolution(2,A/(2*c)).t is_greatest_in
+    rng |.xslice(the vorticity of StrFields(A,c),t).|
+proof
+  let A, c, t be Real;
+  assume that
+  A1: 0 < A and
+  A2: 0 < c and
+  A3: t in [.0,2*c/A.[;
+  t < 2*c/A by A3,XXREAL_1:3;
+  then 0 < StrHeight(A,c,t) by A1,Th2;
+  then A4: A/(2*StrHeight(A,c,t)) is_greatest_in
+    rng |.xslice(StrVorticity(A,c),t).| by A1,Th7;
+  odeSolution(2,A/(2*c)).t = A/(2*StrHeight(A,c,t)) by A1,A2,Th6;
+  hence thesis by A4,Th1;
+end;
+
+:: Lean Stretching.blowup, given the Biot-Savart law on [0,T).
+theorem Th17:
+  for A, c being Real st 0 < A & 0 < c &
+    StrFields(A,c) satisfies_Biot_Savart_on [.0,2*c/A.[ holds
+  StrFields(A,c) is_classical_solution_on 0,[.0,2*c/A.[ &
+  (for x being Real holds
+    (the vorticity of StrFields(A,c)).(x,0) = (-(A*x))/(x^2 + c^2)) &
+  (for t being Real holds (the velocity of StrFields(A,c)).(0,t) = 0) &
+  (for x, t being Real holds
+    |.(the velocity of StrFields(A,c)).(x,t).| <= A*(PI/2)) &
+  (for t being Real st t in [.0,2*c/A.[ holds
+    odeSolution(2,A/(2*c)).t is_greatest_in
+      rng |.xslice(the vorticity of StrFields(A,c),t).| &
+    (deriv xslice(the velocity of StrFields(A,c),t)).0 =
+      2*(odeSolution(2,A/(2*c)).t)) &
+  2*c/A = odeBlowUpTime(2,A/(2*c)) &
+  odeSolution(2,A/(2*c)) tends_to_infty_from_left_at 2*c/A
+proof
+  let A, c be Real;
+  assume that
+  A1: 0 < A and
+  A2: 0 < c and
+  A3: StrFields(A,c) satisfies_Biot_Savart_on [.0,2*c/A.[;
+  StrFields(A,c) has_classical_regularity_on [.0,2*c/A.[ &
+    StrFields(A,c) satisfies_transport_equation_on 0,[.0,2*c/A.[
+    by A1,Th8,Th9;
+  hence StrFields(A,c) is_classical_solution_on 0,[.0,2*c/A.[
+    by A3,PDE_DGM:def 4;
+  thus for x being Real holds
+    (the vorticity of StrFields(A,c)).(x,0) = (-(A*x))/(x^2 + c^2) by Th10;
+  thus for t being Real holds (the velocity of StrFields(A,c)).(0,t) = 0
+    by Th11;
+  thus for x, t being Real holds
+    |.(the velocity of StrFields(A,c)).(x,t).| <= A*(PI/2) by A1,Th12;
+  thus for t being Real st t in [.0,2*c/A.[ holds
+    odeSolution(2,A/(2*c)).t is_greatest_in
+      rng |.xslice(the vorticity of StrFields(A,c),t).| &
+    (deriv xslice(the velocity of StrFields(A,c),t)).0 =
+      2*(odeSolution(2,A/(2*c)).t) by A1,A2,Th13,Th16;
+  thus 2*c/A = odeBlowUpTime(2,A/(2*c)) by Th14;
+  thus thesis by Th15;
+end;

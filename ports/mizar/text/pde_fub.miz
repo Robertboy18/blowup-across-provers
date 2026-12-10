@@ -1,0 +1,309 @@
+:: Fubini's theorem for Riemann integrals over closed rectangles, for
+:: functions of two real variables with a Lipschitz bound on the
+:: rectangle (from the Fubini theorem for continuous functions in
+:: MESFUN16), a scheme for real functions of two real variables and a
+:: bound for differences of triple products.
+
+environ
+
+ vocabularies MEASUR12, NUMBERS, XXREAL_0, SUBSET_1, CARD_1, ARYTM_3, ARYTM_1,
+   RELAT_1, REAL_1, FUNCT_1, XBOOLE_0, TARSKI, ZFMISC_1, PROB_1, SUPINF_2,
+   VALUED_0, PARTFUN1, MEASURE1, MESFUNC5, MESFUNC1, MEASUR10, MEASUR11,
+   COMPLEX1, MESFUN12, RFUNCT_3, ORDINAL2, INTEGRA1, INTEGRA5, MEASURE6,
+   NAT_1, FUNCT_2, CARD_3, ORDINAL1, SUPINF_1, SEQ_2, MEASURE3, MEASURE5,
+   XXREAL_1, SEQ_1, MEASURE8, XREAL_0, FUNCT_7, XXREAL_2, MEMBERED, SEQ_4,
+   STRUCT_0, PRE_TOPC, NORMSP_1, NFCONT_2, SQUARE_1, FCONT_1, REALSET1,
+   DUALSP02, RCOMP_1, CFCONT_1, RAT_1, METRIC_1, FCONT_2, XCMPLX_0;
+ notations TARSKI, XBOOLE_0, ZFMISC_1, SUBSET_1, FUNCT_1, ORDINAL1, SETFAM_1,
+   RELSET_1, PARTFUN1, MCART_1, FUNCT_2, BINOP_1, DOMAIN_1, CARD_3, NUMBERS,
+   MEMBERED, XXREAL_3, XCMPLX_0, XXREAL_0, SQUARE_1, XREAL_0, VALUED_0,
+   RAT_1, NAT_1, VALUED_1, XXREAL_1, XXREAL_2, EXTREAL1, COMPLEX1, MESFUNC1,
+   FCONT_1, FCONT_2, SUPINF_1, SUPINF_2, PROB_1, RCOMP_1, FINSUB_1,
+   MEASURE1, MEASURE3, MEASURE5, MEASUR12, MESFUNC2, MESFUNC5, MESFUNC6,
+   INTEGRA5, MEASURE8, MEASUR10, MEASUR11, MESFUN12, SEQ_1, SEQ_2, SEQ_4,
+   STRUCT_0, ALGSTR_0, PRE_TOPC, NORMSP_0, NORMSP_1, NFCONT_1, LOPBAN_5,
+   PRVECT_3, NFCONT_2, DUALSP02;
+ constructors EXTREAL1, SUPINF_1, MESFUNC2, MEASUR11, MESFUN12, MESFUNC6,
+   DOMAIN_1, FCONT_1, FCONT_2, MEASUR12, INTEGRA1, COMSEQ_2, PROB_3, EUCLID,
+   NEWTON, MEASURE3, INTEGRA5, SEQ_2, SEQ_4, BINOP_2, SQUARE_1, NFCONT_1,
+   PRVECT_3, NFCONT_2, DUALSP02, LOPBAN_5, NDIFF_8, LPSPACE1, VFUNCT_1;
+ registrations ORDINAL1, XBOOLE_0, RELAT_1, SUBSET_1, XREAL_0, NAT_1, NUMBERS,
+   VALUED_0, RELSET_1, MEASURE1, XXREAL_3, MEMBERED, XXREAL_2, SQUARE_1,
+   XXREAL_1, INTEGRA1, FINSUB_1, FCONT_1, TOPGEN_4, STRUCT_0, NORMSP_0,
+   NORMSP_1, PRVECT_3, RAT_1, MEASURE3, COMPLEX1, MEASURE5, FOMODEL0,
+   XCMPLX_0;
+ requirements BOOLE, SUBSET, NUMERALS, REAL, ARITHM;
+ equalities RCOMP_1, MEASUR10, BINOP_1, MESFUNC6, INTEGRA5, ALGSTR_0, NORMSP_0,
+   PRVECT_3, SQUARE_1, DUALSP02, LOPBAN_5, SUBSET_1;
+ expansions TARSKI, XBOOLE_0, MESFUNC1, MEASURE1, FCONT_1, MESFUNC6, INTEGRA5,
+   NORMSP_1, NFCONT_1, NFCONT_2;
+ theorems XBOOLE_0, FUNCT_1, XXREAL_0, XBOOLE_1, XXREAL_3, MEASURE1, VALUED_0,
+   FUNCT_2, RELAT_1, MESFUNC5, EXTREAL1, PARTFUN1, MESFUNC1, MESFUNC2,
+   MEASUR10, SUBSET_1, MEASUR11, MESFUN11, MESFUN12, RELSET_1, MESFUNC6,
+   TARSKI, ZFMISC_1, XREAL_1, PROB_1, ORDINAL1, MEASURE8, XTUPLE_0, CARD_3,
+   PRVECT_3, XREAL_0, MESFUN13, MESFUN14, FINSUB_1, MEASUR12, NUMBERS,
+   MEASUR13, EUCLID, COMPLEX1, FCONT_1, VALUED_1, INTEGRA5, RCOMP_1,
+   ABSVALUE, INT_1, INTEGRA6, XCMPLX_1, MEASURE5, SEQ_2, NDIFF_8, SEQ_4,
+   RLVECT_1, XXREAL_2, CARD_4, NORMSP_0, NORMSP_1, NFCONT_1, NFCONT_2,
+   DUALSP03, NDIFF_9, NDIFF_1, MEMBERED, RAT_1, LOPBAN_3, SQUARE_1,
+   XXREAL_1, INTEGR26, FCONT_2, MESFUN16, XCMPLX_0;
+ schemes FUNCT_2;
+
+begin
+
+scheme PDERealLambda2 {F(Real,Real) -> Real}:
+  ex P being Function of [:REAL,REAL:],REAL st
+    for x, y being Real holds P.([x,y]) = F(x,y)
+proof
+  defpred Q[object,object] means
+    ex x, y being Real st $1 = [x,y] & $2 = F(x,y);
+  A1: for z being Element of [:REAL,REAL:] ex u being Element of REAL st
+    Q[z,u]
+  proof
+    let z be Element of [:REAL,REAL:];
+    consider x, y being object such that
+    A2: x in REAL & y in REAL & z = [x,y] by ZFMISC_1:def 2;
+    reconsider x, y as Real by A2;
+    reconsider u = F(x,y) as Element of REAL by XREAL_0:def 1;
+    take u, x, y;
+    thus thesis by A2;
+  end;
+  consider P being Function of [:REAL,REAL:],REAL such that
+  A3: for z being Element of [:REAL,REAL:] holds Q[z,P.z]
+    from FUNCT_2:sch 3(A1);
+  take P;
+  let x, y be Real;
+  reconsider x1 = x, y1 = y as Element of REAL by XREAL_0:def 1;
+  [x1,y1] is Element of [:REAL,REAL:] by ZFMISC_1:87;
+  then consider x2, y2 being Real such that
+  A4: [x,y] = [x2,y2] & P.([x,y]) = F(x2,y2) by A3;
+  x = x2 & y = y2 by A4, XTUPLE_0:1;
+  hence thesis by A4;
+end;
+
+:: a2 b2 c2 - a1 b1 c1 = (a2 - a1) b2 c2 + a1 (b2 - b1) c2 + a1 b1 (c2 - c1).
+theorem Th1:
+  for a1, a2, b1, b2, c1, c2, A, B, C being Real st
+  |.a1.| <= A & |.b1.| <= B & |.b2.| <= B & |.c2.| <= C holds
+  |.a2*b2*c2 - a1*b1*c1.| <=
+    |.a2 - a1.|*(B*C) + A*(|.b2 - b1.|*C) + A*B*|.c2 - c1.|
+proof
+  let a1, a2, b1, b2, c1, c2, A, B, C be Real;
+  assume that A1: |.a1.| <= A and A2: |.b1.| <= B and A3: |.b2.| <= B and
+    A4: |.c2.| <= C;
+  set d1 = (a2 - a1)*b2*c2, d2 = a1*(b2 - b1)*c2, d3 = a1*b1*(c2 - c1);
+  A5: a2*b2*c2 - a1*b1*c1 = d1 + d2 + d3;
+  A6: |.d1 + d2 + d3.| <= |.d1 + d2.| + |.d3.| by COMPLEX1:56;
+  |.d1 + d2.| <= |.d1.| + |.d2.| by COMPLEX1:56;
+  then A7: |.d1 + d2.| + |.d3.| <= |.d1.| + |.d2.| + |.d3.| by XREAL_1:6;
+  A8: 0 <= |.a2 - a1.| & 0 <= |.b2.| & 0 <= |.c2.| & 0 <= |.a1.| &
+    0 <= |.b2 - b1.| & 0 <= |.b1.| & 0 <= |.c2 - c1.| by COMPLEX1:46;
+  A9: |.d1.| = |.a2 - a1.|*(|.b2.|*|.c2.|)
+  proof
+    thus |.d1.| = |.(a2 - a1)*b2.|*|.c2.| by COMPLEX1:65
+      .= |.a2 - a1.|*|.b2.|*|.c2.| by COMPLEX1:65
+      .= |.a2 - a1.|*(|.b2.|*|.c2.|);
+  end;
+  A10: |.d2.| = |.a1.|*(|.b2 - b1.|*|.c2.|)
+  proof
+    thus |.d2.| = |.a1*(b2 - b1).|*|.c2.| by COMPLEX1:65
+      .= |.a1.|*|.b2 - b1.|*|.c2.| by COMPLEX1:65
+      .= |.a1.|*(|.b2 - b1.|*|.c2.|);
+  end;
+  A11: |.d3.| = |.a1.|*|.b1.|*|.c2 - c1.|
+  proof
+    thus |.d3.| = |.a1*b1.|*|.c2 - c1.| by COMPLEX1:65
+      .= |.a1.|*|.b1.|*|.c2 - c1.| by COMPLEX1:65;
+  end;
+  A12: |.b2.|*|.c2.| <= B*C by A3, A4, A8, XREAL_1:66;
+  A13: |.d1.| <= |.a2 - a1.|*(B*C) by A8, A9, A12, XREAL_1:64;
+  A14: |.b2 - b1.|*|.c2.| <= |.b2 - b1.|*C by A4, A8, XREAL_1:64;
+  A15: 0 <= |.b2 - b1.|*|.c2.| by A8, XREAL_1:127;
+  A16: |.d2.| <= A*(|.b2 - b1.|*C) by A1, A8, A10, A14, A15, XREAL_1:66;
+  A17: |.a1.|*|.b1.| <= A*B by A1, A2, A8, XREAL_1:66;
+  A18: |.d3.| <= A*B*|.c2 - c1.| by A8, A11, A17, XREAL_1:64;
+  |.d1.| + |.d2.| <= |.a2 - a1.|*(B*C) + A*(|.b2 - b1.|*C)
+    by A13, A16, XREAL_1:7;
+  then |.d1.| + |.d2.| + |.d3.| <=
+    |.a2 - a1.|*(B*C) + A*(|.b2 - b1.|*C) + A*B*|.c2 - c1.|
+    by A18, XREAL_1:7;
+  then |.d1 + d2.| + |.d3.| <=
+    |.a2 - a1.|*(B*C) + A*(|.b2 - b1.|*C) + A*B*|.c2 - c1.|
+    by A7, XXREAL_0:2;
+  hence thesis by A5, A6, XXREAL_0:2;
+end;
+
+:: Fubini on [a,b] x [p,q]: U.y = int_a^b P(x,y) dx and
+:: V.x = int_p^q P(x,y) dy have the same Riemann integrals.
+theorem Th2:
+  for P being Function of [:REAL,REAL:],REAL, a, b, p, q, L being Real,
+    U, V being Function of REAL,REAL st a <= b & p <= q &
+  (for x1, x2, y1, y2 being Real st x1 in [.a,b.] & x2 in [.a,b.] &
+    y1 in [.p,q.] & y2 in [.p,q.] holds
+    |.P.([x2,y2]) - P.([x1,y1]).| <= L*(|.x2 - x1.| + |.y2 - y1.|)) &
+  (for y being Real ex h being Function of REAL,REAL st
+    (for x being Real holds h.x = P.([x,y])) & U.y = integral(h,a,b)) &
+  (for x being Real ex h being Function of REAL,REAL st
+    (for y being Real holds h.y = P.([x,y])) & V.x = integral(h,p,q))
+  holds U|[.p,q.] is continuous & V|[.a,b.] is continuous &
+  integral(U,p,q) = integral(V,a,b)
+proof
+  let P be Function of [:REAL,REAL:],REAL, a, b, p, q, L be Real,
+    U, V be Function of REAL,REAL;
+  assume that A1: a <= b and A2: p <= q and
+    A3: for x1, x2, y1, y2 being Real st x1 in [.a,b.] & x2 in [.a,b.] &
+      y1 in [.p,q.] & y2 in [.p,q.] holds
+      |.P.([x2,y2]) - P.([x1,y1]).| <= L*(|.x2 - x1.| + |.y2 - y1.|) and
+    A4: for y being Real ex h being Function of REAL,REAL st
+      (for x being Real holds h.x = P.([x,y])) & U.y = integral(h,a,b) and
+    A5: for x being Real ex h being Function of REAL,REAL st
+      (for y being Real holds h.y = P.([x,y])) & V.x = integral(h,p,q);
+  A6: [.a,b.] = ['a,b'] & [.p,q.] = ['p,q'] by A1, A2, INTEGRA5:def 3;
+  reconsider I = [.a,b.], J = [.p,q.]
+    as non empty closed_interval Subset of REAL by A6;
+  set g = P|[:I,J:];
+  A7: dom P = [:REAL,REAL:] by FUNCT_2:def 1;
+  [:I,J:] c= [:REAL,REAL:] by ZFMISC_1:96;
+  then A8: dom g = [:I,J:] by A7, RELAT_1:62;
+  A9: for x, y being Real st x in I & y in J holds g.([x,y]) = P.([x,y])
+  proof
+    let x, y be Real;
+    assume x in I & y in J;
+    then [x,y] in [:I,J:] by ZFMISC_1:87;
+    hence thesis by A8, FUNCT_1:47;
+  end;
+  reconsider f = g as PartFunc of [:RNS_Real,RNS_Real:],RNS_Real;
+  for e being Real st 0 < e ex r being Real st 0 < r &
+    for x1,x2,y1,y2 being Real st [x1,y1] in [:I,J:] & [x2,y2] in [:I,J:] &
+      |.x2-x1.| < r & |.y2-y1.| < r
+      holds |. g.([x2,y2])-g.([x1,y1]) .| < e
+  proof
+    let e be Real;
+    assume A10: 0 < e;
+    set L1 = |.L.| + 1;
+    A11: 0 <= |.L.| by COMPLEX1:46;
+    then A12: 0 < L1;
+    set r = e/(2*L1);
+    take r;
+    0 < 2*L1 by A12, XREAL_1:129;
+    hence 0 < r by A10, XREAL_1:139;
+    let x1,x2,y1,y2 be Real;
+    assume that A13: [x1,y1] in [:I,J:] & [x2,y2] in [:I,J:] and
+      A14: |.x2-x1.| < r & |.y2-y1.| < r;
+    A15: x1 in I & y1 in J & x2 in I & y2 in J by A13, ZFMISC_1:87;
+    then A16: |.P.([x2,y2]) - P.([x1,y1]).| <= L*(|.x2 - x1.| + |.y2 - y1.|)
+      by A3;
+    A17: g.([x2,y2]) = P.([x2,y2]) & g.([x1,y1]) = P.([x1,y1]) by A9, A15;
+    set s = |.x2 - x1.| + |.y2 - y1.|;
+    A18: 0 <= |.x2 - x1.| & 0 <= |.y2 - y1.| by COMPLEX1:46;
+    A19: s < r + r by A14, XREAL_1:8;
+    L <= |.L.| by ABSVALUE:4;
+    then A20: L*s <= |.L.|*s by A18, XREAL_1:64;
+    |.L.| <= L1 by XREAL_1:29;
+    then A21: |.L.|*s <= L1*s by A18, XREAL_1:64;
+    A22: L1*s < L1*(r + r) by A12, A19, XREAL_1:68;
+    A23: 2*L1 <> 0 by A12;
+    A24: L1*(r + r) = r*(2*L1)
+      .= e by A23, XCMPLX_1:87;
+    L*s <= L1*s by A20, A21, XXREAL_0:2;
+    then L*s < e by A22, A24, XXREAL_0:2;
+    hence thesis by A16, A17, XXREAL_0:2;
+  end;
+  then f is_uniformly_continuous_on [:I,J:] by A8, MESFUN16:10;
+  then A23: f is_continuous_on [:I,J:] by NFCONT_2:7;
+  reconsider G1 = Integral1(L-Meas,R_EAL g)|J as PartFunc of REAL,REAL
+    by A8, A23, MESFUN16:54;
+  reconsider G2 = Integral2(L-Meas,R_EAL g)|I as PartFunc of REAL,REAL
+    by A8, A23, MESFUN16:51;
+  A24: Integral(Prod_Measure(L-Meas,L-Meas),R_EAL g) = integral(G2,I)
+    by A8, A23, MESFUN16:58;
+  A25: Integral(Prod_Measure(L-Meas,L-Meas),R_EAL g) = integral(G1,J)
+    by A8, A23, MESFUN16:59;
+  A26: G1 is continuous by A8, A23, MESFUN16:56;
+  A27: G2 is continuous by A8, A23, MESFUN16:53;
+  A57: R_EAL g = g by MESFUNC5:def 7;
+  A28: dom Integral1(L-Meas,R_EAL g) = REAL &
+    dom Integral2(L-Meas,R_EAL g) = REAL by FUNCT_2:def 1;
+  A29: dom U = REAL & dom V = REAL by FUNCT_2:def 1;
+  A30: dom G1 = J & dom (U|J) = J by A28, A29, RELAT_1:62;
+  for y being object st y in dom G1 holds G1.y = (U|J).y
+  proof
+    let y be object;
+    assume A31: y in dom G1;
+    then A32: y in J by A30;
+    reconsider y1 = y as Element of REAL by A32;
+    consider h being Function of REAL,REAL such that
+    A33: for x being Real holds h.x = P.([x,y1]) and
+    A34: U.y1 = integral(h,a,b) by A4;
+    reconsider Pg2 = ProjPMap2(R_EAL g,y1) as PartFunc of REAL,REAL
+      by MESFUN16:30;
+    A35: integral(Pg2,I) = (Integral1(L-Meas,R_EAL g)).y1
+      by A8, A23, A32, MESFUN16:43;
+    A36: dom Pg2 = I by A8, A32, MESFUN16:28;
+    dom h = REAL by FUNCT_2:def 1;
+    then A37: dom (h|I) = I by RELAT_1:62;
+    for x being object st x in dom Pg2 holds Pg2.x = (h|I).x
+    proof
+      let x be object;
+      assume A38: x in dom Pg2;
+      then A39: x in I by A36;
+      reconsider x1 = x as Element of REAL by A39;
+      [x1,y1] in [:I,J:] by A32, A39, ZFMISC_1:87;
+      then Pg2.x1 = (R_EAL g).(x1,y1) by A8, A57, MESFUN12:def 4
+        .= g.([x1,y1]) by A57
+        .= P.([x1,y1]) by A9, A32, A39
+        .= h.x1 by A33;
+      hence thesis by A39, FUNCT_1:49;
+    end;
+    then A40: Pg2 = h|I by A36, A37, FUNCT_1:2;
+    A41: integral(Pg2,I) = integral(h,I) by A40, RELAT_1:72;
+    thus G1.y = (Integral1(L-Meas,R_EAL g)).y by A31, FUNCT_1:47
+      .= integral(h,a,b) by A1, A6, A35, A41, INTEGRA5:def 4
+      .= (U|J).y by A32, A34, FUNCT_1:49;
+  end;
+  then A42: G1 = U|J by A30, FUNCT_1:2;
+  A43: dom G2 = I & dom (V|I) = I by A28, A29, RELAT_1:62;
+  for x being object st x in dom G2 holds G2.x = (V|I).x
+  proof
+    let x be object;
+    assume A44: x in dom G2;
+    then A45: x in I by A43;
+    reconsider x1 = x as Element of REAL by A45;
+    consider h being Function of REAL,REAL such that
+    A46: for y being Real holds h.y = P.([x1,y]) and
+    A47: V.x1 = integral(h,p,q) by A5;
+    reconsider Pg1 = ProjPMap1(R_EAL g,x1) as PartFunc of REAL,REAL
+      by MESFUN16:30;
+    A48: integral(Pg1,J) = (Integral2(L-Meas,R_EAL g)).x1
+      by A8, A23, A45, MESFUN16:41;
+    A49: dom Pg1 = J by A8, A45, MESFUN16:27;
+    dom h = REAL by FUNCT_2:def 1;
+    then A50: dom (h|J) = J by RELAT_1:62;
+    for y being object st y in dom Pg1 holds Pg1.y = (h|J).y
+    proof
+      let y be object;
+      assume A51: y in dom Pg1;
+      then A52: y in J by A49;
+      reconsider y1 = y as Element of REAL by A52;
+      [x1,y1] in [:I,J:] by A45, A52, ZFMISC_1:87;
+      then Pg1.y1 = (R_EAL g).(x1,y1) by A8, A57, MESFUN12:def 3
+        .= g.([x1,y1]) by A57
+        .= P.([x1,y1]) by A9, A45, A52
+        .= h.y1 by A46;
+      hence thesis by A52, FUNCT_1:49;
+    end;
+    then A53: Pg1 = h|J by A49, A50, FUNCT_1:2;
+    A54: integral(Pg1,J) = integral(h,J) by A53, RELAT_1:72;
+    thus G2.x = (Integral2(L-Meas,R_EAL g)).x by A44, FUNCT_1:47
+      .= integral(h,p,q) by A2, A6, A48, A54, INTEGRA5:def 4
+      .= (V|I).x by A45, A47, FUNCT_1:49;
+  end;
+  then A55: G2 = V|I by A43, FUNCT_1:2;
+  thus U|[.p,q.] is continuous by A26, A42;
+  thus V|[.a,b.] is continuous by A27, A55;
+  A56: integral(U,p,q) = integral(U,J) by A2, A6, INTEGRA5:def 4
+    .= integral(G1,J) by A42, RELAT_1:72;
+  integral(V,a,b) = integral(V,I) by A1, A6, INTEGRA5:def 4
+    .= integral(G2,I) by A55, RELAT_1:72;
+  hence thesis by A24, A25, A56;
+end;

@@ -1,0 +1,49 @@
+# The definitions the two statements mean (types and definition bodies, not proofs), outside Mathlib.
+# Produced by lean4/scripts/Closure.lean.
+
+## both, statements and definitions only: 34 declarations (non-internal) in 8 modules
+  package Stretching: 5
+  package GeneralizedCLM: 6
+  package PDE: 23
+  10 PDE.Fluid.DeGregorio.Model
+  7 PDE.Analysis.Fourier.HilbertTransform
+  6 GeneralizedCLM.Blowup
+  5 Stretching.Blowup
+  2 PDE.Analysis.Fourier.HilbertTransform.PrincipalValue
+  2 PDE.Solution.Singularity.FiniteTime.NonlinearHeat.ConstantBlowUp
+  1 PDE.Fluid.DeGregorio.Translation
+  1 PDE.Analysis.Fourier.HilbertTransform.RealPair
+    DeGregorio.Fields : PDE.Fluid.DeGregorio.Model
+    DeGregorio.Fields.mk : PDE.Fluid.DeGregorio.Model
+    DeGregorio.Fields.translate : PDE.Fluid.DeGregorio.Translation
+    DeGregorio.Fields.velocity : PDE.Fluid.DeGregorio.Model
+    DeGregorio.Fields.vorticity : PDE.Fluid.DeGregorio.Model
+    DeGregorio.HasClassicalRegularityOn : PDE.Fluid.DeGregorio.Model
+    DeGregorio.HasClassicalRegularityOn.mk : PDE.Fluid.DeGregorio.Model
+    DeGregorio.IsClassicalSolutionOn : PDE.Fluid.DeGregorio.Model
+    DeGregorio.IsClassicalSolutionOn.mk : PDE.Fluid.DeGregorio.Model
+    DeGregorio.SatisfiesBiotSavartOn : PDE.Fluid.DeGregorio.Model
+    DeGregorio.SatisfiesTransportEquationOn : PDE.Fluid.DeGregorio.Model
+    GeneralizedCLM.blowup : GeneralizedCLM.Blowup
+    GeneralizedCLM.fields : GeneralizedCLM.Blowup
+    GeneralizedCLM.height : GeneralizedCLM.Blowup
+    GeneralizedCLM.profile : GeneralizedCLM.Blowup
+    GeneralizedCLM.velocity : GeneralizedCLM.Blowup
+    GeneralizedCLM.vorticity : GeneralizedCLM.Blowup
+    PDE.Analysis.ComplexL2 : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.HasHilbertPV : PDE.Analysis.Fourier.HilbertTransform.PrincipalValue
+    PDE.Analysis.IsHilbertPair : PDE.Analysis.Fourier.HilbertTransform.RealPair
+    PDE.Analysis.hilbertMultiplier : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.hilbertMultiplierLinearMap : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.hilbertMultiplier_memLp : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.hilbertSymbol : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.hilbertTransform : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Analysis.hilbertTruncation : PDE.Analysis.Fourier.HilbertTransform.PrincipalValue
+    PDE.Analysis.norm_hilbertMultiplierLinearMap : PDE.Analysis.Fourier.HilbertTransform
+    PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime : PDE.Solution.Singularity.FiniteTime.NonlinearHeat.ConstantBlowUp
+    PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution : PDE.Solution.Singularity.FiniteTime.NonlinearHeat.ConstantBlowUp
+    Stretching.blowup : Stretching.Blowup
+    Stretching.fields : Stretching.Blowup
+    Stretching.height : Stretching.Blowup
+    Stretching.velocity : Stretching.Blowup
+    Stretching.vorticity : Stretching.Blowup

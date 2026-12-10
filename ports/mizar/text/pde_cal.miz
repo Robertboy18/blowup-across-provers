@@ -1,0 +1,773 @@
+:: Calculus for the De Gregorio models of PDEAtlas (BlowupZoo 5fc473b5),
+:: PDE/Models/DeGregorio: the total derivative deriv f of Mathlib (diff f x
+:: where f is differentiable at x, and 0 elsewhere), the slices
+:: fun y => f y t and fun t => f x t of a function of two real variables,
+:: and the Frechet differentiability of a function f of two real variables
+:: at (x,t) (Mathlib DifferentiableAt R (Function.uncurry f) (x,t)): the
+:: norm of R x R is the sup norm max(|h|,|k|), and every continuous linear
+:: map R x R -> R is (h,k) |-> a*h + b*k.  The rules below (lifts of
+:: one-variable derivatives, sums, products, compositions, restrictions to
+:: the slices) compute such derivatives.
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, SEQ_1, SEQ_2, ORDINAL2, FDIFF_1,
+   RCOMP_1, FCONT_1, XXREAL_1, NAT_1, FUNCOP_1, JGRAPH_2, PDE_CAL;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, XCMPLX_0,
+   XXREAL_0, XREAL_0, COMPLEX1, REAL_1, NAT_1, RELAT_1, FUNCT_1, RELSET_1,
+   PARTFUN1, FUNCT_2, FUNCOP_1, BINOP_1, VALUED_0, VALUED_1, SEQ_1, COMSEQ_2,
+   SEQ_2, PARTFUN2, XXREAL_1, RCOMP_1, FCONT_1, FDIFF_1;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2,
+   VALUED_0, VALUED_1, COMPLEX1, NAT_1, SEQ_1, SEQ_2, SEQM_3, COMSEQ_2,
+   PARTFUN2, RFUNCT_2, XXREAL_1, RCOMP_1, FCONT_1, FDIFF_1;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1, XCMPLX_0,
+   COMPLEX1, XXREAL_0, BINOP_2, RCOMP_1, FDIFF_1, FCONT_1, ZFMISC_1, NAT_1,
+   FUNCOP_1, SEQ_1, SEQ_2, SEQ_4;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ equalities XCMPLX_0, BINOP_1;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XCMPLX_1, XXREAL_0, XREAL_1,
+   COMPLEX1, ABSVALUE, RELAT_1, FUNCT_1, FUNCT_2, PARTFUN1, BINOP_1,
+   ZFMISC_1, XTUPLE_0, RCOMP_1, FDIFF_1, FCONT_1, ORDEQ_01;
+ schemes FUNCT_2;
+
+begin
+
+scheme CalLambda {F(Real) -> Real}:
+  ex G being Function of REAL,REAL st
+    for t being Real holds G.t = F(t)
+proof
+  defpred P[object,object] means ex t being Real st $1 = t & $2 = F(t);
+  A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+  proof
+    let x be Element of REAL;
+    reconsider y = F(x) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis;
+  end;
+  consider G being Function of REAL,REAL such that
+  A2: for x being Element of REAL holds P[x,G.x] from FUNCT_2:sch 3(A1);
+  take G;
+  let t be Real;
+  reconsider x = t as Element of REAL by XREAL_0:def 1;
+  consider t1 being Real such that A3: x = t1 & G.x = F(t1) by A2;
+  thus thesis by A3;
+end;
+
+scheme CalLambda2 {F(Real,Real) -> Real}:
+  ex G being Function of [:REAL,REAL:],REAL st
+    for x,t being Real holds G.(x,t) = F(x,t)
+proof
+  defpred P[object,object] means
+    ex x,t being Real st $1 = [x,t] & $2 = F(x,t);
+  A1: for p being Element of [:REAL,REAL:]
+    ex y being Element of REAL st P[p,y]
+  proof
+    let p be Element of [:REAL,REAL:];
+    consider x,t being object such that
+    A2: x in REAL & t in REAL & p = [x,t] by ZFMISC_1:def 2;
+    reconsider x, t as Real by A2;
+    reconsider y = F(x,t) as Element of REAL by XREAL_0:def 1;
+    take y;
+    thus thesis by A2;
+  end;
+  consider G being Function of [:REAL,REAL:],REAL such that
+  A2: for p being Element of [:REAL,REAL:] holds P[p,G.p]
+    from FUNCT_2:sch 3(A1);
+  take G;
+  let x,t be Real;
+  x in REAL & t in REAL by XREAL_0:def 1;
+  then reconsider p = [x,t] as Element of [:REAL,REAL:] by ZFMISC_1:87;
+  consider x1,t1 being Real such that
+  A3: p = [x1,t1] & G.p = F(x1,t1) by A2;
+  x = x1 & t = t1 by A3,XTUPLE_0:1;
+  hence thesis by A3;
+end;
+
+:: Mathlib deriv f x: the derivative where f is differentiable, else 0.
+definition
+  let f be Function of REAL,REAL;
+  func deriv f -> Function of REAL,REAL means
+  :Def1:
+  for x being Real holds
+    (f is_differentiable_in x implies it.x = diff(f,x)) &
+    (not f is_differentiable_in x implies it.x = 0);
+  existence
+  proof
+    defpred P[object,object] means ex x being Real st $1 = x &
+      (f is_differentiable_in x implies $2 = diff(f,x)) &
+      (not f is_differentiable_in x implies $2 = 0);
+    A1: for x being Element of REAL ex y being Element of REAL st P[x,y]
+    proof
+      let x be Element of REAL;
+      per cases;
+      suppose A2: f is_differentiable_in x;
+        reconsider y = diff(f,x) as Element of REAL by XREAL_0:def 1;
+        take y;
+        thus thesis by A2;
+      end;
+      suppose A2: not f is_differentiable_in x;
+        reconsider y = 0 as Element of REAL by XREAL_0:def 1;
+        take y;
+        thus thesis by A2;
+      end;
+    end;
+    consider g being Function of REAL,REAL such that
+    A2: for x being Element of REAL holds P[x,g.x] from FUNCT_2:sch 3(A1);
+    take g;
+    let x be Real;
+    reconsider x1 = x as Element of REAL by XREAL_0:def 1;
+    consider x2 being Real such that
+    A3: x1 = x2 &
+      (f is_differentiable_in x2 implies g.x1 = diff(f,x2)) &
+      (not f is_differentiable_in x2 implies g.x1 = 0) by A2;
+    thus thesis by A3;
+  end;
+  uniqueness
+  proof
+    let g1,g2 be Function of REAL,REAL such that
+    A1: for x being Real holds
+      (f is_differentiable_in x implies g1.x = diff(f,x)) &
+      (not f is_differentiable_in x implies g1.x = 0) and
+    A2: for x being Real holds
+      (f is_differentiable_in x implies g2.x = diff(f,x)) &
+      (not f is_differentiable_in x implies g2.x = 0);
+    now
+      let x be Element of REAL;
+      per cases;
+      suppose A3: f is_differentiable_in x;
+        then g1.x = diff(f,x) by A1;
+        hence g1.x = g2.x by A2,A3;
+      end;
+      suppose A3: not f is_differentiable_in x;
+        then g1.x = 0 by A1;
+        hence g1.x = g2.x by A2,A3;
+      end;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: fun y => f y t
+definition
+  let f be Function of [:REAL,REAL:],REAL, t be Real;
+  func xslice(f,t) -> Function of REAL,REAL means
+  :Def2:
+  for x being Real holds it.x = f.(x,t);
+  existence
+  proof
+    deffunc F(Real) = f.($1,t);
+    consider g being Function of REAL,REAL such that
+    A1: for x being Real holds g.x = F(x) from CalLambda;
+    take g;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let g1,g2 be Function of REAL,REAL such that
+    A1: for x being Real holds g1.x = f.(x,t) and
+    A2: for x being Real holds g2.x = f.(x,t);
+    now
+      let x be Element of REAL;
+      thus g1.x = f.(x,t) by A1
+        .= g2.x by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: fun t => f x t
+definition
+  let f be Function of [:REAL,REAL:],REAL, x be Real;
+  func tslice(f,x) -> Function of REAL,REAL means
+  :Def3:
+  for t being Real holds it.t = f.(x,t);
+  existence
+  proof
+    deffunc F(Real) = f.(x,$1);
+    consider g being Function of REAL,REAL such that
+    A1: for t being Real holds g.t = F(t) from CalLambda;
+    take g;
+    thus thesis by A1;
+  end;
+  uniqueness
+  proof
+    let g1,g2 be Function of REAL,REAL such that
+    A1: for t being Real holds g1.t = f.(x,t) and
+    A2: for t being Real holds g2.t = f.(x,t);
+    now
+      let t be Element of REAL;
+      thus g1.t = f.(x,t) by A1
+        .= g2.t by A2;
+    end;
+    hence thesis by FUNCT_2:63;
+  end;
+end;
+
+:: Mathlib HasFDerivAt (Function.uncurry f) L (x,t) for the linear map
+:: L (h,k) = a*h + b*k, with the sup norm max(|h|,|k|) of R x R.
+definition
+  let f be Function of [:REAL,REAL:],REAL, a,b,x,t be Real;
+  pred f has_jderiv_at a,b,x,t means
+  :Def4:
+  for e being Real st 0 < e ex d being Real st 0 < d &
+  for h,k being Real st |.h.| < d & |.k.| < d holds
+    |.f.(x+h,t+k) - f.(x,t) - (a*h + b*k).| <= e * max(|.h.|,|.k.|);
+end;
+
+:: Mathlib DifferentiableAt R (Function.uncurry f) (x,t).
+definition
+  let f be Function of [:REAL,REAL:],REAL, x,t be Real;
+  pred f is_differentiable_at x,t means
+  :Def5:
+  ex a,b being Real st f has_jderiv_at a,b,x,t;
+end;
+
+:: One-variable derivative in epsilon-delta form (Mathlib HasDerivAt).
+definition
+  let g be Function of REAL,REAL, c,y be Real;
+  pred g has_ederiv_at c,y means
+  :Def6:
+  for e being Real st 0 < e ex d being Real st 0 < d &
+  for w being Real st |.w.| < d holds
+    |.g.(y+w) - g.y - c*w.| <= e * |.w.|;
+end;
+
+theorem Th1:
+  for g being Function of REAL,REAL, y being Real
+    st g is_differentiable_in y holds g has_ederiv_at diff(g,y),y
+proof
+  let g be Function of REAL,REAL, y be Real;
+  assume A1: g is_differentiable_in y;
+  then consider N being Neighbourhood of y such that
+  N c= dom g and
+  A3: ex L being LinearFunc, R being RestFunc st diff(g,y) = L.1 &
+      for x being Real st x in N holds g.x - g.y = L.(x-y) + R.(x-y)
+    by FDIFF_1:def 5;
+  consider L being LinearFunc, R being RestFunc such that
+  A4: diff(g,y) = L.1 and
+  A5: for x being Real st x in N holds g.x - g.y = L.(x-y) + R.(x-y) by A3;
+  consider r being Real such that
+  A6: for p being Real holds L.p = r*p by FDIFF_1:def 3;
+  consider g0 being Real such that
+  A7: 0 < g0 & N = ].y-g0,y+g0.[ by RCOMP_1:def 6;
+  A8: R is total by FDIFF_1:def 2;
+  let e be Real;
+  assume A9: 0 < e;
+  consider d1 being Real such that
+  A10: d1 > 0 & for z being Real st z <> 0 & |.z.| < d1 holds
+    |.z.|" * |.R/.z.| < e by A8,A9,ORDEQ_01:35;
+  take d = min(g0,d1);
+  thus 0 < d by A7,A10,XXREAL_0:21;
+  let w be Real;
+  assume A11: |.w.| < d;
+  per cases;
+  suppose A12: w = 0;
+    then g.(y+w) - g.y - diff(g,y)*w = 0;
+    hence thesis by A12,COMPLEX1:44;
+  end;
+  suppose A12: w <> 0;
+    d <= g0 & d <= d1 by XXREAL_0:17;
+    then A13: |.w.| < g0 & |.w.| < d1 by A11,XXREAL_0:2;
+    A20: (y+w) - y = w;
+    then |.(y+w) - y.| < g0 by A13;
+    then y+w in N by A7,RCOMP_1:1;
+    then A14: g.(y+w) - g.y = L.w + R.w by A5,A20;
+    A15: L.w = r*w by A6;
+    A16: L.1 = r*1 by A6;
+    w in REAL by XREAL_0:def 1;
+    then w in dom R by A8,PARTFUN1:def 2;
+    then A17: R/.w = R.w by PARTFUN1:def 6;
+    A18: g.(y+w) - g.y - diff(g,y)*w = R.w by A14,A15,A16,A4;
+    A19: 0 < |.w.| by A12,COMPLEX1:47;
+    |.w.|" * |.R/.w.| < e by A10,A12,A13;
+    then |.w.|" * |.R/.w.| * |.w.| < e * |.w.| by A19,XREAL_1:68;
+    then (|.w.|" * |.w.|) * |.R/.w.| < e * |.w.|;
+    then 1 * |.R/.w.| < e * |.w.| by A19,XCMPLX_0:def 7;
+    hence thesis by A17,A18;
+  end;
+end;
+
+theorem Th2:
+  for g being Function of REAL,REAL, c,y being Real
+    st g has_ederiv_at c,y
+  holds g is_differentiable_in y & diff(g,y) = c
+proof
+  let g be Function of REAL,REAL, c,y be Real;
+  assume A1: g has_ederiv_at c,y;
+  reconsider N = ].y-1,y+1.[ as Neighbourhood of y by RCOMP_1:def 6;
+  dom g = REAL by FUNCT_2:def 1;
+  then A2: N c= dom g;
+  set L0 = AffineMap(c,0);
+  A3: for p being Real holds L0.p = c*p
+  proof
+    let p be Real;
+    thus L0.p = c*p + 0 by FCONT_1:def 4
+      .= c*p;
+  end;
+  then L0 is linear by FDIFF_1:def 3;
+  then reconsider L = L0 as LinearFunc;
+  deffunc F(Real) = g.(y+$1) - g.y - c*$1;
+  consider R0 being Function of REAL,REAL such that
+  A4: for z being Real holds R0.z = F(z) from CalLambda;
+  A5: R0 is total;
+  for r being Real st r > 0 ex d being Real st d > 0 &
+    for z being Real st z <> 0 & |.z.| < d holds |.z.|" * |.R0/.z.| < r
+  proof
+    let r be Real;
+    assume A6: r > 0;
+    then consider d being Real such that
+    A7: 0 < d & for w being Real st |.w.| < d holds
+      |.g.(y+w) - g.y - c*w.| <= (r/2) * |.w.| by A1,XREAL_1:215;
+    take d;
+    thus d > 0 by A7;
+    let z be Real;
+    assume that A8: z <> 0 and A9: |.z.| < d;
+    z in REAL by XREAL_0:def 1;
+    then z in dom R0 by FUNCT_2:def 1;
+    then A10: R0/.z = R0.z by PARTFUN1:def 6
+      .= g.(y+z) - g.y - c*z by A4;
+    A11: 0 < |.z.| by A8,COMPLEX1:47;
+    then A12: 0 < |.z.|" by XREAL_1:122;
+    |.R0/.z.| <= (r/2) * |.z.| by A7,A9,A10;
+    then |.z.|" * |.R0/.z.| <= |.z.|" * ((r/2) * |.z.|) by A12,XREAL_1:64;
+    then |.z.|" * |.R0/.z.| <= (r/2) * (|.z.|" * |.z.|);
+    then A13: |.z.|" * |.R0/.z.| <= (r/2) * 1 by A11,XCMPLX_0:def 7;
+    r/2 < r by A6,XREAL_1:216;
+    hence thesis by A13,XXREAL_0:2;
+  end;
+  then R0 is RestFunc-like by A5,ORDEQ_01:35;
+  then reconsider R = R0 as RestFunc;
+  A14: for x being Real st x in N holds g.x - g.y = L.(x-y) + R.(x-y)
+  proof
+    let x be Real;
+    assume x in N;
+    A15: R.(x-y) = g.(y+(x-y)) - g.y - c*(x-y) by A4
+      .= g.x - g.y - c*(x-y);
+    L.(x-y) = c*(x-y) by A3;
+    hence thesis by A15;
+  end;
+  A16: g is_differentiable_in y by A2,A14,FDIFF_1:def 4;
+  hence g is_differentiable_in y;
+  L.1 = c*1 by A3
+    .= c;
+  hence diff(g,y) = c by A2,A14,A16,FDIFF_1:def 5;
+end;
+
+theorem Th3:
+  for a,b,h,k being Real holds
+    |.a*h + b*k.| <= (|.a.| + |.b.|) * max(|.h.|,|.k.|)
+proof
+  let a,b,h,k be Real;
+  set M = max(|.h.|,|.k.|);
+  A1: |.h.| <= M & |.k.| <= M by XXREAL_0:25;
+  A2: |.a*h.| = |.a.|*|.h.| & |.b*k.| = |.b.|*|.k.| by COMPLEX1:65;
+  A3: |.a.|*|.h.| <= |.a.|*M by A1,COMPLEX1:46,XREAL_1:64;
+  A4: |.b.|*|.k.| <= |.b.|*M by A1,COMPLEX1:46,XREAL_1:64;
+  A5: |.a*h + b*k.| <= |.a*h.| + |.b*k.| by COMPLEX1:56;
+  |.a*h.| + |.b*k.| <= |.a.|*M + |.b.|*M by A2,A3,A4,XREAL_1:7;
+  hence thesis by A5,XXREAL_0:2;
+end;
+
+Lm1:
+  for h,k being Real holds 0 <= max(|.h.|,|.k.|)
+proof
+  let h,k be Real;
+  0 <= |.h.| & |.h.| <= max(|.h.|,|.k.|) by COMPLEX1:46,XXREAL_0:25;
+  hence thesis by XXREAL_0:2;
+end;
+
+:: affine functions
+theorem Th4:
+  for F being Function of [:REAL,REAL:],REAL, a,b,c,x,t being Real st
+    for y,s being Real holds F.(y,s) = a*y + b*s + c
+  holds F has_jderiv_at a,b,x,t
+proof
+  let F be Function of [:REAL,REAL:],REAL, a,b,c,x,t be Real;
+  assume A1: for y,s being Real holds F.(y,s) = a*y + b*s + c;
+  let e be Real;
+  assume A2: 0 < e;
+  take d = 1;
+  thus 0 < d;
+  let h,k be Real;
+  assume |.h.| < d & |.k.| < d;
+  A3: F.(x+h,t+k) = a*(x+h) + b*(t+k) + c by A1;
+  A4: F.(x,t) = a*x + b*t + c by A1;
+  A5: F.(x+h,t+k) - F.(x,t) - (a*h + b*k) = 0 by A3,A4;
+  0 <= max(|.h.|,|.k.|) by Lm1;
+  then 0 <= e * max(|.h.|,|.k.|) by A2,XREAL_1:127;
+  hence thesis by A5,COMPLEX1:44;
+end;
+
+:: sums
+theorem Th5:
+  for F,G,H being Function of [:REAL,REAL:],REAL, a1,b1,a2,b2,x,t being Real
+    st F has_jderiv_at a1,b1,x,t & G has_jderiv_at a2,b2,x,t &
+    for y,s being Real holds H.(y,s) = F.(y,s) + G.(y,s)
+  holds H has_jderiv_at a1+a2,b1+b2,x,t
+proof
+  let F,G,H be Function of [:REAL,REAL:],REAL, a1,b1,a2,b2,x,t be Real;
+  assume that
+  A1: F has_jderiv_at a1,b1,x,t and
+  A2: G has_jderiv_at a2,b2,x,t and
+  A3: for y,s being Real holds H.(y,s) = F.(y,s) + G.(y,s);
+  let e be Real;
+  assume 0 < e;
+  then A4: 0 < e/2 by XREAL_1:215;
+  then consider d1 being Real such that
+  A5: 0 < d1 & for h,k being Real st |.h.| < d1 & |.k.| < d1 holds
+    |.F.(x+h,t+k) - F.(x,t) - (a1*h + b1*k).| <= (e/2) * max(|.h.|,|.k.|)
+    by A1;
+  consider d2 being Real such that
+  A6: 0 < d2 & for h,k being Real st |.h.| < d2 & |.k.| < d2 holds
+    |.G.(x+h,t+k) - G.(x,t) - (a2*h + b2*k).| <= (e/2) * max(|.h.|,|.k.|)
+    by A2,A4;
+  take d = min(d1,d2);
+  thus 0 < d by A5,A6,XXREAL_0:21;
+  let h,k be Real;
+  assume A7: |.h.| < d & |.k.| < d;
+  d <= d1 & d <= d2 by XXREAL_0:17;
+  then A8: |.h.| < d1 & |.k.| < d1 & |.h.| < d2 & |.k.| < d2
+    by A7,XXREAL_0:2;
+  set M = max(|.h.|,|.k.|);
+  set R1 = F.(x+h,t+k) - F.(x,t) - (a1*h + b1*k);
+  set R2 = G.(x+h,t+k) - G.(x,t) - (a2*h + b2*k);
+  A9: |.R1.| <= (e/2) * M by A5,A8;
+  A10: |.R2.| <= (e/2) * M by A6,A8;
+  A11: H.(x+h,t+k) = F.(x+h,t+k) + G.(x+h,t+k) by A3;
+  H.(x,t) = F.(x,t) + G.(x,t) by A3;
+  then A12: H.(x+h,t+k) - H.(x,t) - ((a1+a2)*h + (b1+b2)*k) = R1 + R2
+    by A11;
+  A13: |.R1 + R2.| <= |.R1.| + |.R2.| by COMPLEX1:56;
+  |.R1.| + |.R2.| <= (e/2) * M + (e/2) * M by A9,A10,XREAL_1:7;
+  hence thesis by A12,A13,XXREAL_0:2;
+end;
+
+:: products
+theorem Th6:
+  for F,G,H being Function of [:REAL,REAL:],REAL, a1,b1,a2,b2,x,t being Real
+    st F has_jderiv_at a1,b1,x,t & G has_jderiv_at a2,b2,x,t &
+    for y,s being Real holds H.(y,s) = F.(y,s) * G.(y,s)
+  holds H has_jderiv_at F.(x,t)*a2 + G.(x,t)*a1, F.(x,t)*b2 + G.(x,t)*b1,
+    x,t
+proof
+  let F,G,H be Function of [:REAL,REAL:],REAL, a1,b1,a2,b2,x,t be Real;
+  assume that
+  A1: F has_jderiv_at a1,b1,x,t and
+  A2: G has_jderiv_at a2,b2,x,t and
+  A3: for y,s being Real holds H.(y,s) = F.(y,s) * G.(y,s);
+  set u = F.(x,t), v = G.(x,t);
+  set C1 = |.a1.| + |.b1.| + 1, C2 = |.a2.| + |.b2.| + 1;
+  set U = |.u.| + |.v.| + 1;
+  0 <= |.a1.| & 0 <= |.b1.| by COMPLEX1:46;
+  then A4: 0 < C1;
+  0 <= |.a2.| & 0 <= |.b2.| by COMPLEX1:46;
+  then A5: 0 < C2;
+  A6: 0 <= |.u.| & 0 <= |.v.| by COMPLEX1:46;
+  then A7: 0 < U;
+  A8: 0 < C1*C2 by A4,A5,XREAL_1:129;
+  let e be Real;
+  assume 0 < e;
+  then A9: 0 < e/2 by XREAL_1:215;
+  then A10: 0 < (e/2)/U by A7,XREAL_1:139;
+  set e1 = min(1,(e/2)/U);
+  A11: 0 < e1 by A10,XXREAL_0:21;
+  A12: e1 <= 1 & e1 <= (e/2)/U by XXREAL_0:17;
+  consider d1 being Real such that
+  A13: 0 < d1 & for h,k being Real st |.h.| < d1 & |.k.| < d1 holds
+    |.F.(x+h,t+k) - F.(x,t) - (a1*h + b1*k).| <= e1 * max(|.h.|,|.k.|)
+    by A1,A11;
+  consider d2 being Real such that
+  A14: 0 < d2 & for h,k being Real st |.h.| < d2 & |.k.| < d2 holds
+    |.G.(x+h,t+k) - G.(x,t) - (a2*h + b2*k).| <= e1 * max(|.h.|,|.k.|)
+    by A2,A11;
+  set d3 = (e/2)/(C1*C2);
+  A15: 0 < d3 by A8,A9,XREAL_1:139;
+  take d = min(min(d1,d2),d3);
+  0 < min(d1,d2) by A13,A14,XXREAL_0:21;
+  hence 0 < d by A15,XXREAL_0:21;
+  let h,k be Real;
+  assume A16: |.h.| < d & |.k.| < d;
+  A17: d <= min(d1,d2) & d <= d3 & min(d1,d2) <= d1 & min(d1,d2) <= d2
+    by XXREAL_0:17;
+  then d <= d1 & d <= d2 by XXREAL_0:2;
+  then A18: |.h.| < d1 & |.k.| < d1 & |.h.| < d2 & |.k.| < d2
+    by A16,XXREAL_0:2;
+  set M = max(|.h.|,|.k.|);
+  A19: 0 <= M by Lm1;
+  |.h.| < d3 & |.k.| < d3 by A16,A17,XXREAL_0:2;
+  then A20: M < d3 by XXREAL_0:29;
+  set L1 = a1*h + b1*k, L2 = a2*h + b2*k;
+  set R1 = F.(x+h,t+k) - u - L1, R2 = G.(x+h,t+k) - v - L2;
+  A21: |.R1.| <= e1 * M by A13,A18;
+  A22: |.R2.| <= e1 * M by A14,A18;
+  A23: H.(x+h,t+k) = F.(x+h,t+k) * G.(x+h,t+k) by A3;
+  H.(x,t) = u * v by A3;
+  then A24: H.(x+h,t+k) - H.(x,t) - ((u*a2 + v*a1)*h + (u*b2 + v*b1)*k)
+    = (u*R2 + v*R1) + (L1 + R1)*(L2 + R2) by A23;
+  :: the linear part
+  A25: 0 <= e1 * M by A11,A19,XREAL_1:127;
+  A26: |.u*R2.| = |.u.|*|.R2.| & |.v*R1.| = |.v.|*|.R1.| by COMPLEX1:65;
+  A27: |.u.|*|.R2.| <= |.u.|*(e1*M) by A6,A22,XREAL_1:64;
+  A28: |.v.|*|.R1.| <= |.v.|*(e1*M) by A6,A21,XREAL_1:64;
+  A29: |.u*R2 + v*R1.| <= |.u*R2.| + |.v*R1.| by COMPLEX1:56;
+  |.u*R2.| + |.v*R1.| <= |.u.|*(e1*M) + |.v.|*(e1*M)
+    by A26,A27,A28,XREAL_1:7;
+  then A30: |.u*R2 + v*R1.| <= (|.u.| + |.v.|)*(e1*M) by A29,XXREAL_0:2;
+  |.u.| + |.v.| <= U by XREAL_1:29;
+  then A31: (|.u.| + |.v.|)*(e1*M) <= U*(e1*M) by A25,XREAL_1:64;
+  e1*M <= ((e/2)/U)*M by A12,A19,XREAL_1:64;
+  then A32: U*(e1*M) <= U*(((e/2)/U)*M) by A7,XREAL_1:64;
+  A33: U*(((e/2)/U)*M) = (U*((e/2)/U))*M
+    .= (e/2)*M by A7,XCMPLX_1:87;
+  |.u*R2 + v*R1.| <= U*(e1*M) by A30,A31,XXREAL_0:2;
+  then |.u*R2 + v*R1.| <= U*(((e/2)/U)*M) by A32,XXREAL_0:2;
+  then A34: |.u*R2 + v*R1.| <= (e/2)*M by A33;
+  :: the quadratic part
+  A35: |.L1.| <= (|.a1.| + |.b1.|)*M by Th3;
+  A36: |.L2.| <= (|.a2.| + |.b2.|)*M by Th3;
+  A37: e1*M <= 1*M by A12,A19,XREAL_1:64;
+  A38: |.L1 + R1.| <= |.L1.| + |.R1.| by COMPLEX1:56;
+  |.L1.| + |.R1.| <= (|.a1.| + |.b1.|)*M + e1*M by A21,A35,XREAL_1:7;
+  then A39: |.L1 + R1.| <= (|.a1.| + |.b1.|)*M + e1*M by A38,XXREAL_0:2;
+  (|.a1.| + |.b1.|)*M + e1*M <= (|.a1.| + |.b1.|)*M + 1*M
+    by A37,XREAL_1:6;
+  then A40: |.L1 + R1.| <= C1*M by A39,XXREAL_0:2;
+  A41: |.L2 + R2.| <= |.L2.| + |.R2.| by COMPLEX1:56;
+  |.L2.| + |.R2.| <= (|.a2.| + |.b2.|)*M + e1*M by A22,A36,XREAL_1:7;
+  then A42: |.L2 + R2.| <= (|.a2.| + |.b2.|)*M + e1*M by A41,XXREAL_0:2;
+  (|.a2.| + |.b2.|)*M + e1*M <= (|.a2.| + |.b2.|)*M + 1*M
+    by A37,XREAL_1:6;
+  then A43: |.L2 + R2.| <= C2*M by A42,XXREAL_0:2;
+  A44: |.(L1 + R1)*(L2 + R2).| = |.L1 + R1.|*|.L2 + R2.| by COMPLEX1:65;
+  0 <= |.L1 + R1.| & 0 <= |.L2 + R2.| by COMPLEX1:46;
+  then |.L1 + R1.|*|.L2 + R2.| <= (C1*M)*(C2*M) by A40,A43,XREAL_1:66;
+  then A45: |.(L1 + R1)*(L2 + R2).| <= (C1*C2)*(M*M) by A44;
+  M*M <= d3*M by A19,A20,XREAL_1:64;
+  then A46: (C1*C2)*(M*M) <= (C1*C2)*(d3*M) by A8,XREAL_1:64;
+  A47: (C1*C2)*(d3*M) = ((C1*C2)*d3)*M
+    .= (e/2)*M by A8,XCMPLX_1:87;
+  A48: |.(L1 + R1)*(L2 + R2).| <= (e/2)*M by A45,A46,A47,XXREAL_0:2;
+  A49: |.(u*R2 + v*R1) + (L1 + R1)*(L2 + R2).|
+    <= |.u*R2 + v*R1.| + |.(L1 + R1)*(L2 + R2).| by COMPLEX1:56;
+  |.u*R2 + v*R1.| + |.(L1 + R1)*(L2 + R2).| <= (e/2)*M + (e/2)*M
+    by A34,A48,XREAL_1:7;
+  hence thesis by A24,A49,XXREAL_0:2;
+end;
+
+:: compositions with a function of one variable
+theorem Th7:
+  for F,H being Function of [:REAL,REAL:],REAL, g being Function of REAL,REAL,
+    a,b,c,x,t being Real
+    st F has_jderiv_at a,b,x,t & g has_ederiv_at c,F.(x,t) &
+    for y,s being Real holds H.(y,s) = g.(F.(y,s))
+  holds H has_jderiv_at c*a,c*b,x,t
+proof
+  let F,H be Function of [:REAL,REAL:],REAL, g be Function of REAL,REAL,
+    a,b,c,x,t be Real;
+  assume that
+  A1: F has_jderiv_at a,b,x,t and
+  A2: g has_ederiv_at c,F.(x,t) and
+  A3: for y,s being Real holds H.(y,s) = g.(F.(y,s));
+  set v = F.(x,t);
+  set C = |.a.| + |.b.| + 1, D = |.c.| + 1;
+  0 <= |.a.| & 0 <= |.b.| by COMPLEX1:46;
+  then A4: 0 < C;
+  A5: 0 <= |.c.| by COMPLEX1:46;
+  then A6: 0 < D;
+  let e be Real;
+  assume 0 < e;
+  then A7: 0 < e/2 by XREAL_1:215;
+  then A8: 0 < (e/2)/D by A6,XREAL_1:139;
+  set e1 = min(1,(e/2)/D);
+  A9: 0 < e1 by A8,XXREAL_0:21;
+  A10: e1 <= 1 & e1 <= (e/2)/D by XXREAL_0:17;
+  A11: 0 < (e/2)/C by A4,A7,XREAL_1:139;
+  consider d1 being Real such that
+  A12: 0 < d1 & for h,k being Real st |.h.| < d1 & |.k.| < d1 holds
+    |.F.(x+h,t+k) - F.(x,t) - (a*h + b*k).| <= e1 * max(|.h.|,|.k.|)
+    by A1,A9;
+  consider d2 being Real such that
+  A13: 0 < d2 & for w being Real st |.w.| < d2 holds
+    |.g.(v+w) - g.v - c*w.| <= ((e/2)/C) * |.w.| by A2,A11;
+  take d = min(d1,d2/C);
+  0 < d2/C by A4,A13,XREAL_1:139;
+  hence 0 < d by A12,XXREAL_0:21;
+  let h,k be Real;
+  assume A14: |.h.| < d & |.k.| < d;
+  A15: d <= d1 & d <= d2/C by XXREAL_0:17;
+  then A16: |.h.| < d1 & |.k.| < d1 by A14,XXREAL_0:2;
+  |.h.| < d2/C & |.k.| < d2/C by A14,A15,XXREAL_0:2;
+  then A17: max(|.h.|,|.k.|) < d2/C by XXREAL_0:29;
+  set M = max(|.h.|,|.k.|);
+  A18: 0 <= M by Lm1;
+  set L = a*h + b*k;
+  set W = F.(x+h,t+k) - v;
+  set R1 = W - L;
+  A19: |.R1.| <= e1 * M by A12,A16;
+  A20: |.L.| <= (|.a.| + |.b.|)*M by Th3;
+  A21: e1*M <= 1*M by A10,A18,XREAL_1:64;
+  A22: |.W.| = |.L + R1.|;
+  A23: |.L + R1.| <= |.L.| + |.R1.| by COMPLEX1:56;
+  |.L.| + |.R1.| <= (|.a.| + |.b.|)*M + e1*M by A19,A20,XREAL_1:7;
+  then A24: |.W.| <= (|.a.| + |.b.|)*M + e1*M by A22,A23,XXREAL_0:2;
+  (|.a.| + |.b.|)*M + e1*M <= (|.a.| + |.b.|)*M + 1*M by A21,XREAL_1:6;
+  then A25: |.W.| <= C*M by A24,XXREAL_0:2;
+  C*M < C*(d2/C) by A4,A17,XREAL_1:68;
+  then C*M < d2 by A4,XCMPLX_1:87;
+  then |.W.| < d2 by A25,XXREAL_0:2;
+  then A26: |.g.(v+W) - g.v - c*W.| <= ((e/2)/C) * |.W.| by A13;
+  A27: v + W = F.(x+h,t+k);
+  set R2 = g.(v+W) - g.v - c*W;
+  A28: H.(x+h,t+k) = g.(v+W) by A3,A27;
+  H.(x,t) = g.v by A3;
+  then A29: H.(x+h,t+k) - H.(x,t) - ((c*a)*h + (c*b)*k) = R2 + c*R1 by A28;
+  0 < (e/2)/C by A11;
+  then ((e/2)/C) * |.W.| <= ((e/2)/C) * (C*M) by A25,XREAL_1:64;
+  then A30: |.R2.| <= ((e/2)/C) * (C*M) by A26,XXREAL_0:2;
+  ((e/2)/C) * (C*M) = (C*((e/2)/C))*M
+    .= (e/2)*M by A4,XCMPLX_1:87;
+  then A31: |.R2.| <= (e/2)*M by A30;
+  A32: |.c*R1.| = |.c.|*|.R1.| by COMPLEX1:65;
+  A33: |.c.|*|.R1.| <= |.c.|*(e1*M) by A5,A19,XREAL_1:64;
+  A34: 0 <= e1*M by A9,A18,XREAL_1:127;
+  |.c.| <= D by XREAL_1:29;
+  then A35: |.c.|*(e1*M) <= D*(e1*M) by A34,XREAL_1:64;
+  e1*M <= ((e/2)/D)*M by A10,A18,XREAL_1:64;
+  then A36: D*(e1*M) <= D*(((e/2)/D)*M) by A6,XREAL_1:64;
+  A39: D*(((e/2)/D)*M) = (D*((e/2)/D))*M
+    .= (e/2)*M by A6,XCMPLX_1:87;
+  |.c.|*|.R1.| <= D*(e1*M) by A33,A35,XXREAL_0:2;
+  then |.c.|*|.R1.| <= D*(((e/2)/D)*M) by A36,XXREAL_0:2;
+  then A37: |.c*R1.| <= (e/2)*M by A32,A39;
+  A38: |.R2 + c*R1.| <= |.R2.| + |.c*R1.| by COMPLEX1:56;
+  |.R2.| + |.c*R1.| <= (e/2)*M + (e/2)*M by A31,A37,XREAL_1:7;
+  hence thesis by A29,A38,XXREAL_0:2;
+end;
+
+:: restrictions to the slices
+theorem Th8:
+  for F being Function of [:REAL,REAL:],REAL, a,b,x,t being Real
+    st F has_jderiv_at a,b,x,t
+  holds xslice(F,t) has_ederiv_at a,x & tslice(F,x) has_ederiv_at b,t
+proof
+  let F be Function of [:REAL,REAL:],REAL, a,b,x,t be Real;
+  assume A1: F has_jderiv_at a,b,x,t;
+  thus xslice(F,t) has_ederiv_at a,x
+  proof
+    let e be Real;
+    assume 0 < e;
+    then consider d being Real such that
+    A2: 0 < d & for h,k being Real st |.h.| < d & |.k.| < d holds
+      |.F.(x+h,t+k) - F.(x,t) - (a*h + b*k).| <= e * max(|.h.|,|.k.|)
+      by A1;
+    take d;
+    thus 0 < d by A2;
+    let w be Real;
+    assume A3: |.w.| < d;
+    A4: |.0.| < d by A2,COMPLEX1:44;
+    A5: |.0.| <= |.w.| by COMPLEX1:44,46;
+    A6: max(|.w.|,|.0.|) = |.w.| by A5,XXREAL_0:def 10;
+    A7: |.F.(x+w,t+0) - F.(x,t) - (a*w + b*0).| <= e * |.w.| by A2,A3,A4,A6;
+    A8: xslice(F,t).(x+w) = F.(x+w,t) by Def2;
+    xslice(F,t).x = F.(x,t) by Def2;
+    hence thesis by A7,A8;
+  end;
+  let e be Real;
+  assume 0 < e;
+  then consider d being Real such that
+  A2: 0 < d & for h,k being Real st |.h.| < d & |.k.| < d holds
+    |.F.(x+h,t+k) - F.(x,t) - (a*h + b*k).| <= e * max(|.h.|,|.k.|)
+    by A1;
+  take d;
+  thus 0 < d by A2;
+  let w be Real;
+  assume A3: |.w.| < d;
+  A4: |.0.| < d by A2,COMPLEX1:44;
+  A5: |.0.| <= |.w.| by COMPLEX1:44,46;
+  A6: max(|.0.|,|.w.|) = |.w.| by A5,XXREAL_0:def 10;
+  A7: |.F.(x+0,t+w) - F.(x,t) - (a*0 + b*w).| <= e * |.w.| by A2,A3,A4,A6;
+  A8: tslice(F,x).(t+w) = F.(x,t+w) by Def3;
+  tslice(F,x).t = F.(x,t) by Def3;
+  hence thesis by A7,A8;
+end;
+
+theorem Th9:
+  for F being Function of [:REAL,REAL:],REAL, a,b,x,t being Real
+    st F has_jderiv_at a,b,x,t
+  holds F is_differentiable_at x,t &
+    xslice(F,t) is_differentiable_in x & diff(xslice(F,t),x) = a &
+    tslice(F,x) is_differentiable_in t & diff(tslice(F,x),t) = b
+proof
+  let F be Function of [:REAL,REAL:],REAL, a,b,x,t be Real;
+  assume A1: F has_jderiv_at a,b,x,t;
+  hence F is_differentiable_at x,t by Def5;
+  A2: xslice(F,t) has_ederiv_at a,x & tslice(F,x) has_ederiv_at b,t
+    by A1,Th8;
+  hence xslice(F,t) is_differentiable_in x & diff(xslice(F,t),x) = a
+    by Th2;
+  thus thesis by A2,Th2;
+end;
+
+theorem Th10:
+  for g being Function of REAL,REAL, y0 being Real st y0 <> 0 &
+    for z being Real holds g.z = 1/z
+  holds g has_ederiv_at -(1/(y0*y0)),y0
+proof
+  let g be Function of REAL,REAL, y0 be Real;
+  assume that A1: y0 <> 0 and A2: for z being Real holds g.z = 1/z;
+  set Y = |.y0.|;
+  A3: 0 < Y by A1,COMPLEX1:47;
+  A4: 0 < Y*Y by A3,XREAL_1:129;
+  then A5: 0 < Y*Y*Y by A3,XREAL_1:129;
+  let e be Real;
+  assume A6: 0 < e;
+  set d = min(Y/2, e*(Y*Y*Y)/2);
+  A7: 0 < Y/2 by A3,XREAL_1:215;
+  0 < e*(Y*Y*Y) by A5,A6,XREAL_1:129;
+  then A8: 0 < e*(Y*Y*Y)/2 by XREAL_1:215;
+  take d;
+  thus 0 < d by A7,A8,XXREAL_0:21;
+  let w be Real;
+  assume A9: |.w.| < d;
+  A10: d <= Y/2 & d <= e*(Y*Y*Y)/2 by XXREAL_0:17;
+  then A11: |.w.| < Y/2 by A9,XXREAL_0:2;
+  A12: |.w.| < e*(Y*Y*Y)/2 by A9,A10,XXREAL_0:2;
+  set q = y0 + w;
+  A13: Y - |.w.| <= |.q.| by COMPLEX1:58;
+  Y - Y/2 < Y - |.w.| by A11,XREAL_1:15;
+  then A14: Y/2 < |.q.| by A13,XXREAL_0:2;
+  then A15: q <> 0 by A7,COMPLEX1:44;
+  set i = y0", j = q";
+  A16: y0*i = 1 by A1,XCMPLX_0:def 7;
+  A17: q*j = 1 by A15,XCMPLX_0:def 7;
+  A18: g.(y0+w) = 1/(y0+w) by A2
+    .= j;
+  A19: g.y0 = 1/y0 by A2
+    .= i;
+  A20: 1/(y0*y0) = (y0*y0)"
+    .= i*i by XCMPLX_1:204;
+  set R = g.(y0+w) - g.y0 - (-(1/(y0*y0)))*w;
+  A21: R = j - i - (-(i*i))*w by A18,A19,A20
+    .= j - i + i*i*w;
+  A22: R*(y0*y0*q) = (j - i + i*i*w)*(y0*y0*q) by A21
+    .= (q*j)*(y0*y0) - (y0*i)*(y0*q) + (y0*i)*(y0*i)*(q*w)
+    .= 1*(y0*y0) - 1*(y0*q) + 1*1*(q*w) by A16,A17
+    .= w*w;
+  set P = Y*Y*|.q.|;
+  A23: |.y0*y0*q.| = |.y0*y0.|*|.q.| by COMPLEX1:65
+    .= P by COMPLEX1:65;
+  A24: |.R.|*P = |.R*(y0*y0*q).| by A23,COMPLEX1:65
+    .= |.w.|*|.w.| by A22,COMPLEX1:65;
+  A25: 0 <= |.w.| by COMPLEX1:46;
+  A26: |.w.|*|.w.| <= (e*(Y*Y*Y)/2)*|.w.| by A12,A25,XREAL_1:64;
+  A27: Y*Y*(Y/2) < P by A4,A14,XREAL_1:68;
+  A28: 0 <= e*|.w.| by A6,A25,XREAL_1:127;
+  A29: (e*|.w.|)*(Y*Y*(Y/2)) <= (e*|.w.|)*P by A27,A28,XREAL_1:64;
+  (e*(Y*Y*Y)/2)*|.w.| = (e*|.w.|)*(Y*Y*(Y/2));
+  then A30: |.R.|*P <= (e*|.w.|)*P by A24,A26,A29,XXREAL_0:2;
+  0 < |.q.| by A7,A14,XXREAL_0:2;
+  then A31: 0 < P by A4,XREAL_1:129;
+  thus thesis by A30,A31,XREAL_1:68;
+end;

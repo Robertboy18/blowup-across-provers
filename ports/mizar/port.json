@@ -1,0 +1,2689 @@
+{
+  "schema_version": 1,
+  "created": "2026-12-01T23:46:30+00:00",
+  "source": {
+    "prover": "lean4",
+    "root": "lean4/BlowupZoo",
+    "bundles": []
+  },
+  "target": {
+    "prover": "mizar",
+    "root": "ports/mizar",
+    "build": [
+      "./verify.sh"
+    ],
+    "allowances": [],
+    "allowed_axioms": [],
+    "check": [
+      "./check.sh",
+      "{rel}"
+    ]
+  },
+  "main": [
+    "Stretching.blowup",
+    "GeneralizedCLM.blowup"
+  ],
+  "items": [
+    {
+      "id": "GeneralizedCLM.cube_pos",
+      "name": "GeneralizedCLM.cube_pos",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.cube_pos : ∀ {K b₀ t : ℝ}, 0 < K → t < 8 * b₀ ^ 3 / (3 * K) → 0 < b₀ ^ 3 - 3 * K * t / 8",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:3",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "Stretching.height",
+      "name": "Stretching.height",
+      "kind": "definition",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.height : ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "StrHeight",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.height.eq_1",
+      "name": "Stretching.height.eq_1",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.height.eq_1 : ∀ (A c t : ℝ), Stretching.height A c t = c - A * t / 2",
+      "depends_on": [
+        "Stretching.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:def 1",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.vorticity",
+      "name": "Stretching.vorticity",
+      "kind": "definition",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.vorticity : ℝ → ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "Stretching.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "StrVorticity",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.height_pos",
+      "name": "Stretching.height_pos",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.height_pos : ∀ {A c t : ℝ}, 0 < A → t < 2 * c / A → 0 < Stretching.height A c t",
+      "depends_on": [
+        "Stretching.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:2",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.vorticity.eq_1",
+      "name": "Stretching.vorticity.eq_1",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.vorticity.eq_1 : ∀ (A c x t : ℝ), Stretching.vorticity A c x t = -(A * x) / (x ^ 2 + Stretching.height A c t ^ 2)",
+      "depends_on": [
+        "Stretching.vorticity",
+        "Stretching.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:def 2",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "PDE.Analysis.ComplexL2",
+      "name": "PDE.Analysis.ComplexL2",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.ComplexL2 : AddSubgroup (ℝ →ₘ[MeasureTheory.volume] ℂ)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "square-integrable",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertSymbol",
+      "name": "PDE.Analysis.hilbertSymbol",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertSymbol : ℝ → ℂ",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "hilbertSymbol",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertSymbol_of_pos",
+      "name": "PDE.Analysis.hilbertSymbol_of_pos",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertSymbol_of_pos : ∀ {ξ : ℝ}, 0 < ξ → PDE.Analysis.hilbertSymbol ξ = -Complex.I",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbelKernel",
+      "name": "PDE.Analysis.hilbertAbelKernel",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbelKernel : ℝ → ℝ → ℝ",
+      "depends_on": [],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertTruncation",
+      "name": "PDE.Analysis.hilbertTruncation",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/PrincipalValue.lean",
+      "statement": "PDE.Analysis.hilbertTruncation : (ℝ → ℝ) → ℝ → ℝ → ℝ",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "hilbertTruncation",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertSymbol_zero",
+      "name": "PDE.Analysis.hilbertSymbol_zero",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertSymbol_zero : PDE.Analysis.hilbertSymbol 0 = 0",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.ae_eq_of_integral_schwartz_smul_eq",
+      "name": "PDE.ae_eq_of_integral_schwartz_smul_eq",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/DistributionTheory/TemperedDistribution/Representative/Uniqueness.lean",
+      "statement": "PDE.ae_eq_of_integral_schwartz_smul_eq : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] [FiniteDimensional ℝ E]\n  [inst_3 : MeasurableSpace E] [BorelSpace E] [inst_5 : NormedAddCommGroup F] [inst_6 : NormedSpace ℂ F]\n  [CompleteSpace F] {μ : MeasureTheory.Measure E} {u v : E → F},\n  MeasureTheory.LocallyIntegrable u μ →\n    MeasureTheory.LocallyIntegrable v μ →\n      (∀ (φ : SchwartzMap E ℂ), ∫ (x : E), φ x • u x ∂μ = ∫ (x : E), φ x • v x ∂μ) → u =ᵐ[μ] v",
+      "depends_on": [],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "DeGregorio.Fields",
+      "name": "DeGregorio.Fields",
+      "kind": "structure",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.Fields : Type",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "DGFields",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DeGregorio.Fields.velocity",
+      "name": "DeGregorio.Fields.velocity",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.Fields.velocity : DeGregorio.Fields → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "DeGregorio.Fields"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "velocity",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertSymbol_of_neg",
+      "name": "PDE.Analysis.hilbertSymbol_of_neg",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertSymbol_of_neg : ∀ {ξ : ℝ}, ξ < 0 → PDE.Analysis.hilbertSymbol ξ = Complex.I",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.norm_hilbertSymbol_le_one",
+      "name": "PDE.Analysis.norm_hilbertSymbol_le_one",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.norm_hilbertSymbol_le_one : ∀ (ξ : ℝ), ‖PDE.Analysis.hilbertSymbol ξ‖ ≤ 1",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertSymbol_of_neg",
+        "PDE.Analysis.hilbertSymbol_zero",
+        "PDE.Analysis.hilbertSymbol_of_pos"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertSymbol_sq_of_ne_zero",
+      "name": "PDE.Analysis.hilbertSymbol_sq_of_ne_zero",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertSymbol_sq_of_ne_zero : ∀ {ξ : ℝ}, ξ ≠ 0 → PDE.Analysis.hilbertSymbol ξ * PDE.Analysis.hilbertSymbol ξ = -1",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertSymbol_of_neg",
+        "PDE.Analysis.hilbertSymbol_of_pos"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.measurable_hilbertSymbol",
+      "name": "PDE.Analysis.measurable_hilbertSymbol",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.measurable_hilbertSymbol : Measurable PDE.Analysis.hilbertSymbol",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertMultiplier_memLp",
+      "name": "PDE.Analysis.hilbertMultiplier_memLp",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertMultiplier_memLp : ∀ (f : ↥PDE.Analysis.ComplexL2),\n  MeasureTheory.MemLp (fun ξ => PDE.Analysis.hilbertSymbol ξ * ↑↑f ξ) 2 MeasureTheory.volume",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.measurable_hilbertSymbol",
+        "PDE.Analysis.norm_hilbertSymbol_le_one"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.integrable_hilbertAbelWeight",
+      "name": "PDE.Analysis.integrable_hilbertAbelWeight",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.integrable_hilbertAbelWeight : ∀ {a : ℝ}, 0 < a → MeasureTheory.Integrable (fun ξ => Real.exp (-a * |ξ|)) MeasureTheory.volume",
+      "depends_on": [],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.fourierInv_exp_neg_abs",
+      "name": "PDE.Analysis.fourierInv_exp_neg_abs",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.fourierInv_exp_neg_abs : ∀ {ε : ℝ},\n  0 < ε →\n    ∀ (t : ℝ),\n      FourierTransformInv.fourierInv (fun ξ => ↑(Real.exp (-(2 * Real.pi * ε) * |ξ|))) t =\n        ↑(Real.pi⁻¹ * (ε / (ε ^ 2 + t ^ 2)))",
+      "depends_on": [
+        "PDE.Analysis.integrable_hilbertAbelWeight"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertMultiplierLinearMap",
+      "name": "PDE.Analysis.hilbertMultiplierLinearMap",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertMultiplierLinearMap : ↥PDE.Analysis.ComplexL2 →ₗ[ℂ] ↥PDE.Analysis.ComplexL2",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertMultiplier_memLp"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.Fourier.integral_smul_fourierInv_eq",
+      "name": "PDE.Analysis.Fourier.integral_smul_fourierInv_eq",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/L1Reconstruction.lean",
+      "statement": "PDE.Analysis.Fourier.integral_smul_fourierInv_eq : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]\n  [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] [inst_5 : NormedAddCommGroup F]\n  [inst_6 : NormedSpace ℂ F] [inst_7 : CompleteSpace F] (g : ↥(MeasureTheory.Lp F 1 MeasureTheory.volume))\n  (φ : SchwartzMap E ℂ),\n  ∫ (x : E), φ x • FourierTransformInv.fourierInv (↑↑g) x =\n    (FourierTransformInv.fourierInv (MeasureTheory.Lp.toTemperedDistribution g)) φ",
+      "depends_on": [],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.Fourier.fourierInvIntegral_eq_L2_ae",
+      "name": "PDE.Analysis.Fourier.fourierInvIntegral_eq_L2_ae",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/L2Compatibility.lean",
+      "statement": "PDE.Analysis.Fourier.fourierInvIntegral_eq_L2_ae : ∀ {E : Type u_1} {F : Type u_2} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]\n  [inst_2 : FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] [inst_5 : NormedAddCommGroup F]\n  [inst_6 : InnerProductSpace ℂ F] [inst_7 : CompleteSpace F] {g : E → F},\n  MeasureTheory.Integrable g MeasureTheory.volume →\n    ∀ (G : ↥(MeasureTheory.Lp F 2 MeasureTheory.volume)),\n      g =ᵐ[MeasureTheory.volume] ↑↑G →\n        FourierTransformInv.fourierInv g =ᵐ[MeasureTheory.volume] ↑↑(FourierTransformInv.fourierInv G)",
+      "depends_on": [
+        "PDE.ae_eq_of_integral_schwartz_smul_eq",
+        "PDE.Analysis.Fourier.integral_smul_fourierInv_eq"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.fourierInv_eq_L2_ae",
+      "name": "PDE.Analysis.fourierInv_eq_L2_ae",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.fourierInv_eq_L2_ae : ∀ {g : ℝ → ℂ},\n  MeasureTheory.Integrable g MeasureTheory.volume →\n    ∀ (G : ↥PDE.Analysis.ComplexL2),\n      g =ᵐ[MeasureTheory.volume] ↑↑G →\n        FourierTransformInv.fourierInv g =ᵐ[MeasureTheory.volume] ↑↑(FourierTransformInv.fourierInv G)",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.Fourier.fourierInvIntegral_eq_L2_ae"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.HasHilbertPV",
+      "name": "PDE.Analysis.HasHilbertPV",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/PrincipalValue.lean",
+      "statement": "PDE.Analysis.HasHilbertPV : (ℝ → ℝ) → ℝ → ℝ → Prop",
+      "depends_on": [
+        "PDE.Analysis.hilbertTruncation"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "has_HilbertPV_at",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.HasHilbertPV.const_mul",
+      "name": "PDE.Analysis.HasHilbertPV.const_mul",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/PrincipalValue.lean",
+      "statement": "PDE.Analysis.HasHilbertPV.const_mul : ∀ {f : ℝ → ℝ} {x h : ℝ},\n  PDE.Analysis.HasHilbertPV f x h → ∀ (c : ℝ), PDE.Analysis.HasHilbertPV (fun y => c * f y) x (c * h)",
+      "depends_on": [
+        "PDE.Analysis.HasHilbertPV",
+        "PDE.Analysis.hilbertTruncation"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCH:1",
+      "target_file": "text/pde_gch.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "DeGregorio.Fields.vorticity",
+      "name": "DeGregorio.Fields.vorticity",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.Fields.vorticity : DeGregorio.Fields → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "DeGregorio.Fields"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "vorticity",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Analysis.norm_hilbertSymbol_of_ne_zero",
+      "name": "PDE.Analysis.norm_hilbertSymbol_of_ne_zero",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.norm_hilbertSymbol_of_ne_zero : ∀ {ξ : ℝ}, ξ ≠ 0 → ‖PDE.Analysis.hilbertSymbol ξ‖ = 1",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertSymbol_of_neg",
+        "PDE.Analysis.hilbertSymbol_of_pos"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.norm_hilbertMultiplierLinearMap",
+      "name": "PDE.Analysis.norm_hilbertMultiplierLinearMap",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.norm_hilbertMultiplierLinearMap : ∀ (f : ↥PDE.Analysis.ComplexL2), ‖PDE.Analysis.hilbertMultiplierLinearMap f‖ = ‖f‖",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertMultiplierLinearMap",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.norm_hilbertSymbol_of_ne_zero"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertMultiplier",
+      "name": "PDE.Analysis.hilbertMultiplier",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertMultiplier : ↥PDE.Analysis.ComplexL2 →ₗᵢ[ℂ] ↥PDE.Analysis.ComplexL2",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "hilbertMultiplier",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.coe_hilbertMultiplier",
+      "name": "PDE.Analysis.coe_hilbertMultiplier",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.coe_hilbertMultiplier : ∀ (f : ↥PDE.Analysis.ComplexL2),\n  ↑↑(PDE.Analysis.hilbertMultiplier f) =ᵐ[MeasureTheory.volume] fun ξ => PDE.Analysis.hilbertSymbol ξ * ↑↑f ξ",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertMultiplier",
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbel_halfLine_sum",
+      "name": "PDE.Analysis.hilbertAbel_halfLine_sum",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbel_halfLine_sum : ∀ (a b : ℝ), Complex.I / (-↑a + ↑b * Complex.I) + Complex.I / (↑a + ↑b * Complex.I) = ↑(2 * b / (a ^ 2 + b ^ 2))",
+      "depends_on": [],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertMultiplier_sq",
+      "name": "PDE.Analysis.hilbertMultiplier_sq",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertMultiplier_sq : ∀ (f : ↥PDE.Analysis.ComplexL2), PDE.Analysis.hilbertMultiplier (PDE.Analysis.hilbertMultiplier f) = -f",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertMultiplier",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.coe_hilbertMultiplier",
+        "PDE.Analysis.hilbertSymbol_sq_of_ne_zero"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbelSymbol",
+      "name": "PDE.Analysis.hilbertAbelSymbol",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbelSymbol : ℝ → ℝ → ℂ",
+      "depends_on": [
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbelSymbol.eq_1",
+      "name": "PDE.Analysis.hilbertAbelSymbol.eq_1",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbelSymbol.eq_1 : ∀ (ε ξ : ℝ), PDE.Analysis.hilbertAbelSymbol ε ξ = PDE.Analysis.hilbertSymbol ξ * ↑(Real.exp (-(2 * Real.pi * ε) * |ξ|))",
+      "depends_on": [
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.hilbertSymbol"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.integrable_hilbertAbelSymbol",
+      "name": "PDE.Analysis.integrable_hilbertAbelSymbol",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.integrable_hilbertAbelSymbol : ∀ {ε : ℝ}, 0 < ε → MeasureTheory.Integrable (PDE.Analysis.hilbertAbelSymbol ε) MeasureTheory.volume",
+      "depends_on": [
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.integrable_hilbertAbelWeight",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.measurable_hilbertSymbol",
+        "PDE.Analysis.hilbertAbelSymbol.eq_1",
+        "PDE.Analysis.norm_hilbertSymbol_le_one"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbelInverseIntegrand_pos",
+      "name": "PDE.Analysis.hilbertAbelInverseIntegrand_pos",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbelInverseIntegrand_pos : ∀ (ε t : ℝ) {ξ : ℝ},\n  0 < ξ →\n    Complex.exp (↑(2 * Real.pi * (ξ * t)) * Complex.I) * PDE.Analysis.hilbertAbelSymbol ε ξ =\n      -Complex.I * Complex.exp ((-↑(2 * Real.pi * ε) + ↑(2 * Real.pi * t) * Complex.I) * ↑ξ)",
+      "depends_on": [
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertAbelSymbol.eq_1",
+        "PDE.Analysis.hilbertSymbol_of_pos"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertAbelInverseIntegrand_neg",
+      "name": "PDE.Analysis.hilbertAbelInverseIntegrand_neg",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.hilbertAbelInverseIntegrand_neg : ∀ (ε t : ℝ) {ξ : ℝ},\n  ξ < 0 →\n    Complex.exp (↑(2 * Real.pi * (ξ * t)) * Complex.I) * PDE.Analysis.hilbertAbelSymbol ε ξ =\n      Complex.I * Complex.exp ((↑(2 * Real.pi * ε) + ↑(2 * Real.pi * t) * Complex.I) * ↑ξ)",
+      "depends_on": [
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.hilbertAbelSymbol.eq_1",
+        "PDE.Analysis.hilbertSymbol_of_neg"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.fourierInv_hilbertAbelSymbol",
+      "name": "PDE.Analysis.fourierInv_hilbertAbelSymbol",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/SpectralBridge.lean",
+      "statement": "PDE.Analysis.fourierInv_hilbertAbelSymbol : ∀ {ε : ℝ},\n  0 < ε →\n    ∀ (t : ℝ),\n      FourierTransformInv.fourierInv (PDE.Analysis.hilbertAbelSymbol ε) t = ↑(PDE.Analysis.hilbertAbelKernel ε t)",
+      "depends_on": [
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.hilbertAbelKernel",
+        "PDE.Analysis.integrable_hilbertAbelSymbol",
+        "PDE.Analysis.hilbertAbelInverseIntegrand_pos",
+        "PDE.Analysis.hilbertAbelInverseIntegrand_neg",
+        "PDE.Analysis.hilbertAbel_halfLine_sum"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "DeGregorio.Fields.translate",
+      "name": "DeGregorio.Fields.translate",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Translation.lean",
+      "statement": "DeGregorio.Fields.translate : DeGregorio.Fields → ℝ → DeGregorio.Fields",
+      "depends_on": [
+        "DeGregorio.Fields"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "DGTranslate",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "DeGregorio.Fields.hasHilbertPV_translate",
+      "name": "DeGregorio.Fields.hasHilbertPV_translate",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Translation.lean",
+      "statement": "DeGregorio.Fields.hasHilbertPV_translate : ∀ {fields : DeGregorio.Fields} {x₀ x t : ℝ},\n  PDE.Analysis.HasHilbertPV (fun y => fields.vorticity y t) (x - x₀) (deriv (fun y => fields.velocity y t) (x - x₀)) →\n    PDE.Analysis.HasHilbertPV (fun y => (fields.translate x₀).vorticity y t) x\n      (deriv (fun y => (fields.translate x₀).velocity y t) x)",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "PDE.Analysis.HasHilbertPV",
+        "DeGregorio.Fields.translate"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCH:2",
+      "target_file": "text/pde_gch.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "MeasureTheory.Lp.fourierTransformₗᵢ",
+      "name": "MeasureTheory.Lp.fourierTransformₗᵢ",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/Fourier/LpSpace.lean",
+      "statement": "MeasureTheory.Lp.fourierTransformₗᵢ ℝ ℂ : Lp ℂ 2 volume ≃ₗᵢ[ℂ] Lp ℂ 2 volume (𝓕 on ComplexL2; its symm is 𝓕⁻)",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "L2Fourier",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertTransform",
+      "name": "PDE.Analysis.hilbertTransform",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertTransform : ↥PDE.Analysis.ComplexL2 →ₗᵢ[ℂ] ↥PDE.Analysis.ComplexL2",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertMultiplier",
+        "MeasureTheory.Lp.fourierTransformₗᵢ"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "hilbertTransform",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertTransform_apply",
+      "name": "PDE.Analysis.hilbertTransform_apply",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertTransform_apply : ∀ (f : ↥PDE.Analysis.ComplexL2),\n  PDE.Analysis.hilbertTransform f =\n    FourierTransformInv.fourierInv (PDE.Analysis.hilbertMultiplier (FourierTransform.fourier f))",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Analysis.hilbertMultiplier"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.fourier_hilbertTransform",
+      "name": "PDE.Analysis.fourier_hilbertTransform",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.fourier_hilbertTransform : ∀ (f : ↥PDE.Analysis.ComplexL2),\n  FourierTransform.fourier (PDE.Analysis.hilbertTransform f) =\n    PDE.Analysis.hilbertMultiplier (FourierTransform.fourier f)",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Analysis.hilbertMultiplier",
+        "PDE.Analysis.hilbertTransform_apply"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.IsHilbertPair",
+      "name": "PDE.Analysis.IsHilbertPair",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair.lean",
+      "statement": "PDE.Analysis.IsHilbertPair : (ℝ → ℝ) → (ℝ → ℝ) → Prop",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "are_Hilbert_pair",
+      "target_file": "text/pde_hil.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.IsHilbertPair.memLp_right",
+      "name": "PDE.Analysis.IsHilbertPair.memLp_right",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair.lean",
+      "statement": "PDE.Analysis.IsHilbertPair.memLp_right : ∀ {omega v : ℝ → ℝ}, PDE.Analysis.IsHilbertPair omega v → MeasureTheory.MemLp v 2 MeasureTheory.volume",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hilbertTransform_sq",
+      "name": "PDE.Analysis.hilbertTransform_sq",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform.lean",
+      "statement": "PDE.Analysis.hilbertTransform_sq : ∀ (f : ↥PDE.Analysis.ComplexL2), PDE.Analysis.hilbertTransform (PDE.Analysis.hilbertTransform f) = -f",
+      "depends_on": [
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Analysis.hilbertMultiplier",
+        "PDE.Analysis.fourier_hilbertTransform",
+        "PDE.Analysis.hilbertMultiplier_sq"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Analysis.IsHilbertPair.rotate",
+      "name": "PDE.Analysis.IsHilbertPair.rotate",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair.lean",
+      "statement": "PDE.Analysis.IsHilbertPair.rotate : ∀ {ω v : ℝ → ℝ}, PDE.Analysis.IsHilbertPair ω v → PDE.Analysis.IsHilbertPair v fun x => -ω x",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Analysis.hilbertTransform_sq"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-01T23:46:30+00:00"
+    },
+    {
+      "id": "PDE.Mizar.L2FourierLimit_unique",
+      "name": "PDE.Mizar.L2FourierLimit_unique",
+      "kind": "theorem",
+      "source_path": "Mathlib/Analysis/Fourier/LpSpace.lean",
+      "statement": "Mizar-side fact behind MeasureTheory.Lp.fourierTransformₗᵢ: if g1 and g2 are both L^2 limits of TruncFourier(f,s,n) (g1 is_L2FourierLimit_of f,s and g2 is_L2FourierLimit_of f,s) then g1 = g2 a.e. for L-Meas",
+      "depends_on": [
+        "MeasureTheory.Lp.fourierTransformₗᵢ"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_L2:19",
+      "target_file": "text/pde_l2.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:13:07+00:00"
+    },
+    {
+      "id": "PDE.Analysis.IsHilbertPair.const_mul",
+      "name": "PDE.Analysis.IsHilbertPair.const_mul",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair.lean",
+      "statement": "PDE.Analysis.IsHilbertPair.const_mul : ∀ {ω v : ℝ → ℝ},\n  PDE.Analysis.IsHilbertPair ω v → ∀ (a : ℝ), PDE.Analysis.IsHilbertPair (fun x => a * ω x) fun x => a * v x",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Mizar.L2FourierLimit_unique"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_L2:32",
+      "target_file": "text/pde_l2.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:13:07+00:00"
+    },
+    {
+      "id": "PDE.Analysis.isHilbertPair_poisson",
+      "name": "PDE.Analysis.isHilbertPair_poisson",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair/Poisson.lean",
+      "statement": "PDE.Analysis.isHilbertPair_poisson : ∀ {ε : ℝ}, 0 < ε → PDE.Analysis.IsHilbertPair (fun x => ε / (ε ^ 2 + x ^ 2)) fun x => x / (ε ^ 2 + x ^ 2)",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.integrable_hilbertAbelWeight",
+        "PDE.Analysis.ComplexL2",
+        "PDE.Analysis.fourierInv_eq_L2_ae",
+        "PDE.Analysis.fourierInv_exp_neg_abs",
+        "PDE.Analysis.hilbertAbelKernel",
+        "PDE.Analysis.hilbertTransform",
+        "PDE.Analysis.hilbertMultiplier",
+        "PDE.Analysis.hilbertTransform_apply",
+        "PDE.Analysis.hilbertAbelSymbol",
+        "PDE.Analysis.hilbertSymbol",
+        "PDE.Analysis.coe_hilbertMultiplier",
+        "PDE.Analysis.integrable_hilbertAbelSymbol",
+        "PDE.Analysis.fourierInv_hilbertAbelSymbol",
+        "PDE.Analysis.IsHilbertPair.const_mul"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T08:03:52+00:00"
+    },
+    {
+      "id": "PDE.Analysis.hasHilbertPV_deriv_poisson",
+      "name": "PDE.Analysis.hasHilbertPV_deriv_poisson",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair/Poisson/Derivative.lean",
+      "statement": "PDE.Analysis.hasHilbertPV_deriv_poisson : ∀ {ε : ℝ},\n  0 < ε →\n    ∀ (x : ℝ),\n      PDE.Analysis.HasHilbertPV (fun y => -(2 * ε * y) / (ε ^ 2 + y ^ 2) ^ 2) x ((ε ^ 2 - x ^ 2) / (ε ^ 2 + x ^ 2) ^ 2)",
+      "depends_on": [
+        "PDE.Analysis.HasHilbertPV",
+        "PDE.Analysis.hilbertTruncation"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_PVD:38",
+      "target_file": "text/pde_pvd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T05:08:23+00:00"
+    },
+    {
+      "id": "PDE.Mizar.L2FourierLimit_exists",
+      "name": "PDE.Mizar.L2FourierLimit_exists",
+      "kind": "theorem",
+      "source_path": "Mathlib/Analysis/Fourier/LpSpace.lean",
+      "statement": "Plancherel, Mizar-side fact behind MeasureTheory.Lp.fourierTransformₗᵢ: for every square-integrable f and s = 1 or s = -1, TruncFourier(f,s,n) is square-integrable with int |TruncFourier(f,s,n)|^2 = int_[-n,n] |f|^2, and L2FourierLimits(f,s) <> {}",
+      "depends_on": [
+        "MeasureTheory.Lp.fourierTransformₗᵢ"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Mizar.L2Fourier_inversion",
+      "name": "PDE.Mizar.L2Fourier_inversion",
+      "kind": "theorem",
+      "source_path": "Mathlib/Analysis/Fourier/LpSpace.lean",
+      "statement": "Fourier inversion on L^2, Mizar-side fact behind MeasureTheory.Lp.fourierTransformₗᵢ being an equivalence with inverse L2FourierInv: for every square-integrable f, L2FourierInv(L2Fourier f) = f and L2Fourier(L2FourierInv f) = f a.e. for L-Meas",
+      "depends_on": [
+        "MeasureTheory.Lp.fourierTransformₗᵢ",
+        "PDE.Mizar.L2FourierLimit_exists"
+      ],
+      "external": [],
+      "status": "todo",
+      "target_name": null,
+      "target_file": null,
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T00:53:15+00:00"
+    },
+    {
+      "id": "PDE.Analysis.isHilbertPair_poisson.rotate",
+      "name": "PDE.Analysis.isHilbertPair_poisson.rotate",
+      "kind": "theorem",
+      "source_path": "PDE/Analysis/Fourier/HilbertTransform/RealPair/Poisson.lean",
+      "statement": "∀ {ε : ℝ}, 0 < ε → PDE.Analysis.IsHilbertPair (fun x ↦ x / (ε ^ 2 + x ^ 2)) (fun x ↦ -(ε / (ε ^ 2 + x ^ 2)))  (the term (isHilbertPair_poisson hε).rotate in Stretching.isHilbertPair)",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_PTA:19",
+      "target_file": "text/pde_pta.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T07:09:10+00:00"
+    },
+    {
+      "id": "PDE.Analysis.isHilbertPair_deriv_poisson",
+      "name": "PDE.Analysis.isHilbertPair_deriv_poisson",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair/Poisson/Derivative.lean",
+      "statement": "PDE.Analysis.isHilbertPair_deriv_poisson : ∀ {ε : ℝ},\n  0 < ε →\n    PDE.Analysis.IsHilbertPair (fun x => -(2 * ε * x) / (ε ^ 2 + x ^ 2) ^ 2) fun x =>\n      (ε ^ 2 - x ^ 2) / (ε ^ 2 + x ^ 2) ^ 2",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.isHilbertPair_poisson.rotate"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_DPP:21",
+      "target_file": "text/pde_dpp.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T08:03:52+00:00"
+    },
+    {
+      "id": "Real.rpow",
+      "name": "Real.rpow",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/SpecialFunctions/Pow/Real.lean",
+      "statement": "Real.rpow : ℝ → ℝ → ℝ (x ^ y for real x, y)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "rpow",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.height",
+      "name": "GeneralizedCLM.height",
+      "kind": "definition",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.height : ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "GclHeight",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.hasDerivAt_height",
+      "name": "GeneralizedCLM.hasDerivAt_height",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.hasDerivAt_height : ∀ {K b₀ t : ℝ},\n  0 < b₀ ^ 3 - 3 * K * t / 8 → HasDerivAt (GeneralizedCLM.height K b₀) (-K / (8 * GeneralizedCLM.height K b₀ t ^ 2)) t",
+      "depends_on": [
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCD:3",
+      "target_file": "text/pde_gcd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.velocity",
+      "name": "GeneralizedCLM.velocity",
+      "kind": "definition",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.velocity : ℝ → ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "GclVelocity",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.hasDerivAt_velocity",
+      "name": "GeneralizedCLM.hasDerivAt_velocity",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.hasDerivAt_velocity : ∀ {K b₀ x t : ℝ},\n  0 < GeneralizedCLM.height K b₀ t →\n    HasDerivAt (fun y => GeneralizedCLM.velocity K b₀ y t)\n      (K / GeneralizedCLM.height K b₀ t *\n        ((GeneralizedCLM.height K b₀ t ^ 2 - x ^ 2) / (GeneralizedCLM.height K b₀ t ^ 2 + x ^ 2) ^ 2))\n      x",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.velocity"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCD:6",
+      "target_file": "text/pde_gcd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.height_pos",
+      "name": "GeneralizedCLM.height_pos",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.height_pos : ∀ {K b₀ t : ℝ}, 0 < b₀ ^ 3 - 3 * K * t / 8 → 0 < GeneralizedCLM.height K b₀ t",
+      "depends_on": [
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:6",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.height_pow_three",
+      "name": "GeneralizedCLM.height_pow_three",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.height_pow_three : ∀ {K b₀ t : ℝ}, 0 < b₀ ^ 3 - 3 * K * t / 8 → GeneralizedCLM.height K b₀ t ^ 3 = b₀ ^ 3 - 3 * K * t / 8",
+      "depends_on": [
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:7",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.height.eq_1",
+      "name": "GeneralizedCLM.height.eq_1",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.height.eq_1 : ∀ (K b₀ t : ℝ), GeneralizedCLM.height K b₀ t = (b₀ ^ 3 - 3 * K * t / 8) ^ (1 / 3)",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:def 1",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.vorticity",
+      "name": "GeneralizedCLM.vorticity",
+      "kind": "definition",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.vorticity : ℝ → ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "GclVorticity",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.vorticity_eq_deriv_poisson",
+      "name": "GeneralizedCLM.vorticity_eq_deriv_poisson",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.vorticity_eq_deriv_poisson : ∀ {K b₀ t : ℝ},\n  0 < GeneralizedCLM.height K b₀ t →\n    (fun x => GeneralizedCLM.vorticity K b₀ x t) = fun x =>\n      K / GeneralizedCLM.height K b₀ t *\n        (-(2 * GeneralizedCLM.height K b₀ t * x) / (GeneralizedCLM.height K b₀ t ^ 2 + x ^ 2) ^ 2)",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.vorticity"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCD:7",
+      "target_file": "text/pde_gcd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.vorticity.eq_1",
+      "name": "GeneralizedCLM.vorticity.eq_1",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.vorticity.eq_1 : ∀ (K b₀ x t : ℝ), GeneralizedCLM.vorticity K b₀ x t = -(2 * K * x) / (x ^ 2 + GeneralizedCLM.height K b₀ t ^ 2) ^ 2",
+      "depends_on": [
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:def 2",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.profile",
+      "name": "GeneralizedCLM.profile",
+      "kind": "definition",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.profile : ℝ → ℝ → ℝ",
+      "depends_on": [
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.height",
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "GclProfile",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.profile.eq_1",
+      "name": "GeneralizedCLM.profile.eq_1",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.profile.eq_1 : ∀ (K ξ : ℝ), GeneralizedCLM.profile K ξ = -(2 * K * ξ) / (ξ ^ 2 + ((3 * K / 8) ^ (1 / 3)) ^ 2) ^ 2",
+      "depends_on": [
+        "GeneralizedCLM.profile",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.height",
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:def 5",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.vorticity_eq_profile",
+      "name": "GeneralizedCLM.vorticity_eq_profile",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.vorticity_eq_profile : ∀ {K b₀ x t : ℝ},\n  0 < K →\n    t < 8 * b₀ ^ 3 / (3 * K) →\n      GeneralizedCLM.vorticity K b₀ x t =\n        (8 * b₀ ^ 3 / (3 * K) - t)⁻¹ * GeneralizedCLM.profile K (x / (8 * b₀ ^ 3 / (3 * K) - t) ^ (1 / 3))",
+      "depends_on": [
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.profile",
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.height.eq_1",
+        "GeneralizedCLM.vorticity.eq_1",
+        "GeneralizedCLM.profile.eq_1",
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:11",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.hasDerivAt_vorticity",
+      "name": "GeneralizedCLM.hasDerivAt_vorticity",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.hasDerivAt_vorticity : ∀ {K b₀ x t : ℝ},\n  0 < b₀ ^ 3 - 3 * K * t / 8 →\n    HasDerivAt (GeneralizedCLM.vorticity K b₀ x)\n      (-(K ^ 2 * x) / (GeneralizedCLM.height K b₀ t * (x ^ 2 + GeneralizedCLM.height K b₀ t ^ 2) ^ 3)) t",
+      "depends_on": [
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.height_pos",
+        "GeneralizedCLM.hasDerivAt_height"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCD:5",
+      "target_file": "text/pde_gcd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:03:15+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.fields",
+      "name": "GeneralizedCLM.fields",
+      "kind": "definition",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.fields : ℝ → ℝ → DeGregorio.Fields",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.velocity"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "GclFields",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.isHilbertPair",
+      "name": "GeneralizedCLM.isHilbertPair",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.isHilbertPair : ∀ {K b₀ t : ℝ},\n  0 < GeneralizedCLM.height K b₀ t →\n    PDE.Analysis.IsHilbertPair (fun x => GeneralizedCLM.vorticity K b₀ x t)\n      (deriv fun x => GeneralizedCLM.velocity K b₀ x t)",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "PDE.Analysis.IsHilbertPair",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.velocity",
+        "GeneralizedCLM.vorticity_eq_deriv_poisson",
+        "GeneralizedCLM.hasDerivAt_velocity",
+        "PDE.Analysis.IsHilbertPair.const_mul",
+        "PDE.Analysis.isHilbertPair_deriv_poisson"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:5",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T08:07:44+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.hasHilbertPV",
+      "name": "GeneralizedCLM.hasHilbertPV",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.hasHilbertPV : ∀ {K b₀ t : ℝ},\n  0 < GeneralizedCLM.height K b₀ t →\n    ∀ (x : ℝ),\n      PDE.Analysis.HasHilbertPV (fun y => GeneralizedCLM.vorticity K b₀ y t) x\n        (deriv (fun y => GeneralizedCLM.velocity K b₀ y t) x)",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "PDE.Analysis.HasHilbertPV",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.velocity",
+        "GeneralizedCLM.vorticity_eq_deriv_poisson",
+        "GeneralizedCLM.hasDerivAt_velocity",
+        "PDE.Analysis.HasHilbertPV.const_mul",
+        "PDE.Analysis.hasHilbertPV_deriv_poisson"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_PVD:39",
+      "target_file": "text/pde_pvd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T05:08:23+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.hasHilbertPV_translate",
+      "name": "GeneralizedCLM.hasHilbertPV_translate",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.hasHilbertPV_translate : ∀ {K b₀ t : ℝ},\n  0 < K →\n    ∀ (x₀ : ℝ),\n      t < 8 * b₀ ^ 3 / (3 * K) →\n        ∀ (x : ℝ),\n          PDE.Analysis.HasHilbertPV (fun y => ((GeneralizedCLM.fields K b₀).translate x₀).vorticity y t) x\n            (deriv (fun y => ((GeneralizedCLM.fields K b₀).translate x₀).velocity y t) x)",
+      "depends_on": [
+        "PDE.Analysis.HasHilbertPV",
+        "DeGregorio.Fields",
+        "DeGregorio.Fields.translate",
+        "GeneralizedCLM.fields",
+        "DeGregorio.Fields.hasHilbertPV_translate",
+        "GeneralizedCLM.hasHilbertPV",
+        "GeneralizedCLM.height_pos",
+        "GeneralizedCLM.cube_pos"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_PVD:40",
+      "target_file": "text/pde_pvd.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T05:08:23+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.constantBlowUp",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.constantBlowUp",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.constantBlowUp : {n : ℕ} → ℝ → ℝ → ℝ^n → ℝ → ℝ",
+      "depends_on": [
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "constantBlowUp",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime : ℝ → ℝ → ℝ",
+      "depends_on": [
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "odeBlowUpTime",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two : ∀ (u₀ : ℝ), PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime 2 u₀ = u₀⁻¹",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ODE:2",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution : ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+        "Real.rpow"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "odeSolution",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution_two",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution_two",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution_two : ∀ (u₀ t : ℝ), PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution 2 u₀ t = (u₀⁻¹ - t)⁻¹",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ODE:3",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.solution_two_eq",
+      "name": "GeneralizedCLM.solution_two_eq",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.solution_two_eq : ∀ {K b₀ t : ℝ},\n  0 < K →\n    0 < b₀ ^ 3 - 3 * K * t / 8 →\n      PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution 2 (3 * K / (8 * b₀ ^ 3)) t =\n        3 * K / (8 * GeneralizedCLM.height K b₀ t ^ 3)",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "GeneralizedCLM.height",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution_two",
+        "GeneralizedCLM.height_pow_three"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:8",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "Stretching.solution_two_eq",
+      "name": "Stretching.solution_two_eq",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.solution_two_eq : ∀ {A c : ℝ},\n  0 < A →\n    0 < c →\n      ∀ (t : ℝ),\n        PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution 2 (A / (2 * c)) t =\n          A / (2 * Stretching.height A c t)",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "Stretching.height",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution_two"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:6",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "HasDerivAt",
+      "name": "HasDerivAt",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/Calculus/Deriv/Basic.lean",
+      "statement": "HasDerivAt : (𝕜 → F) → F → 𝕜 → Prop (here 𝕜 = F = ℝ)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "has_ederiv_at",
+      "target_file": "text/pde_cal.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "Stretching.hasDerivAt_vorticity",
+      "name": "Stretching.hasDerivAt_vorticity",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.hasDerivAt_vorticity : ∀ {A c x t : ℝ},\n  0 < Stretching.height A c t →\n    HasDerivAt (Stretching.vorticity A c x)\n      (-(A ^ 2 * x * Stretching.height A c t) / (x ^ 2 + Stretching.height A c t ^ 2) ^ 2) t",
+      "depends_on": [
+        "Stretching.height",
+        "Stretching.vorticity",
+        "HasDerivAt"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:5",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "deriv",
+      "name": "deriv",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/Calculus/Deriv/Basic.lean",
+      "statement": "deriv : (𝕜 → F) → 𝕜 → F (here 𝕜 = F = ℝ)",
+      "depends_on": [
+        "HasDerivAt"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "deriv",
+      "target_file": "text/pde_cal.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DeGregorio.SatisfiesTransportEquationOn",
+      "name": "DeGregorio.SatisfiesTransportEquationOn",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.SatisfiesTransportEquationOn : ℝ → DeGregorio.Fields → Set ℝ → Prop",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "deriv"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "satisfies_transport_equation_on",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DeGregorio.SatisfiesBiotSavartOn",
+      "name": "DeGregorio.SatisfiesBiotSavartOn",
+      "kind": "definition",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.SatisfiesBiotSavartOn : DeGregorio.Fields → Set ℝ → Prop",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "PDE.Analysis.IsHilbertPair",
+        "deriv"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "satisfies_Biot_Savart_on",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DifferentiableAt",
+      "name": "DifferentiableAt",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/Calculus/FDeriv/Defs.lean",
+      "statement": "DifferentiableAt : (𝕜 : Type) → (E → F) → E → Prop (here 𝕜 = ℝ, E = ℝ × ℝ, F = ℝ)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "is_differentiable_at",
+      "target_file": "text/pde_cal.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DeGregorio.HasClassicalRegularityOn",
+      "name": "DeGregorio.HasClassicalRegularityOn",
+      "kind": "structure",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.HasClassicalRegularityOn : DeGregorio.Fields → Set ℝ → Prop",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "DifferentiableAt"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "has_classical_regularity_on",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "DeGregorio.IsClassicalSolutionOn",
+      "name": "DeGregorio.IsClassicalSolutionOn",
+      "kind": "structure",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Model.lean",
+      "statement": "DeGregorio.IsClassicalSolutionOn : ℝ → DeGregorio.Fields → Set ℝ → Prop",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "DeGregorio.HasClassicalRegularityOn",
+        "DeGregorio.SatisfiesTransportEquationOn",
+        "DeGregorio.SatisfiesBiotSavartOn"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "is_classical_solution_on",
+      "target_file": "text/pde_dgm.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.isClassicalSolutionOn",
+      "name": "GeneralizedCLM.isClassicalSolutionOn",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.isClassicalSolutionOn : ∀ {K b₀ : ℝ},\n  0 < K → DeGregorio.IsClassicalSolutionOn (1 / 2) (GeneralizedCLM.fields K b₀) (Set.Iio (8 * b₀ ^ 3 / (3 * K)))",
+      "depends_on": [
+        "DeGregorio.IsClassicalSolutionOn",
+        "GeneralizedCLM.fields",
+        "DeGregorio.HasClassicalRegularityOn",
+        "GeneralizedCLM.cube_pos",
+        "DeGregorio.Fields",
+        "GeneralizedCLM.velocity",
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.hasDerivAt_velocity",
+        "GeneralizedCLM.height_pos",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.hasDerivAt_vorticity",
+        "GeneralizedCLM.isHilbertPair"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:6",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T08:07:44+00:00"
+    },
+    {
+      "id": "Filter.Tendsto",
+      "name": "Filter.Tendsto",
+      "kind": "definition",
+      "source_path": "Mathlib/Order/Filter/Defs.lean",
+      "statement": "Filter.Tendsto : (α → β) → Filter α → Filter β → Prop, used as Tendsto f (𝓝[<] T) atTop for f : ℝ → ℝ (tendsto_constantBlowUp_atTop, tendsto_odeSolution and the main theorems)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "tends_to_infty_from_left_at",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_constantBlowUp_atTop",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_constantBlowUp_atTop",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_constantBlowUp_atTop : ∀ {n : ℕ} {p : ℝ},\n  1 < p →\n    ∀ (T : ℝ) (x : ℝ^n),\n      Filter.Tendsto (fun t => PDE.Solution.Singularity.FiniteTime.NonlinearHeat.constantBlowUp p T x t)\n        (nhdsWithin T (Set.Iio T)) Filter.atTop",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.constantBlowUp",
+        "Filter.Tendsto"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ODE:4",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_odeSolution",
+      "name": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_odeSolution",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Solution/Singularity/FiniteTime/NonlinearHeat/ConstantBlowUp.lean",
+      "statement": "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_odeSolution : ∀ {p u₀ : ℝ},\n  1 < p →\n    Filter.Tendsto (PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution p u₀)\n      (nhdsWithin (PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime p u₀)\n        (Set.Iio (PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime p u₀)))\n      Filter.atTop",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_constantBlowUp_atTop",
+        "Filter.Tendsto"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ODE:5",
+      "target_file": "text/pde_ode.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:21:31+00:00"
+    },
+    {
+      "id": "IsGreatest",
+      "name": "IsGreatest",
+      "kind": "definition",
+      "source_path": "Mathlib/Order/Bounds/Defs.lean",
+      "statement": "IsGreatest : Set α → α → Prop; IsGreatest s a = (a ∈ s ∧ a ∈ upperBounds s), upperBounds s = {x | ∀ ⦃a⦄, a ∈ s → a ≤ x} (here α = ℝ)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "is_greatest_in",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.isGreatest_abs_vorticity",
+      "name": "Stretching.isGreatest_abs_vorticity",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.isGreatest_abs_vorticity : ∀ {A c t : ℝ},\n  0 < Stretching.height A c t →\n    0 < A → IsGreatest (Set.range fun x => |Stretching.vorticity A c x t|) (A / (2 * Stretching.height A c t))",
+      "depends_on": [
+        "Stretching.height",
+        "Stretching.vorticity",
+        "IsGreatest"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:7",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Real.arctan",
+      "name": "Real.arctan",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.lean",
+      "statement": "Real.arctan : ℝ → ℝ (arctan x = tanOrderIso.symm x)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "arctan",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.velocity",
+      "name": "Stretching.velocity",
+      "kind": "definition",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.velocity : ℝ → ℝ → ℝ → ℝ → ℝ",
+      "depends_on": [
+        "Stretching.height",
+        "Real.arctan"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "StrVelocity",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.hasDerivAt_velocity",
+      "name": "Stretching.hasDerivAt_velocity",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.hasDerivAt_velocity : ∀ {A c x t : ℝ},\n  0 < Stretching.height A c t →\n    HasDerivAt (fun y => Stretching.velocity A c y t)\n      (A * Stretching.height A c t / (x ^ 2 + Stretching.height A c t ^ 2)) x",
+      "depends_on": [
+        "Stretching.height",
+        "Stretching.velocity",
+        "HasDerivAt",
+        "Real.arctan"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:3",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.velocity.eq_1",
+      "name": "Stretching.velocity.eq_1",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.velocity.eq_1 : ∀ (A c x t : ℝ), Stretching.velocity A c x t = A * Real.arctan (x / Stretching.height A c t)",
+      "depends_on": [
+        "Stretching.velocity",
+        "Stretching.height",
+        "Real.arctan"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:def 3",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.fields",
+      "name": "Stretching.fields",
+      "kind": "definition",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.fields : ℝ → ℝ → DeGregorio.Fields",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "Stretching.vorticity",
+        "Stretching.velocity"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "StrFields",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.fields.eq_1",
+      "name": "Stretching.fields.eq_1",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.fields.eq_1 : ∀ (A c : ℝ), Stretching.fields A c = { vorticity := Stretching.vorticity A c, velocity := Stretching.velocity A c }",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "Stretching.fields",
+        "Stretching.vorticity",
+        "Stretching.velocity"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_STR:def 4",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "Stretching.isHilbertPair",
+      "name": "Stretching.isHilbertPair",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.isHilbertPair : ∀ {A c t : ℝ},\n  0 < Stretching.height A c t →\n    PDE.Analysis.IsHilbertPair (fun x => Stretching.vorticity A c x t) (deriv fun x => Stretching.velocity A c x t)",
+      "depends_on": [
+        "Stretching.height",
+        "PDE.Analysis.IsHilbertPair",
+        "Stretching.vorticity",
+        "Stretching.velocity",
+        "Stretching.hasDerivAt_velocity",
+        "PDE.Analysis.IsHilbertPair.const_mul",
+        "PDE.Analysis.isHilbertPair_poisson.rotate"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:1",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T07:13:40+00:00"
+    },
+    {
+      "id": "Stretching.isClassicalSolutionOn",
+      "name": "Stretching.isClassicalSolutionOn",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.isClassicalSolutionOn : ∀ {A c : ℝ}, 0 < A → DeGregorio.IsClassicalSolutionOn 0 (Stretching.fields A c) (Set.Ico 0 (2 * c / A))",
+      "depends_on": [
+        "DeGregorio.IsClassicalSolutionOn",
+        "Stretching.fields",
+        "DeGregorio.HasClassicalRegularityOn",
+        "Stretching.height",
+        "Stretching.height_pos",
+        "DeGregorio.Fields",
+        "Stretching.velocity",
+        "Stretching.hasDerivAt_velocity",
+        "Stretching.vorticity",
+        "Stretching.hasDerivAt_vorticity",
+        "Stretching.vorticity.eq_1",
+        "Stretching.isHilbertPair"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:2",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T07:13:40+00:00"
+    },
+    {
+      "id": "Stretching.blowup",
+      "name": "Stretching.blowup",
+      "kind": "theorem",
+      "source_path": "Stretching/Blowup.lean",
+      "statement": "Stretching.blowup : ∀ {A c : ℝ},\n  0 < A →\n    0 < c →\n      have T := 2 * c / A;\n      have w := PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution 2 (A / (2 * c));\n      DeGregorio.IsClassicalSolutionOn 0 (Stretching.fields A c) (Set.Ico 0 T) ∧\n        (∀ (x : ℝ), (Stretching.fields A c).vorticity x 0 = -(A * x) / (x ^ 2 + c ^ 2)) ∧\n          (∀ (t : ℝ), (Stretching.fields A c).velocity 0 t = 0) ∧\n            (∀ (x t : ℝ), |(Stretching.fields A c).velocity x t| ≤ A * (Real.pi / 2)) ∧\n              (∀ t ∈ Set.Ico 0 T,\n                  IsGreatest (Set.range fun x => |(Stretching.fields A c).vorticity x t|) (w t) ∧\n                    deriv (fun x => (Stretching.fields A c).velocity x t) 0 = 2 * w t) ∧\n                T = PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime 2 (A / (2 * c)) ∧\n                  Filter.Tendsto w (nhdsWithin T (Set.Iio T)) Filter.atTop",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "DeGregorio.IsClassicalSolutionOn",
+        "Stretching.fields",
+        "DeGregorio.Fields",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two",
+        "Stretching.isClassicalSolutionOn",
+        "Stretching.height",
+        "Stretching.height_pos",
+        "Stretching.velocity",
+        "Stretching.hasDerivAt_velocity",
+        "Stretching.solution_two_eq",
+        "Stretching.isGreatest_abs_vorticity",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_odeSolution"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:3",
+      "target_file": "text/pde_blw.miz",
+      "review": "approved",
+      "review_note": "Th3 states exactly Stretching.blowup. (1) Binders and hypotheses: for A, c being Real st 0 < A & 0 < c matches the implicit reals A c with hA : 0 < A and hc : 0 < c. The lets T := 2*c/A and w := odeSolution 2 (A/(2*c)) are inlined as 2*c/A and odeSolution(2,A/(2*c)), a Function of REAL,REAL, so w t is odeSolution(2,A/(2*c)).t. The seven conjuncts come in the same order, and the parenthesized for-t group puts both the IsGreatest and the deriv conjunct under t in [.0,2*c/A.[. (2) Fields: struct DGFields with selectors vorticity, velocity of type Function of [:REAL,REAL:],REAL is DeGregorio.Fields (curried, space first), with f.(x,t) = f.[x,t] (BINOP_1:def 1). StrHeight, StrVorticity, StrVelocity and StrFields (PDE_STR:def 1-4) restate height, vorticity, velocity and fields term by term, and the selectors of StrFields(A,c) are StrVorticity(A,c) and StrVelocity(A,c), as (fields A c).vorticity and .velocity are vorticity A c and velocity A c. x^2 is x*x (SQUARE_1:def 1) as Lean's x ^ 2; (-(A*x))/(...) is Lean's -(A * x) / (...); division by 0 gives 0 on both sides; arctan r = arctan.r (SIN_COS9:def 3) with arctan the inverse of tan restricted to ].-PI/2,PI/2.[ (SIN_COS9:def 1), total by LEIBNIZ1, which is Real.arctan; PI (SIN_COS:def 28) is Real.pi. (3) is_classical_solution_on (PDE_DGM:def 4) is the conjunction of the three fields of the structure IsClassicalSolutionOn. Regularity (PDE_DGM:def 1): has_jderiv_at a,b,x,t (PDE_CAL:def 4) says f(x+h,t+k) - f(x,t) - (a*h + b*k) is o(max(|h|,|k|)), which is HasFDerivAt of uncurry f at (x,t) for the linear map (h,k) |-> a*h + b*k in Mathlib's sup norm on R x R (every continuous linear map R x R -> R has this form, and |h| < d & |k| < d is max(|h|,|k|) < d); so is_differentiable_at x,t (PDE_CAL:def 5) is DifferentiableAt R (uncurry f) (x,t). FDIFF_1:def 4 is_differentiable_in of a total real function (linear part plus rest function on a neighbourhood) is DifferentiableAt R g x. Transport (PDE_DGM:def 2): deriv (PDE_CAL:def 1: diff(g,x) of FDIFF_1:def 5 where g is differentiable at x, 0 elsewhere) is Mathlib's deriv, which is 0 where g is not differentiable; tslice(f,x) (PDE_CAL:def 3) is fun t => f x t and xslice(f,t) (PDE_CAL:def 2) is fun y => f y t; the equation is the Lean one with the same left-associated products. Biot-Savart (PDE_DGM:def 3) is the pair relation of the vorticity slice and the deriv of the velocity slice for every t in the time set. (4) are_Hilbert_pair (PDE_HIL:def 13) is IsHilbertPair. The class f in ComplexL2 = Lp C 2 volume becomes a total square-integrable representative: PDE_HIL:def 1 asks for L-Field measurability (MESFUN6C:def 1: Re and Im measurable) and integrability of |f| (#) |f| on L-Meas, which is MemLp f 2; every class has such a representative, and every such function is a.e. strongly measurable for volume and defines a class. L-Meas = COM B-Meas on L-Field = COM(Borel_Sets,B-Meas) (MEASUR12:def 10-12) is the completed Lebesgue measure and has the same null sets as volume, so g a.e.cpfunc= h,L-Meas (LPSPACC1:def 11: g|E` = h|E` for an L-Meas-null E; all functions compared here are total) is g =ae[volume] h. R2C w (PDE_HIL:def 2) is w viewed as a complex function, Lean's coercion fun x => (w x : C). hilbertTransform f (PDE_HIL:def 12) is L2FourierInv(hilbertMultiplier(L2Fourier f)), as Lean's inverse Fourier transform of hilbertMultiplier of the Fourier transform of f. L2Fourier and L2FourierInv (PDE_HIL:def 8, 9) are L2FourierOp(f,1) and L2FourierOp(f,-1) (PDE_HIL:def 7): an element of L2FourierLimits(f,s) (PDE_HIL:def 6), i.e. a square-integrable g with int |TruncFourier(f,s,n) - g|^2 -> 0 (PDE_HIL:def 5), where TruncFourier(f,s,n)(xi) is the integral over [-n,n] of f(x)*FourierKernel(s,xi)(x) (PDE_HIL:def 4) and FourierKernel(s,xi)(x) = cos(2 PI x xi) - s sin(2 PI x xi) i (PDE_HIL:def 3), i.e. e^(-2 pi i x xi) for s = 1 (Mathlib's kernel) and e^(2 pi i x xi) for s = -1 (the inverse kernel). The complex Integral (MESFUN6C:def 3, Integral of Re plus i times Integral of Im) is specified for integrable functions, and (f (#) kernel)|[.-n,n.] is integrable for square-integrable f because L2 on a bounded interval lies in L1. By Plancherel, for square-integrable f the truncations f*1_[-n,n] lie in L1 and L2, their integral Fourier transforms are their images under Mathlib's Lp.fourierTransformLI (the isometric extension of the Schwartz-space Fourier transform; its symm for s = -1), and these converge in L2 to the image of f. So L2FourierLimits(f,s) is nonempty, each of its elements is a.e. equal to a representative of the Mathlib transform, and the choice (the Element of) and the fallback REAL --> 0c never matter. hilbertSymbol (PDE_HIL:def 10) is the Lean hilbertSymbol: i for xi < 0, -i for xi > 0, 0 at 0. hilbertMultiplier g = hilbertSymbol (#) g (PDE_HIL:def 11) is square-integrable for square-integrable g (measurable symbol of modulus at most 1) and matches Lean's hilbertMultiplier, which is a.e. multiplication by the symbol. Hence the Mizar hilbertTransform f is a.e. equal to Lean's hilbertTransform of the class of f, and the two existentials are equivalent. (5) The initial vorticity, velocity(0,t) = 0 and |velocity(x,t)| <= A*(PI/2) conjuncts read the same, with |. .| the absolute value of COMPLEX1. (6) [.0,2*c/A.[ (XXREAL_1:def 2: 0 <= a & a < 2*c/A) is Ico 0 T. rng |.xslice(vorticity,t).| is range (fun x => |vorticity x t|), since |.g.| (VALUED_1:def 11) has domain dom g = REAL and values |.g.x.|. is_greatest_in (PDE_STR:def 5: a in S and every b in S is <= a) is IsGreatest S a. (deriv xslice(velocity,t)).0 = 2*(w.t) is deriv (fun x => velocity x t) 0 = 2 * w t. (7) odeBlowUpTime(p,u0) = rpow(u0,1-p)/(p-1) and odeSolution(p,u0).t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1)) (PDE_ODE:def 2, 3) are the Lean formulas with rpow for Real.rpow. rpow (PDE_ODE:def 1) is Real.rpow case by case: x to_power y = x #R y (POWER:def 2, PREPOWER:def 7) = exp(y log x) for x > 0; ((-x) to_power y)*cos(y*PI) = exp(log|x| y) cos(y pi) for x < 0 (Real.rpow_def_of_neg); 1 for 0^0 and 0 for 0^y with y <> 0. Here p = 2, both exponents are -1 (1-2 and -1/(2-1)), and rpow(x,-1) is the inverse of x on both sides (PDE_ODE:1, Real.rpow_neg_one), so both sides have odeBlowUpTime = inverse of A/(2*c) and w t = inverse of (inverse of A/(2*c)) - t, for every t. (8) f tends_to_infty_from_left_at T (PDE_ODE:def 5: for every M there is l < T with M <= f.s for all l < s < T) is Tendsto f (nhdsWithin T (Iio T)) atTop, by tendsto_atTop and the basis of intervals Ioo l T, l < T, of the left neighbourhood filter on R. (9) Arithmetic: in this environ (the same as that of the built pde_bsv.miz, whose PDE_BSV:4 has this formula as its conclusion after its Poisson-pair antecedent) + - * / and inverse on reals are those of XCMPLX_0, and the XXREAL_3 and REAL_1 versions coincide with them on reals, so all arithmetic is that of the real field; * and / associate to the left as in Lean, and no divisor in the statement can be zero (A > 0, c > 0, x^2 + c^2 > 0, 2). Imported MML definitions relied on: XXREAL_1:def 1, 2 ([. .] and [. .[), XCMPLX_0 arithmetic and inverse with the XXREAL_3 and REAL_1 versions, SQUARE_1:def 1 (^2), COMPLEX1 |. .| of numbers, VALUED_1:def 11 (|. .| of functions) and the VALUED_1 (#) and - of functions, RELAT_1 rng, BINOP_1:def 1 (f.(x,y)), XXREAL_0 max, FUNCOP_1 -->, SIN_COS:def 28 (PI), sin and cos of SIN_COS, SIN_COS9:def 1, 3 with LEIBNIZ1 (arctan, total), POWER:def 2 and PREPOWER:def 7 (to_power), FDIFF_1:def 4, 5 (is_differentiable_in, diff), MEASUR12:def 10-12 (B-Meas, L-Field, L-Meas), MESFUN6C:def 1-3 (measurability, integrability and Integral of complex functions), MESFUNC5 and MESFUNC6 (integrability and Integral of real functions), LPSPACC1:def 11 (a.e.cpfunc=), <i> and 0c, Funcs, and the Element of.",
+      "reviewed_text": [
+        "theorem Th3:\n  for A, c being Real st 0 < A & 0 < c holds\n  StrFields(A,c) is_classical_solution_on 0,[.0,2*c/A.[ &\n  (for x being Real holds\n    (the vorticity of StrFields(A,c)).(x,0) = (-(A*x))/(x^2 + c^2)) &\n  (for t being Real holds (the velocity of StrFields(A,c)).(0,t) = 0) &\n  (for x, t being Real holds\n    |.(the velocity of StrFields(A,c)).(x,t).| <= A*(PI/2)) &\n  (for t being Real st t in [.0,2*c/A.[ holds\n    odeSolution(2,A/(2*c)).t is_greatest_in\n      rng |.xslice(the vorticity of StrFields(A,c),t).| &\n    (deriv xslice(the velocity of StrFields(A,c),t)).0 =\n      2*(odeSolution(2,A/(2*c)).t)) &\n  2*c/A = odeBlowUpTime(2,A/(2*c)) &\n  odeSolution(2,A/(2*c)) tends_to_infty_from_left_at 2*c/A"
+      ],
+      "updated": "2026-12-02T07:13:40+00:00",
+      "reviewed_definitions": [
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  struct DGFields (# vorticity, velocity -> Function of [:REAL,REAL:],REAL #);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let F be DGFields, I be Subset of REAL;\n  pred F has_classical_regularity_on I means\n  :Def1:\n  (for x, t being Real st t in I holds\n    the vorticity of F is_differentiable_at x,t) &\n  (for x, t being Real st t in I holds\n    xslice(the velocity of F,t) is_differentiable_in x);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let a be Real, F be DGFields, I be Subset of REAL;\n  pred F satisfies_transport_equation_on a,I means\n  :Def2:\n  for x, t being Real st t in I holds\n  (deriv tslice(the vorticity of F,x)).t +\n    a * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x =\n  (deriv xslice(the velocity of F,t)).x * (the vorticity of F).(x,t);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let F be DGFields, I be Subset of REAL;\n  pred F satisfies_Biot_Savart_on I means\n  :Def3:\n  for t being Real st t in I holds\n  xslice(the vorticity of F,t), deriv xslice(the velocity of F,t)\n    are_Hilbert_pair;"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let a be Real, F be DGFields, I be Subset of REAL;\n  pred F is_classical_solution_on a,I means\n  :Def4:\n  F has_classical_regularity_on I &\n  F satisfies_transport_equation_on a,I &\n  F satisfies_Biot_Savart_on I;"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let A, c, t be Real;\n  func StrHeight(A,c,t) -> Real equals\n  :Def1:\n  c - A*t/2;"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let A, c be Real;\n  func StrVorticity(A,c) -> Function of [:REAL,REAL:],REAL means\n  :Def2:\n  for x, t being Real holds\n    it.(x,t) = (-(A*x))/(x^2 + StrHeight(A,c,t)^2);"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let A, c be Real;\n  func StrVelocity(A,c) -> Function of [:REAL,REAL:],REAL means\n  :Def3:\n  for x, t being Real holds it.(x,t) = A*arctan(x/StrHeight(A,c,t));"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let A, c be Real;\n  func StrFields(A,c) -> DGFields equals\n  :Def4:\n  DGFields(# StrVorticity(A,c), StrVelocity(A,c) #);"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let S be real-membered set, a be Real;\n  pred a is_greatest_in S means\n  :Def5:\n  a in S & for b being Real st b in S holds b <= a;"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of REAL,REAL;\n  func deriv f -> Function of REAL,REAL means\n  :Def1:\n  for x being Real holds\n    (f is_differentiable_in x implies it.x = diff(f,x)) &\n    (not f is_differentiable_in x implies it.x = 0);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, t be Real;\n  func xslice(f,t) -> Function of REAL,REAL means\n  :Def2:\n  for x being Real holds it.x = f.(x,t);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, x be Real;\n  func tslice(f,x) -> Function of REAL,REAL means\n  :Def3:\n  for t being Real holds it.t = f.(x,t);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, a,b,x,t be Real;\n  pred f has_jderiv_at a,b,x,t means\n  :Def4:\n  for e being Real st 0 < e ex d being Real st 0 < d &\n  for h,k being Real st |.h.| < d & |.k.| < d holds\n    |.f.(x+h,t+k) - f.(x,t) - (a*h + b*k).| <= e * max(|.h.|,|.k.|);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, x,t be Real;\n  pred f is_differentiable_at x,t means\n  :Def5:\n  ex a,b being Real st f has_jderiv_at a,b,x,t;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  attr f is square-integrable means\n  :Def1:\n  (ex E being Element of L-Field st E = dom f & f is E-measurable) &\n  |.f.| (#) |.f.| is_integrable_on L-Meas;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let w be Function of REAL,REAL;\n  func R2C w -> Function of REAL,COMPLEX equals\n  :Def2:\n  w;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let s, xi be Real;\n  func FourierKernel(s,xi) -> Function of REAL,COMPLEX means\n  :Def3:\n  for x being Real holds it.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i>;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real, n be Nat;\n  func TruncFourier(f,s,n) -> Function of REAL,COMPLEX means\n  :Def4:\n  for xi being Real holds\n  it.xi = Integral(L-Meas,(f (#) FourierKernel(s,xi))|[.-n,n.]);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f, g be PartFunc of REAL,COMPLEX, s be Real;\n  pred g is_L2FourierLimit_of f,s means\n  :Def5:\n  g is square-integrable &\n  for e being Real st 0 < e ex N being Nat st\n  for n being Nat st N <= n holds\n  TruncFourier(f,s,n) - g is square-integrable &\n  Integral(L-Meas,|.TruncFourier(f,s,n) - g.| (#)\n    |.TruncFourier(f,s,n) - g.|) < e;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real;\n  func L2FourierLimits(f,s) -> Subset of Funcs(REAL,COMPLEX) equals\n  :Def6:\n  {g where g is Function of REAL,COMPLEX : g is_L2FourierLimit_of f,s};"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real;\n  func L2FourierOp(f,s) -> Function of REAL,COMPLEX equals\n  :Def7:\n  the Element of L2FourierLimits(f,s) if L2FourierLimits(f,s) <> {}\n  otherwise REAL --> 0c;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func L2Fourier f -> Function of REAL,COMPLEX equals\n  :Def8:\n  L2FourierOp(f,1);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func L2Fourier f -> Function of REAL,COMPLEX equals\n  :Def8:\n  L2FourierOp(f,1);\n  coherence;\n  func L2FourierInv f -> Function of REAL,COMPLEX equals\n  :Def9:\n  L2FourierOp(f,-1);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  func hilbertSymbol -> Function of REAL,COMPLEX means\n  :Def10:\n  for xi being Real holds\n  (xi < 0 implies it.xi = <i>) & (0 < xi implies it.xi = -<i>) &\n  (xi = 0 implies it.xi = 0);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let g be PartFunc of REAL,COMPLEX;\n  func hilbertMultiplier g -> PartFunc of REAL,COMPLEX equals\n  :Def11:\n  hilbertSymbol (#) g;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func hilbertTransform f -> Function of REAL,COMPLEX equals\n  :Def12:\n  L2FourierInv(hilbertMultiplier(L2Fourier f));"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let w, v be Function of REAL,REAL;\n  pred w,v are_Hilbert_pair means\n  :Def13:\n  ex f being Function of REAL,COMPLEX st f is square-integrable &\n  R2C w a.e.cpfunc= f,L-Meas & R2C v a.e.cpfunc= hilbertTransform f,L-Meas;"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let x, y be Real;\n  func rpow(x,y) -> Real equals\n  :Def1:\n  x to_power y if 0 < x,\n  ((-x) to_power y) * cos(y*PI) if x < 0,\n  1 if x = 0 & y = 0\n  otherwise 0;"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let p, u0 be Real;\n  func odeBlowUpTime(p,u0) -> Real equals\n  :Def2:\n  rpow(u0,1-p)/(p-1);"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let p, u0 be Real;\n  func odeSolution(p,u0) -> Function of REAL,REAL means\n  :Def3:\n  for t being Real holds\n  it.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1));"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let f be Function of REAL,REAL, T be Real;\n  pred f tends_to_infty_from_left_at T means\n  :Def5:\n  for M being Real ex l being Real st l < T &\n  for s being Real st l < s & s < T holds M <= f.s;"
+        }
+      ]
+    },
+    {
+      "id": "Real.pi",
+      "name": "Real.pi",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean",
+      "statement": "Real.pi : ℝ (2 * Classical.choose exists_cos_eq_zero, twice the zero of cos in [1,2])",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "PI",
+      "target_file": "text/pde_str.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T01:44:20+00:00"
+    },
+    {
+      "id": "PDE.Analysis.IsHilbertPair.translate",
+      "name": "PDE.Analysis.IsHilbertPair.translate",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair/Translation.lean",
+      "statement": "PDE.Analysis.IsHilbertPair.translate : ∀ {ω v : ℝ → ℝ},\n  PDE.Analysis.IsHilbertPair ω v → ∀ (a : ℝ), PDE.Analysis.IsHilbertPair (fun x => ω (x - a)) fun x => v (x - a)",
+      "depends_on": [
+        "PDE.Analysis.IsHilbertPair"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_TRL:34",
+      "target_file": "text/pde_trl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T07:47:08+00:00"
+    },
+    {
+      "id": "DeGregorio.IsClassicalSolutionOn.translate",
+      "name": "DeGregorio.IsClassicalSolutionOn.translate",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Fluid/DeGregorio/Translation.lean",
+      "statement": "DeGregorio.IsClassicalSolutionOn.translate : ∀ {a : ℝ} {fields : DeGregorio.Fields} {times : Set ℝ},\n  DeGregorio.IsClassicalSolutionOn a fields times →\n    ∀ (x₀ : ℝ), DeGregorio.IsClassicalSolutionOn a (fields.translate x₀) times",
+      "depends_on": [
+        "DeGregorio.Fields",
+        "DeGregorio.IsClassicalSolutionOn",
+        "DeGregorio.Fields.translate",
+        "DeGregorio.HasClassicalRegularityOn",
+        "PDE.Analysis.IsHilbertPair",
+        "PDE.Analysis.IsHilbertPair.translate"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:4",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T07:47:08+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.isClassicalSolutionOn_translate",
+      "name": "GeneralizedCLM.isClassicalSolutionOn_translate",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.isClassicalSolutionOn_translate : ∀ {K b₀ : ℝ},\n  0 < K →\n    ∀ (x₀ : ℝ),\n      DeGregorio.IsClassicalSolutionOn (1 / 2) ((GeneralizedCLM.fields K b₀).translate x₀)\n        (Set.Iio (8 * b₀ ^ 3 / (3 * K)))",
+      "depends_on": [
+        "DeGregorio.IsClassicalSolutionOn",
+        "DeGregorio.Fields.translate",
+        "GeneralizedCLM.fields",
+        "DeGregorio.IsClassicalSolutionOn.translate",
+        "GeneralizedCLM.isClassicalSolutionOn"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:7",
+      "target_file": "text/pde_blw.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T08:07:44+00:00"
+    },
+    {
+      "id": "Real.sqrt",
+      "name": "Real.sqrt",
+      "kind": "definition",
+      "source_path": "Mathlib/Analysis/Real/Sqrt.lean",
+      "statement": "Real.sqrt : ℝ → ℝ (√x = NNReal.sqrt (Real.toNNReal x))",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "Rsqrt",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.isGreatest_abs_vorticity",
+      "name": "GeneralizedCLM.isGreatest_abs_vorticity",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.isGreatest_abs_vorticity : ∀ {K b₀ t : ℝ},\n  0 < K →\n    0 < GeneralizedCLM.height K b₀ t →\n      IsGreatest (Set.range fun x => |GeneralizedCLM.vorticity K b₀ x t|)\n        (√3 * (3 * K / (8 * GeneralizedCLM.height K b₀ t ^ 3)))",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.vorticity",
+        "IsGreatest",
+        "Real.sqrt"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:10",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.profile_sqrt",
+      "name": "GeneralizedCLM.profile_sqrt",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.profile_sqrt : ∀ (ξ : ℝ), GeneralizedCLM.profile (√(3 / 8)) ξ = -(2 * √(3 / 8) * ξ) / (ξ ^ 2 + √(3 / 8) ^ 2) ^ 2",
+      "depends_on": [
+        "GeneralizedCLM.profile",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.height",
+        "Real.sqrt"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_GCL:12",
+      "target_file": "text/pde_gcl.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T02:19:02+00:00"
+    },
+    {
+      "id": "MeasureTheory.Integrable",
+      "name": "MeasureTheory.Integrable",
+      "kind": "definition",
+      "source_path": "Mathlib/MeasureTheory/Function/L1Space/Integrable.lean",
+      "statement": "MeasureTheory.Integrable : (α → ε) → Measure α → Prop; Integrable f μ = (AEStronglyMeasurable f μ ∧ HasFiniteIntegral f μ), HasFiniteIntegral f μ = (∫⁻ a, ‖f a‖ₑ ∂μ < ∞) (here α = ℝ, ε = ℝ, μ = volume)",
+      "depends_on": [],
+      "external": [],
+      "status": "done",
+      "target_name": "is_integrable_on L-Meas",
+      "target_file": "text/pde_isq.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:45:53+00:00"
+    },
+    {
+      "id": "MeasureTheory.integral",
+      "name": "MeasureTheory.integral",
+      "kind": "definition",
+      "source_path": "Mathlib/MeasureTheory/Integral/Bochner/Basic.lean",
+      "statement": "MeasureTheory.integral : Measure α → (α → G) → G; ∫ x, f x ∂μ = if CompleteSpace G then (if hf : Integrable f μ then L1.integral (hf.toL1 f) else 0) else 0 (here α = ℝ, G = ℝ, μ = volume)",
+      "depends_on": [
+        "MeasureTheory.Integrable"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "BochnerInt",
+      "target_file": "text/pde_isq.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:45:53+00:00"
+    },
+    {
+      "id": "PDE.Analysis.integral_sq_conjugate_poisson",
+      "name": "PDE.Analysis.integral_sq_conjugate_poisson",
+      "kind": "theorem",
+      "source_path": ".lake/packages/LeanPDE/PDE/Analysis/Fourier/HilbertTransform/RealPair/Poisson.lean",
+      "statement": "PDE.Analysis.integral_sq_conjugate_poisson : ∀ {ε : ℝ}, 0 < ε → ∫ (x : ℝ), (x / (ε ^ 2 + x ^ 2)) ^ 2 = Real.pi / (2 * ε)",
+      "depends_on": [
+        "MeasureTheory.integral",
+        "Real.pi"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ISQ:19",
+      "target_file": "text/pde_isq.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:45:53+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.integral_sq_velocity",
+      "name": "GeneralizedCLM.integral_sq_velocity",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.integral_sq_velocity : ∀ {K b₀ t : ℝ},\n  0 < GeneralizedCLM.height K b₀ t →\n    MeasureTheory.Integrable (fun x => GeneralizedCLM.velocity K b₀ x t ^ 2) MeasureTheory.volume ∧\n      ∫ (x : ℝ), GeneralizedCLM.velocity K b₀ x t ^ 2 = Real.pi * K ^ 2 / (2 * GeneralizedCLM.height K b₀ t ^ 3)",
+      "depends_on": [
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.velocity",
+        "PDE.Analysis.integral_sq_conjugate_poisson",
+        "MeasureTheory.integral",
+        "MeasureTheory.Integrable",
+        "Real.pi"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_ISQ:20",
+      "target_file": "text/pde_isq.miz",
+      "review": null,
+      "review_note": null,
+      "reviewed_text": [],
+      "updated": "2026-12-02T03:45:53+00:00"
+    },
+    {
+      "id": "GeneralizedCLM.blowup",
+      "name": "GeneralizedCLM.blowup",
+      "kind": "theorem",
+      "source_path": "GeneralizedCLM/Blowup.lean",
+      "statement": "GeneralizedCLM.blowup : ∀ {K b₀ : ℝ},\n  0 < K →\n    0 < b₀ →\n      ∀ (x₀ : ℝ),\n        have T := 8 * b₀ ^ 3 / (3 * K);\n        have w := PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution 2 (3 * K / (8 * b₀ ^ 3));\n        have F := (GeneralizedCLM.fields K b₀).translate x₀;\n        DeGregorio.IsClassicalSolutionOn (1 / 2) F (Set.Iio T) ∧\n          (∀ (x : ℝ), F.vorticity x 0 = -(2 * K * (x - x₀)) / ((x - x₀) ^ 2 + b₀ ^ 2) ^ 2) ∧\n            (∀ (t : ℝ), F.velocity x₀ t = 0) ∧\n              (∀ t < T,\n                  (∀ (x : ℝ),\n                      PDE.Analysis.HasHilbertPV (fun y => F.vorticity y t) x (deriv (fun y => F.velocity y t) x)) ∧\n                    IsGreatest (Set.range fun x => |F.vorticity x t|) (√3 * w t) ∧\n                      deriv (fun x => F.velocity x t) x₀ = 8 / 3 * w t ∧\n                        MeasureTheory.Integrable (fun x => F.velocity x t ^ 2) MeasureTheory.volume ∧\n                          ∫ (x : ℝ), F.velocity x t ^ 2 = 4 * Real.pi * K / 3 * w t ∧\n                            ∀ (x : ℝ),\n                              F.vorticity x t = (T - t)⁻¹ * GeneralizedCLM.profile K ((x - x₀) / (T - t) ^ (1 / 3))) ∧\n                T = PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime 2 (3 * K / (8 * b₀ ^ 3)) ∧\n                  Filter.Tendsto w (nhdsWithin T (Set.Iio T)) Filter.atTop",
+      "depends_on": [
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeSolution",
+        "DeGregorio.Fields",
+        "DeGregorio.Fields.translate",
+        "GeneralizedCLM.fields",
+        "DeGregorio.IsClassicalSolutionOn",
+        "PDE.Analysis.HasHilbertPV",
+        "GeneralizedCLM.profile",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.odeBlowUpTime_two",
+        "GeneralizedCLM.isClassicalSolutionOn_translate",
+        "GeneralizedCLM.height",
+        "GeneralizedCLM.vorticity",
+        "GeneralizedCLM.vorticity.eq_1",
+        "GeneralizedCLM.velocity",
+        "GeneralizedCLM.cube_pos",
+        "GeneralizedCLM.height_pos",
+        "GeneralizedCLM.solution_two_eq",
+        "GeneralizedCLM.isGreatest_abs_vorticity",
+        "GeneralizedCLM.hasHilbertPV_translate",
+        "GeneralizedCLM.hasDerivAt_velocity",
+        "GeneralizedCLM.integral_sq_velocity",
+        "GeneralizedCLM.vorticity_eq_profile",
+        "PDE.Solution.Singularity.FiniteTime.NonlinearHeat.tendsto_odeSolution"
+      ],
+      "external": [],
+      "status": "done",
+      "target_name": "PDE_BLW:8",
+      "target_file": "text/pde_blw.miz",
+      "review": "approved",
+      "review_note": "Approved. Th8 is GeneralizedCLM.blowup with its three lets inlined: T = 8*b0|^3/(3*K), w = odeSolution(2,3*K/(8*b0|^3)) and F = DGTranslate(GclFields(K,b0),x0). Binders, hypotheses (0 < K, 0 < b0, then x0) and the conjunct tree agree: the classical solution on Iio T; the vorticity at time 0 for all x; F.velocity x0 t = 0 for all t; for every t < T the six conjuncts in the Lean order (HasHilbertPV at every x, IsGreatest, deriv at x0, Integrable, the integral, the self-similar form at every x); T = odeBlowUpTime; Tendsto. The formula is word for word the conclusion of the committed PDE_BSV:10, whose vocabularies, notations, constructors and registrations are those of the draft, so it parses as read here. Representation differences, each preserving the claim: (1) DeGregorio.Fields (two curried maps R -> R -> R) is the struct DGFields with selectors vorticity and velocity of type Function of [:REAL,REAL:],REAL. F.vorticity x t is (the vorticity of F).(x,t), fun y => F.vorticity y t is xslice(..,t) and F.vorticity x as a function of t is tslice(..,x). Fields.translate is DGTranslate, with xshift(f,x0).(x,t) = f.(x-x0,t). fields, height, vorticity, velocity and profile are GclFields, GclHeight, GclVorticity, GclVelocity and GclProfile with the same formulas. (2) Arithmetic: the notations list XCMPLX_0 after XXREAL_3, so + - * / and \" are XCMPLX_0:def 4-9, with x/0 = 0 and 0\" = 0 as for Lean division and inverse on R. The natural powers b0^3 and x^2 are b0|^3 (NEWTON:def 1) and x^2 (SQUARE_1:def 1, x*x). The real powers ^ (1/3 : R) and those inside odeBlowUpTime and odeSolution are rpow (x to_power y (POWER:def 2) for x > 0, ((-x) to_power y)*cos(y*PI) for x < 0, 1 for x = y = 0, 0 otherwise), which equals Real.rpow for every base and exponent (Real.rpow_def_of_pos, rpow_def_of_neg, rpow_zero, zero_rpow). 1/2, 1/3 and 8/3 are exact reals. By the priorities (|^ 90, . 100, * and / 64, left associative) 8*b0|^3/(3*K) is (8*b0^3)/(3*K), 4*PI*K/3*odeSolution(..).t is ((4*pi*K)/3)*w t and (T - t)\" * GclProfile(..) is (T - t)⁻¹ * profile K (..). PI (SIN_COS:def 28) is Real.pi, Rsqrt 3 is sqrt 3 (SQUARE_1:def 2), i.e. √3, and |.r.| (COMPLEX1:def 12) is |r|. (3) Iio T is left_open_halfline T, the LIMFUNC1 synonym of halfline T = ].-infty,T.[ (PROB_1:def 10, XXREAL_1), the set of reals below T. (4) IsClassicalSolutionOn (a structure of three propositions) is the conjunction is_classical_solution_on. Regularity: DifferentiableAt R (Function.uncurry vorticity) (x,t) on R x R with the sup norm, where every continuous linear map is (h,k) |-> a*h + b*k, is is_differentiable_at x,t, i.e. has_jderiv_at a,b,x,t for some a, b (the error is at most e*max(|h|,|k|) when |h|, |k| < d); DifferentiableAt of the x-slice of the velocity is is_differentiable_in (FDIFF_1:def 4). The transport equation is the Lean equation, with deriv taking diff (FDIFF_1:def 5) where f is differentiable and 0 elsewhere, as the Mathlib deriv. Biot-Savart is satisfies_Biot_Savart_on with are_Hilbert_pair. (5) IsHilbertPair w v is w,v are_Hilbert_pair. An element of ComplexL2 = Lp C 2 volume corresponds to a square-integrable total f : REAL -> COMPLEX (Re f and Im f measurable on L-Field (MESFUN6C:def 1, MESFUNC6:def 1, MESFUNC1:def 16) and |.f.| (#) |.f.| (VALUED_1:def 11, 4) integrable (MESFUNC6:def 4)), and =ᵐ[volume] is a.e.cpfunc= ..,L-Meas (LPSPACC1:def 11); R2C is the coercion R -> C. L-Meas = COM B-Meas on L-Field = COM(Borel_Sets,B-Meas) (MEASUR12:def 11, 12) is the completion of volume on R: the two have the same null sets up to subsets and the same integrals, every Lean class has a Borel (so L-Field-measurable) representative, and every L-Field-measurable function is AEStronglyMeasurable. Lp.fourierTransformₗᵢ R C is the isometric extension of the Schwartz-space Fourier transform with kernel e^(-2 pi i x xi). L2Fourier f = L2FourierOp(f,1) is a chosen L^2 limit (is_L2FourierLimit_of, L2FourierLimits) of TruncFourier(f,1,n) = the integral over [-n,n] of f(x)(cos(2 pi x xi) - i sin(2 pi x xi)) (FourierKernel; MESFUN6C:def 3, integrable for square-integrable f). By Plancherel the truncations converge in L^2 to the Mathlib transform, so the set of limits is non-empty and each limit equals the Mathlib transform a.e.; s = -1 (L2FourierInv) likewise gives the inverse transform. hilbertSymbol is the Lean symbol (i for xi < 0, -i for xi > 0, 0 at 0) and hilbertMultiplier is the pointwise product (VALUED_1:def 4), which keeps square-integrability. So hilbertTransform f equals the Lean hilbertTransform of the class of f a.e., and as are_Hilbert_pair only uses a.e. equalities, the choices in L2FourierOp do not matter. (6) HasHilbertPV f x h is f has_HilbertPV_at x,h: IntegrableOn (fun t => f (x - t) / t) {t | ε < |t|} is HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas (the restriction to the open set PVRegion e = {t : e < |t|}, which is integrability for volume.restrict); hilbertTruncation is π⁻¹ times the set integral, which is 0 when the integrand is not integrable, as in the Mizar hilbertTruncation ((1/PI)*Integral(..) if integrable, else 0); Tendsto along 𝓝[>] 0 to 𝓝 h is: for every r > 0 there is d > 0 with |hilbertTruncation(f,x,e) - h| < r for 0 < e < d. At t = 0 both integrands are f(x)/0 = 0. (7) IsGreatest (range fun x => |F.vorticity x t|) a is a is_greatest_in rng |.xslice(..,t).| (a in S and b <= a for every b in S); |.f.| (VALUED_1:def 11) is the pointwise absolute value with dom = REAL, so its rng is Set.range. (8) Integrable (fun x => F.velocity x t ^ 2) and ∫ x, F.velocity x t ^ 2 = 4 * pi * K / 3 * w t are stated for every g : Function of REAL,REAL with g.x = ((the velocity of F).(x,t))^2 for all x. Such a g exists (a Function of REAL,REAL can be defined by this real-valued expression in x) and is unique (FUNCT_2:63), namely the Lean integrand, so the universal clause says exactly the two claims about that function and is not vacuous. g is_integrable_on L-Meas (MESFUNC6:def 4, MESFUNC5:def 17: L-Field-measurable on dom g = REAL with finite integrals of max+ g and max- g) is Integrable g volume (AEStronglyMeasurable and a finite lintegral of the norm) through the completion. BochnerInt g is Integral(L-Meas,g) (MESFUNC6:def 3, MESFUNC5:def 16: the integral of the positive part minus that of the negative part) if g is integrable and 0 otherwise, which is the Bochner integral of a real function; with the integrability conjunct the two equations agree. (9) Tendsto w (𝓝[<] T) atTop is w tends_to_infty_from_left_at T (for every M there is l < T with M <= w.s for l < s < T), since the intervals Ioo l T with l < T form a basis of 𝓝[<] T. (10) odeBlowUpTime(p,u0) = rpow(u0,1-p)/(p-1) and odeSolution(p,u0).t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1)) are the LeanPDE formulas, here with p = 2. Imported MML definitions relied on: XCMPLX_0:def 1 (<i>) and def 4-9; NEWTON:def 1; SQUARE_1:def 1, 2; POWER:def 2; SIN_COS cos and SIN_COS:def 28 (PI); COMPLEX1:def 12; VALUED_1:def 4, 9, 11; RELAT_1 rng and restriction; PROB_1:def 10 with the LIMFUNC1 synonym left_open_halfline; XXREAL_1 intervals; XXREAL_0 max; FUNCOP_1 --> and 0c; FUNCT_2 Funcs; FDIFF_1:def 4, 5; MESFUNC1:def 16; MESFUNC6:def 1, 3, 4; MESFUNC5:def 16, 17; MESFUN6C:def 1, 2, 3; LPSPACC1:def 11; MEASUR12:def 11, 12. The L2FourierInv entry of reviewed_definitions shares its definition block with L2Fourier, so that contiguous piece also contains L2Fourier and its coherence line.",
+      "reviewed_text": [
+        "theorem Th8:\n  for K, b0 being Real st 0 < K & 0 < b0\n  for x0 being Real holds\n  DGTranslate(GclFields(K,b0),x0) is_classical_solution_on 1/2,\n    left_open_halfline(8*b0|^3/(3*K)) &\n  (for x being Real holds\n    (the vorticity of DGTranslate(GclFields(K,b0),x0)).(x,0) =\n      (-(2*K*(x - x0)))/(((x - x0)^2 + b0^2)^2)) &\n  (for t being Real holds\n    (the velocity of DGTranslate(GclFields(K,b0),x0)).(x0,t) = 0) &\n  (for t being Real st t < 8*b0|^3/(3*K) holds\n    (for x being Real holds\n      xslice(the vorticity of DGTranslate(GclFields(K,b0),x0),t)\n        has_HilbertPV_at x,\n        (deriv xslice(the velocity of DGTranslate(GclFields(K,b0),x0),t)).x)\n    &\n    (Rsqrt 3)*(odeSolution(2,3*K/(8*b0|^3)).t) is_greatest_in\n      rng |.xslice(the vorticity of DGTranslate(GclFields(K,b0),x0),t).| &\n    (deriv xslice(the velocity of DGTranslate(GclFields(K,b0),x0),t)).x0 =\n      8/3*(odeSolution(2,3*K/(8*b0|^3)).t) &\n    (for g being Function of REAL,REAL st\n      (for x being Real holds\n        g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2)\n     holds g is_integrable_on L-Meas &\n       BochnerInt g = 4*PI*K/3*odeSolution(2,3*K/(8*b0|^3)).t) &\n    (for x being Real holds\n      (the vorticity of DGTranslate(GclFields(K,b0),x0)).(x,t) =\n        (8*b0|^3/(3*K) - t)\" *\n        GclProfile(K,(x - x0)/rpow(8*b0|^3/(3*K) - t,1/3)))) &\n  8*b0|^3/(3*K) = odeBlowUpTime(2,3*K/(8*b0|^3)) &\n  odeSolution(2,3*K/(8*b0|^3)) tends_to_infty_from_left_at 8*b0|^3/(3*K)"
+      ],
+      "updated": "2026-12-02T08:07:44+00:00",
+      "reviewed_definitions": [
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of REAL,REAL;\n  func deriv f -> Function of REAL,REAL means\n  :Def1:\n  for x being Real holds\n    (f is_differentiable_in x implies it.x = diff(f,x)) &\n    (not f is_differentiable_in x implies it.x = 0);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, t be Real;\n  func xslice(f,t) -> Function of REAL,REAL means\n  :Def2:\n  for x being Real holds it.x = f.(x,t);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, x be Real;\n  func tslice(f,x) -> Function of REAL,REAL means\n  :Def3:\n  for t being Real holds it.t = f.(x,t);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, a,b,x,t be Real;\n  pred f has_jderiv_at a,b,x,t means\n  :Def4:\n  for e being Real st 0 < e ex d being Real st 0 < d &\n  for h,k being Real st |.h.| < d & |.k.| < d holds\n    |.f.(x+h,t+k) - f.(x,t) - (a*h + b*k).| <= e * max(|.h.|,|.k.|);"
+        },
+        {
+          "file": "text/pde_cal.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, x,t be Real;\n  pred f is_differentiable_at x,t means\n  :Def5:\n  ex a,b being Real st f has_jderiv_at a,b,x,t;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  attr f is square-integrable means\n  :Def1:\n  (ex E being Element of L-Field st E = dom f & f is E-measurable) &\n  |.f.| (#) |.f.| is_integrable_on L-Meas;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let w be Function of REAL,REAL;\n  func R2C w -> Function of REAL,COMPLEX equals\n  :Def2:\n  w;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let s, xi be Real;\n  func FourierKernel(s,xi) -> Function of REAL,COMPLEX means\n  :Def3:\n  for x being Real holds it.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i>;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real, n be Nat;\n  func TruncFourier(f,s,n) -> Function of REAL,COMPLEX means\n  :Def4:\n  for xi being Real holds\n  it.xi = Integral(L-Meas,(f (#) FourierKernel(s,xi))|[.-n,n.]);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f, g be PartFunc of REAL,COMPLEX, s be Real;\n  pred g is_L2FourierLimit_of f,s means\n  :Def5:\n  g is square-integrable &\n  for e being Real st 0 < e ex N being Nat st\n  for n being Nat st N <= n holds\n  TruncFourier(f,s,n) - g is square-integrable &\n  Integral(L-Meas,|.TruncFourier(f,s,n) - g.| (#)\n    |.TruncFourier(f,s,n) - g.|) < e;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real;\n  func L2FourierLimits(f,s) -> Subset of Funcs(REAL,COMPLEX) equals\n  :Def6:\n  {g where g is Function of REAL,COMPLEX : g is_L2FourierLimit_of f,s};"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX, s be Real;\n  func L2FourierOp(f,s) -> Function of REAL,COMPLEX equals\n  :Def7:\n  the Element of L2FourierLimits(f,s) if L2FourierLimits(f,s) <> {}\n  otherwise REAL --> 0c;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func L2Fourier f -> Function of REAL,COMPLEX equals\n  :Def8:\n  L2FourierOp(f,1);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func L2Fourier f -> Function of REAL,COMPLEX equals\n  :Def8:\n  L2FourierOp(f,1);\n  coherence;\n  func L2FourierInv f -> Function of REAL,COMPLEX equals\n  :Def9:\n  L2FourierOp(f,-1);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  func hilbertSymbol -> Function of REAL,COMPLEX means\n  :Def10:\n  for xi being Real holds\n  (xi < 0 implies it.xi = <i>) & (0 < xi implies it.xi = -<i>) &\n  (xi = 0 implies it.xi = 0);"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let g be PartFunc of REAL,COMPLEX;\n  func hilbertMultiplier g -> PartFunc of REAL,COMPLEX equals\n  :Def11:\n  hilbertSymbol (#) g;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be PartFunc of REAL,COMPLEX;\n  func hilbertTransform f -> Function of REAL,COMPLEX equals\n  :Def12:\n  L2FourierInv(hilbertMultiplier(L2Fourier f));"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let w, v be Function of REAL,REAL;\n  pred w,v are_Hilbert_pair means\n  :Def13:\n  ex f being Function of REAL,COMPLEX st f is square-integrable &\n  R2C w a.e.cpfunc= f,L-Meas & R2C v a.e.cpfunc= hilbertTransform f,L-Meas;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be Function of REAL,REAL, x be Real;\n  func HilbertPVIntegrand(f,x) -> Function of REAL,REAL means\n  :Def14:\n  for t being Real holds it.t = f.(x-t)/t;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let e be Real;\n  func PVRegion e -> Subset of REAL equals\n  :Def15:\n  {t where t is Real : e < |.t.|};"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be Function of REAL,REAL, x, e be Real;\n  func hilbertTruncation(f,x,e) -> Real means\n  :Def16:\n  ex R being Real st\n  R = Integral(L-Meas,HilbertPVIntegrand(f,x)|PVRegion e) & it = (1/PI)*R\n  if HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas\n  otherwise it = 0;"
+        },
+        {
+          "file": "text/pde_hil.miz",
+          "text": "definition\n  let f be Function of REAL,REAL, x, h be Real;\n  pred f has_HilbertPV_at x,h means\n  :Def17:\n  (for e being Real st 0 < e holds\n    HilbertPVIntegrand(f,x)|PVRegion e is_integrable_on L-Meas) &\n  for r being Real st 0 < r ex d being Real st 0 < d &\n  for e being Real st 0 < e & e < d holds |.hilbertTruncation(f,x,e) - h.| < r;"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let x, y be Real;\n  func rpow(x,y) -> Real equals\n  :Def1:\n  x to_power y if 0 < x,\n  ((-x) to_power y) * cos(y*PI) if x < 0,\n  1 if x = 0 & y = 0\n  otherwise 0;"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let p, u0 be Real;\n  func odeBlowUpTime(p,u0) -> Real equals\n  :Def2:\n  rpow(u0,1-p)/(p-1);"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let p, u0 be Real;\n  func odeSolution(p,u0) -> Function of REAL,REAL means\n  :Def3:\n  for t being Real holds\n  it.t = rpow((p-1)*(odeBlowUpTime(p,u0) - t),-1/(p-1));"
+        },
+        {
+          "file": "text/pde_ode.miz",
+          "text": "definition\n  let f be Function of REAL,REAL, T be Real;\n  pred f tends_to_infty_from_left_at T means\n  :Def5:\n  for M being Real ex l being Real st l < T &\n  for s being Real st l < s & s < T holds M <= f.s;"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  struct DGFields (# vorticity, velocity -> Function of [:REAL,REAL:],REAL #);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let F be DGFields, I be Subset of REAL;\n  pred F has_classical_regularity_on I means\n  :Def1:\n  (for x, t being Real st t in I holds\n    the vorticity of F is_differentiable_at x,t) &\n  (for x, t being Real st t in I holds\n    xslice(the velocity of F,t) is_differentiable_in x);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let a be Real, F be DGFields, I be Subset of REAL;\n  pred F satisfies_transport_equation_on a,I means\n  :Def2:\n  for x, t being Real st t in I holds\n  (deriv tslice(the vorticity of F,x)).t +\n    a * (the velocity of F).(x,t) * (deriv xslice(the vorticity of F,t)).x =\n  (deriv xslice(the velocity of F,t)).x * (the vorticity of F).(x,t);"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let F be DGFields, I be Subset of REAL;\n  pred F satisfies_Biot_Savart_on I means\n  :Def3:\n  for t being Real st t in I holds\n  xslice(the vorticity of F,t), deriv xslice(the velocity of F,t)\n    are_Hilbert_pair;"
+        },
+        {
+          "file": "text/pde_dgm.miz",
+          "text": "definition\n  let a be Real, F be DGFields, I be Subset of REAL;\n  pred F is_classical_solution_on a,I means\n  :Def4:\n  F has_classical_regularity_on I &\n  F satisfies_transport_equation_on a,I &\n  F satisfies_Biot_Savart_on I;"
+        },
+        {
+          "file": "text/pde_str.miz",
+          "text": "definition\n  let S be real-membered set, a be Real;\n  pred a is_greatest_in S means\n  :Def5:\n  a in S & for b being Real st b in S holds b <= a;"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let K, b0 be Real;\n  func GclHeight(K,b0) -> Function of REAL,REAL means\n  :Def1:\n  for t being Real holds it.t = rpow(b0|^3 - 3*K*t/8,1/3);"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let K, b0 be Real;\n  func GclVorticity(K,b0) -> Function of [:REAL,REAL:],REAL means\n  :Def2:\n  for x, t being Real holds\n    it.(x,t) = (-(2*K*x))/((x^2 + (GclHeight(K,b0).t)^2)^2);"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let K, b0 be Real;\n  func GclVelocity(K,b0) -> Function of [:REAL,REAL:],REAL means\n  :Def3:\n  for x, t being Real holds\n    it.(x,t) = K*x/(GclHeight(K,b0).t*(x^2 + (GclHeight(K,b0).t)^2));"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let K, b0 be Real;\n  func GclFields(K,b0) -> DGFields equals\n  :Def4:\n  DGFields(# GclVorticity(K,b0), GclVelocity(K,b0) #);"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let K, xi be Real;\n  func GclProfile(K,xi) -> Real equals\n  :Def5:\n  (-(2*K*xi))/((xi^2 + (rpow(3*K/8,1/3))^2)^2);"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let a be Real;\n  func Rsqrt a -> Real equals\n  :Def6:\n  sqrt a if 0 <= a otherwise 0;"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let f be Function of [:REAL,REAL:],REAL, x0 be Real;\n  func xshift(f,x0) -> Function of [:REAL,REAL:],REAL means\n  :Def7:\n  for x, t being Real holds it.(x,t) = f.(x-x0,t);"
+        },
+        {
+          "file": "text/pde_gcl.miz",
+          "text": "definition\n  let F be DGFields, x0 be Real;\n  func DGTranslate(F,x0) -> DGFields equals\n  :Def8:\n  DGFields(# xshift(the vorticity of F,x0), xshift(the velocity of F,x0) #);"
+        },
+        {
+          "file": "text/pde_isq.miz",
+          "text": "definition\n  let f be Function of REAL,REAL;\n  func BochnerInt f -> Real means\n  :Def2:\n  ex R being Real st R = Integral(L-Meas,f) & it = R\n  if f is_integrable_on L-Meas\n  otherwise it = 0;"
+        }
+      ]
+    }
+  ]
+}

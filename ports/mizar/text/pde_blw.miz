@@ -1,0 +1,139 @@
+:: The blowup theorems of Level 3 (vortex stretching) and Level 3.5 (the
+:: generalized Constantin-Lax-Majda model with a = 1/2) of BlowupZoo
+:: (LeanPDE Stretching/Blowup.lean: isHilbertPair, isClassicalSolutionOn,
+:: blowup; DeGregorio/Translation.lean: IsClassicalSolutionOn.translate;
+:: GeneralizedCLM/Blowup.lean: isHilbertPair, isClassicalSolutionOn,
+:: isClassicalSolutionOn_translate, blowup). Each theorem is the conclusion
+:: of a theorem of PDE_BSV whose antecedents are Hilbert pairs: the rotated
+:: Poisson pair PDE_PTA:19, the translation of Hilbert pairs PDE_TRL:34 and
+:: the derivative Poisson pair PDE_DPP:21.
+
+environ
+ vocabularies NUMBERS, XXREAL_2, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1,
+   FUNCT_2, PARTFUN1, MEMBERED, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1,
+   ARYTM_3, CARD_1, REAL_1, VALUED_0, VALUED_1, ZFMISC_1, BINOP_1, STRUCT_0,
+   SEQ_1, SEQ_2, ORDINAL2, FDIFF_1, FCONT_1, FUNCOP_1, XXREAL_1, SQUARE_1,
+   SIN_COS, SIN_COS9, RCOMP_1, LIMFUNC1, INTEGRA1, INTEGRA5, PROB_1,
+   MEASURE1, MEASURE6, MESFUNC1, MESFUNC5, MEASUR12, NAT_1, NEWTON, POWER,
+   PREPOWER, TAYLOR_1, REALSET1, PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM,
+   PDE_STR, PDE_GCL, PDE_ISQ;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS, MEMBERED,
+   XXREAL_3, XCMPLX_0, XXREAL_0, XREAL_0, COMPLEX1, REAL_1, NAT_1, RELAT_1,
+   FUNCT_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, BINOP_1, VALUED_0,
+   VALUED_1, STRUCT_0, SEQ_1, COMSEQ_2, SEQ_2, XXREAL_1, RCOMP_1, FCONT_1,
+   SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, RFUNCT_1, RFUNCT_2, LIMFUNC1,
+   FDIFF_1, SIN_COS9, INTEGRA1, INTEGRA5, PROB_1, MEASURE1, SUPINF_2,
+   MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C, LPSPACC1, TAYLOR_1,
+   PDE_CAL, PDE_HIL, PDE_ODE, PDE_DGM, PDE_STR, PDE_GCL, PDE_ISQ;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, BINOP_1, BINOP_2, VALUED_0,
+   VALUED_1, COMPLEX1, NAT_1, STRUCT_0, SEQ_1, SEQ_2, SEQM_3, COMSEQ_2,
+   PARTFUN2, RFUNCT_1, RFUNCT_2, XXREAL_1, XXREAL_2, XXREAL_3, RCOMP_1,
+   FCONT_1, SQUARE_1, NEWTON, PREPOWER, POWER, SIN_COS, SIN_COS4, SIN_COS9,
+   LIMFUNC1, FDIFF_1, INTEGRA1, INTEGRA2, INTEGRA5, PROB_1, MEASURE1,
+   SUPINF_1, SUPINF_2, MESFUNC1, MESFUNC2, MESFUNC5, MESFUNC6, MEASUR12,
+   MESFUN6C, LPSPACC1, EXTREAL1, TAYLOR_1, PDE_CAL, PDE_HIL, PDE_ODE,
+   PDE_DGM, PDE_STR, PDE_GCL, PDE_ISQ;
+ registrations XREAL_0, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, PARTFUN1, VALUED_0, VALUED_1,
+   XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, BINOP_2, ZFMISC_1, STRUCT_0,
+   SQUARE_1, RCOMP_1, FDIFF_1, FCONT_1, FUNCOP_1, SEQ_1, SEQ_2, SEQ_4,
+   XXREAL_1, NAT_1, SIN_COS, SIN_COS9, LEIBNIZ1, MEASURE1, MEASUR12, NEWTON,
+   PREPOWER, POWER;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ theorems PDE_BSV, PDE_PTA, PDE_TRL, PDE_DPP;
+
+begin
+
+:: LeanPDE Stretching.isHilbertPair.
+theorem Th1:
+  for A, c, t being Real st 0 < StrHeight(A,c,t) holds
+  xslice(StrVorticity(A,c),t), deriv xslice(StrVelocity(A,c),t)
+    are_Hilbert_pair
+by PDE_BSV:1, PDE_PTA:19;
+
+:: LeanPDE Stretching.isClassicalSolutionOn.
+theorem Th2:
+  for A, c being Real st 0 < A holds
+  StrFields(A,c) is_classical_solution_on 0,[.0,2*c/A.[
+by PDE_BSV:3, PDE_PTA:19;
+
+:: LeanPDE Stretching.blowup.
+theorem Th3:
+  for A, c being Real st 0 < A & 0 < c holds
+  StrFields(A,c) is_classical_solution_on 0,[.0,2*c/A.[ &
+  (for x being Real holds
+    (the vorticity of StrFields(A,c)).(x,0) = (-(A*x))/(x^2 + c^2)) &
+  (for t being Real holds (the velocity of StrFields(A,c)).(0,t) = 0) &
+  (for x, t being Real holds
+    |.(the velocity of StrFields(A,c)).(x,t).| <= A*(PI/2)) &
+  (for t being Real st t in [.0,2*c/A.[ holds
+    odeSolution(2,A/(2*c)).t is_greatest_in
+      rng |.xslice(the vorticity of StrFields(A,c),t).| &
+    (deriv xslice(the velocity of StrFields(A,c),t)).0 =
+      2*(odeSolution(2,A/(2*c)).t)) &
+  2*c/A = odeBlowUpTime(2,A/(2*c)) &
+  odeSolution(2,A/(2*c)) tends_to_infty_from_left_at 2*c/A
+by PDE_BSV:4, PDE_PTA:19;
+
+:: LeanPDE DeGregorio.IsClassicalSolutionOn.translate.
+theorem Th4:
+  for a being Real, F being DGFields, I being Subset of REAL st
+    F is_classical_solution_on a,I
+  for x0 being Real holds DGTranslate(F,x0) is_classical_solution_on a,I
+by PDE_BSV:8, PDE_TRL:34;
+
+:: LeanPDE GeneralizedCLM.isHilbertPair.
+theorem Th5:
+  for K, b0, t being Real st 0 < GclHeight(K,b0).t holds
+  xslice(GclVorticity(K,b0),t), deriv xslice(GclVelocity(K,b0),t)
+    are_Hilbert_pair
+by PDE_BSV:5, PDE_DPP:21;
+
+:: LeanPDE GeneralizedCLM.isClassicalSolutionOn.
+theorem Th6:
+  for K, b0 being Real st 0 < K holds
+  GclFields(K,b0) is_classical_solution_on 1/2,
+    left_open_halfline(8*b0|^3/(3*K))
+by PDE_BSV:7, PDE_DPP:21;
+
+:: LeanPDE GeneralizedCLM.isClassicalSolutionOn_translate.
+theorem Th7:
+  for K, b0 being Real st 0 < K
+  for x0 being Real holds
+  DGTranslate(GclFields(K,b0),x0) is_classical_solution_on 1/2,
+    left_open_halfline(8*b0|^3/(3*K))
+by PDE_BSV:9, PDE_DPP:21, PDE_TRL:34;
+
+:: LeanPDE GeneralizedCLM.blowup.
+theorem Th8:
+  for K, b0 being Real st 0 < K & 0 < b0
+  for x0 being Real holds
+  DGTranslate(GclFields(K,b0),x0) is_classical_solution_on 1/2,
+    left_open_halfline(8*b0|^3/(3*K)) &
+  (for x being Real holds
+    (the vorticity of DGTranslate(GclFields(K,b0),x0)).(x,0) =
+      (-(2*K*(x - x0)))/(((x - x0)^2 + b0^2)^2)) &
+  (for t being Real holds
+    (the velocity of DGTranslate(GclFields(K,b0),x0)).(x0,t) = 0) &
+  (for t being Real st t < 8*b0|^3/(3*K) holds
+    (for x being Real holds
+      xslice(the vorticity of DGTranslate(GclFields(K,b0),x0),t)
+        has_HilbertPV_at x,
+        (deriv xslice(the velocity of DGTranslate(GclFields(K,b0),x0),t)).x)
+    &
+    (Rsqrt 3)*(odeSolution(2,3*K/(8*b0|^3)).t) is_greatest_in
+      rng |.xslice(the vorticity of DGTranslate(GclFields(K,b0),x0),t).| &
+    (deriv xslice(the velocity of DGTranslate(GclFields(K,b0),x0),t)).x0 =
+      8/3*(odeSolution(2,3*K/(8*b0|^3)).t) &
+    (for g being Function of REAL,REAL st
+      (for x being Real holds
+        g.x = ((the velocity of DGTranslate(GclFields(K,b0),x0)).(x,t))^2)
+     holds g is_integrable_on L-Meas &
+       BochnerInt g = 4*PI*K/3*odeSolution(2,3*K/(8*b0|^3)).t) &
+    (for x being Real holds
+      (the vorticity of DGTranslate(GclFields(K,b0),x0)).(x,t) =
+        (8*b0|^3/(3*K) - t)" *
+        GclProfile(K,(x - x0)/rpow(8*b0|^3/(3*K) - t,1/3)))) &
+  8*b0|^3/(3*K) = odeBlowUpTime(2,3*K/(8*b0|^3)) &
+  odeSolution(2,3*K/(8*b0|^3)) tends_to_infty_from_left_at 8*b0|^3/(3*K)
+by PDE_BSV:10, PDE_DPP:21, PDE_TRL:34;

@@ -1,0 +1,1750 @@
+:: The Plancherel inequality for the truncated Fourier integrals of
+:: PDE_HIL: for a square-integrable f and s = 1 or s = -1,
+:: TruncFourier(f,s,n) is square-integrable and
+:: int |TruncFourier(f,s,n)|^2 <= int_[-n,n] |f|^2 (Th23), by Bessel's
+:: inequality for the orthogonal exponentials e^(2 pi i s (t + j/(2n)) x)
+:: on [-n,n] (Th14), averaged over the shift t (Th21), and monotone
+:: convergence.  On the way: the exponential kernels, their integrals over
+:: intervals, orthogonality on [-n,n], |a - b u|^2, and the translation
+:: invariance of Riemann integrals of continuous functions (Th19).
+
+environ
+ vocabularies NUMBERS, SUBSET_1, XBOOLE_0, TARSKI, RELAT_1, FUNCT_1, FUNCT_2,
+   PARTFUN1, XCMPLX_0, COMPLEX1, XXREAL_0, ARYTM_1, ARYTM_3, CARD_1, REAL_1,
+   VALUED_0, VALUED_1, NAT_1, FUNCOP_1, SIN_COS, XXREAL_1, PROB_1, MESFUNC1,
+   MESFUNC5, INTEGRA5, MEASUR12, LPSPACC1, LPSPACE1, MEASURE5, INTEGRA1,
+   ORDINAL2, JGRAPH_2, CARD_3, SUPINF_2, MEASURE6, MEASUR10, XXREAL_2,
+   REALSET1, STRUCT_0, SQUARE_1, FDIFF_1, INT_1, SEQ_1, SERIES_1, FCONT_1,
+   SEQ_2, RFUNCT_3, PROB_3, RCOMP_1, ZFMISC_1, PDE_HIL;
+ notations TARSKI, XBOOLE_0, SUBSET_1, ZFMISC_1, ORDINAL1, NUMBERS,
+   XCMPLX_0, XXREAL_0, XREAL_0, XXREAL_3, COMPLEX1, REAL_1, RELAT_1,
+   FUNCT_1, RELSET_1, PARTFUN1, FUNCT_2, NAT_1, INT_1, FUNCOP_1, VALUED_0,
+   VALUED_1, XXREAL_1, XXREAL_2, RCOMP_1, CARD_3, SIN_COS, PROB_1, PROB_3,
+   KURATO_0, SETLIM_1, MEASURE1, MEASURE5, MEASURE6, SUPINF_2, FINSUB_1,
+   SEQ_1, COMSEQ_2, SEQ_2, SERIES_1, COMSEQ_3, RFUNCT_1, FCONT_1, INTEGRA1,
+   INTEGRA5, MESFUNC1, MESFUNC2, MESFUNC5, MESFUNC6, MEASUR10, MEASUR11,
+   MEASUR12, MESFUN6C, LPSPACE1, LPSPACC1, SEQ_4, STRUCT_0, SQUARE_1,
+   FDIFF_1, PDE_HIL;
+ constructors REAL_1, RELSET_1, PARTFUN1, FUNCT_2, FUNCOP_1, VALUED_0,
+   VALUED_1, XXREAL_1, XXREAL_3, RCOMP_1, SIN_COS, COMPLEX1, NAT_1, PROB_1,
+   MEASURE1, MESFUNC1, MESFUNC5, MESFUNC6, MEASUR12, MESFUN6C, LPSPACC1,
+   EXTREAL1, SUPINF_1, MESFUNC2, LPSPACE1, COMSEQ_3, FCONT_1, INTEGRA5,
+   MEASUR10, MEASUR11, MEASURE5, MEASURE6, SEQ_4, CARD_3, INTEGRA1,
+   COMSEQ_2, SEQ_2, SQUARE_1, FDIFF_1, RFUNCT_1, INT_1, SERIES_1, PROB_3,
+   KURATO_0, SETLIM_1, MESFUNC9, INTEGRA2, INTEGRA3, PDE_HIL;
+ registrations XREAL_0, NAT_1, NUMBERS, MEMBERED, ORDINAL1, XBOOLE_0, SUBSET_1,
+   RELAT_1, FUNCT_1, RELSET_1, FUNCT_2, FUNCOP_1, PARTFUN1, VALUED_0,
+   VALUED_1, XCMPLX_0, COMPLEX1, XXREAL_0, XXREAL_3, MEASURE1, SIN_COS,
+   FCONT_1, MEASURE5, INTEGRA1, XXREAL_1, XXREAL_2, RCOMP_1, COMSEQ_3,
+   MEASUR12, PROB_1, SQUARE_1, FCONT_3, FDIFF_1, SIN_COS6, INT_1, SEQ_1,
+   SERIES_1, PROB_3, MESFUNC5, MESFUNC7;
+ requirements REAL, NUMERALS, SUBSET, BOOLE, ARITHM;
+ equalities XCMPLX_0, SQUARE_1, SUBSET_1;
+ theorems TARSKI, XBOOLE_0, XREAL_0, XCMPLX_0, XXREAL_0, XXREAL_1, RELAT_1,
+   FUNCT_1, FUNCT_2, FUNCOP_1, NUMBERS, SUBSET_1, ORDINAL1, COMPLEX1,
+   XXREAL_3, COMSEQ_3, VALUED_1, FCONT_1, SIN_COS, MEASURE5, INTEGRA5,
+   MESFUNC1, XREAL_1, MESFUN7C, MESFUNC6, MESFUN6C, MESFUN14, MESFUN15,
+   MEASUR12, CARD_3, PROB_1, SEQ_4, XBOOLE_1, FINSUB_1, LPSPACE1, LPSPACC1,
+   NAT_1, XCMPLX_1, PARTFUN1, SQUARE_1, FDIFF_1, FDIFF_4, INTEGRA7,
+   INTEGRA6, BASEL_1, SERIES_1, FUZZY_5, ABSVALUE, MESFUNC9, MESFUN11,
+   PROB_4, SETLIM_1, MESFUNC5, VALUED_0, PDE_HIL, PDE_L2;
+ schemes FUNCT_2, NAT_1, SEQ_1;
+
+begin
+
+reserve n, k for Nat;
+
+:: The kernels e^(-2 pi i s xi x) for s = 1 or s = -1 multiply as
+:: exponentials, have modulus 1, and conjugation changes xi into -xi.
+theorem Th1:
+  for s, a, b, x being Real st s*s = 1 holds
+  FourierKernel(s,a).x * FourierKernel(s,b).x = FourierKernel(s,a+b).x
+proof
+  let s, a, b, x be Real;
+  assume A1: s*s = 1;
+  set A = 2*PI*x*a, B = 2*PI*x*b;
+  A2: 2*PI*x*(a+b) = A + B;
+  A3: cos(A+B) = cos A * cos B - sin A * sin B &
+    sin(A+B) = sin A * cos B + cos A * sin B by SIN_COS:75;
+  thus FourierKernel(s,a).x * FourierKernel(s,b).x
+    = (cos A - s*sin A*<i>) * FourierKernel(s,b).x by PDE_HIL:def 3
+   .= (cos A - s*sin A*<i>) * (cos B - s*sin B*<i>) by PDE_HIL:def 3
+   .= (cos A * cos B - (s*s)*(sin A*sin B))
+      - s*(sin A * cos B + cos A * sin B)*<i>
+   .= cos(A+B) - s*sin(A+B)*<i> by A1, A3
+   .= FourierKernel(s,a+b).x by A2, PDE_HIL:def 3;
+end;
+
+theorem Th2:
+  for s, a, x being Real holds
+  (FourierKernel(s,a).x)*' = FourierKernel(s,-a).x
+proof
+  let s, a, x be Real;
+  set A = 2*PI*x*a;
+  A1: 2*PI*x*(-a) = -A;
+  A2: FourierKernel(s,a).x = cos A - s*sin A*<i> by PDE_HIL:def 3
+    .= cos A + (-(s*sin A))*<i>;
+  then A3: Re(FourierKernel(s,a).x) = cos A &
+    Im(FourierKernel(s,a).x) = -(s*sin A) by COMPLEX1:12;
+  A4: cos(-A) = cos A & sin(-A) = -sin A by SIN_COS:31;
+  thus (FourierKernel(s,a).x)*'
+    = cos A - (-(s*sin A))*<i> by A3, COMPLEX1:def 11
+   .= cos(-A) - s*sin(-A)*<i> by A4
+   .= FourierKernel(s,-a).x by A1, PDE_HIL:def 3;
+end;
+
+theorem Th3:
+  for z being Complex holds z * z*' = |.z.| * |.z.|
+proof
+  let z be Complex;
+  A1: Re(z*z*') = (Re z)^2 + (Im z)^2 & Im(z*z*') = 0 by COMPLEX1:40;
+  A2: |.z*z.| = (Re z)^2 + (Im z)^2 by COMPLEX1:68;
+  thus z * z*' = Re(z*z*') + Im(z*z*')*<i> by COMPLEX1:13
+    .= |.z.| * |.z.| by A1, A2, COMPLEX1:65;
+end;
+
+theorem Th4:
+  for s, a, x being Real st s*s = 1 holds |.FourierKernel(s,a).x.| = 1
+proof
+  let s, a, x be Real;
+  assume A1: s*s = 1;
+  set A = 2*PI*x*a;
+  A2: FourierKernel(s,a).x = cos A - s*sin A*<i> by PDE_HIL:def 3
+    .= cos A + (-(s*sin A))*<i>;
+  set z = FourierKernel(s,a).x;
+  A3: Re z = cos A & Im z = -(s*sin A) by A2, COMPLEX1:12;
+  A4: (cos A)*(cos A) + (sin A)*(sin A) = 1 by SIN_COS:29;
+  A5: |.z.|*|.z.| = |.z*z.| by COMPLEX1:65
+    .= (Re z)^2 + (Im z)^2 by COMPLEX1:68
+    .= (cos A)*(cos A) + (s*s)*((sin A)*(sin A)) by A3
+    .= 1 by A1, A4;
+  A6: 0 <= |.z.| by COMPLEX1:46;
+  per cases by A6;
+  suppose |.z.| = 0;
+    hence thesis by A5;
+  end;
+  suppose A7: 0 < |.z.|;
+    now
+      assume A8: |.z.| <> 1;
+      per cases by A8, XXREAL_0:1;
+      suppose A9: |.z.| < 1;
+        then |.z.|*|.z.| < 1*1 by A7, XREAL_1:96;
+        hence contradiction by A5;
+      end;
+      suppose A10: 1 < |.z.|;
+        then 1*1 < |.z.|*|.z.| by XREAL_1:96;
+        hence contradiction by A5;
+      end;
+    end;
+    hence thesis;
+  end;
+end;
+
+:: The integrals of cos(w x + c) and sin(w x + c) over [p,q], w <> 0.
+:: (The qua Complex forces the complex arithmetic of XCMPLX_0, in which
+:: FDIFF_4 states the derivatives, instead of that of XXREAL_3.)
+theorem Th5:
+  for w, c, p, q being Real st w <> 0 & p <= q holds
+  integral(cos*AffineMap(w,c),p,q) = (sin(w*q+c) - sin(w*p+c))/w &
+  integral(sin*AffineMap(w,c),p,q) = (cos(w*p+c) - cos(w*q+c))/w
+proof
+  let w, c, p, q be Real;
+  assume A1: w <> 0 & p <= q;
+  set L = AffineMap(w,c);
+  set Z = [#]REAL;
+  reconsider g1 = sin*L, g2 = cos*L as Function of REAL,REAL;
+  A2: dom g1 = REAL & dom g2 = REAL by FUNCT_2:def 1;
+  A3: for x being Real st x in Z holds
+    L.x = (w qua Complex)*(x qua Complex) + (c qua Complex)
+    by FCONT_1:def 4;
+  A4: g1 is_differentiable_on Z &
+    for x being Real st x in Z holds (g1`|Z).x =
+    (w qua Complex)*cos.((w qua Complex)*(x qua Complex) + (c qua Complex))
+    by A2, A3, FDIFF_4:37;
+  A5: g2 is_differentiable_on Z &
+    for x being Real st x in Z holds (g2`|Z).x =
+    -(w qua Complex)*sin.((w qua Complex)*(x qua Complex) + (c qua Complex))
+    by A2, A3, FDIFF_4:38;
+  set F1 = (1/w)(#)g1, F2 = (-1/w)(#)g2;
+  A6: dom F1 = REAL & dom F2 = REAL by A2, VALUED_1:def 5;
+  A7: F1 is_differentiable_on Z &
+    for x being Real st x in Z holds (F1`|Z).x = (1/w)*diff(g1,x)
+    by A4, A6, FDIFF_1:20;
+  A8: F2 is_differentiable_on Z &
+    for x being Real st x in Z holds (F2`|Z).x = (-1/w)*diff(g2,x)
+    by A5, A6, FDIFF_1:20;
+  A9: dom (F1`|Z) = Z & dom (F2`|Z) = Z by A7, A8, FDIFF_1:def 7;
+  for x being object st x in dom (F1`|Z) holds (F1`|Z).x = g2.x
+  proof
+    let x be object;
+    assume A11: x in dom (F1`|Z);
+    then reconsider y = x as Real;
+    A12: diff(g1,y) = (g1`|Z).y by A4, A9, A11, FDIFF_1:def 7
+      .= w*cos.(w*y+c) by A4, A9, A11;
+    A13: L.y = w*y + c by FCONT_1:def 4;
+    thus (F1`|Z).x = (1/w)*diff(g1,y) by A7, A9, A11
+      .= (1/w)*w*cos.(w*y+c) by A12
+      .= 1*cos.(w*y+c) by A1, XCMPLX_1:106
+      .= g2.x by A2, A11, A9, A13, FUNCT_1:12;
+  end;
+  then A14: F1`|Z = g2 by A2, A9, FUNCT_1:2;
+  for x being object st x in dom (F2`|Z) holds (F2`|Z).x = g1.x
+  proof
+    let x be object;
+    assume A15: x in dom (F2`|Z);
+    then reconsider y = x as Real;
+    A16: diff(g2,y) = (g2`|Z).y by A5, A9, A15, FDIFF_1:def 7
+      .= -w*sin.(w*y+c) by A5, A9, A15;
+    A17: L.y = w*y + c by FCONT_1:def 4;
+    thus (F2`|Z).x = (-1/w)*diff(g2,y) by A8, A9, A15
+      .= ((1/w)*w)*sin.(w*y+c) by A16
+      .= 1*sin.(w*y+c) by A1, XCMPLX_1:106
+      .= g1.x by A2, A9, A15, A17, FUNCT_1:12;
+  end;
+  then A19: F2`|Z = g1 by A2, A9, FUNCT_1:2;
+  A21: [' p,q '] c= Z;
+  A22: g1|[' p,q '] is continuous & g2|[' p,q '] is continuous;
+  A23: g2 is_integrable_on [' p,q '] & g2|[' p,q '] is bounded
+    by A2, A22, INTEGRA5:10, INTEGRA5:11;
+  A24: g1 is_integrable_on [' p,q '] & g1|[' p,q '] is bounded
+    by A2, A22, INTEGRA5:10, INTEGRA5:11;
+  A25: F1.q = integral(g2,p,q) + F1.p by A1, A7, A14, A21, A23, INTEGRA7:10;
+  A26: F2.q = integral(g1,p,q) + F2.p by A1, A8, A19, A21, A24, INTEGRA7:10;
+  A27: for t being Real holds
+    F1.t = (1/w)*sin(w*t+c) & F2.t = (-1/w)*cos(w*t+c)
+  proof
+    let t be Real;
+    A28: L.t = w*t + c by FCONT_1:def 4;
+    A29: t in REAL by XREAL_0:def 1;
+    A30: g1.t = sin.(L.t) & g2.t = cos.(L.t) by A2, A29, FUNCT_1:12;
+    thus F1.t = (1/w)*(g1.t) by VALUED_1:6
+      .= (1/w)*sin(w*t+c) by A28, A30, SIN_COS:def 17;
+    thus F2.t = (-1/w)*(g2.t) by VALUED_1:6
+      .= (-1/w)*cos(w*t+c) by A28, A30, SIN_COS:def 19;
+  end;
+  A31: F1.q = (1/w)*sin(w*q+c) & F1.p = (1/w)*sin(w*p+c) &
+    F2.q = (-1/w)*cos(w*q+c) & F2.p = (-1/w)*cos(w*p+c) by A27;
+  thus integral(cos*AffineMap(w,c),p,q) = (1/w)*sin(w*q+c) - (1/w)*sin(w*p+c)
+      by A25, A31
+    .= (sin(w*q+c) - sin(w*p+c))/w by XCMPLX_1:99;
+  thus integral(sin*AffineMap(w,c),p,q)
+    = (-1/w)*cos(w*q+c) - (-1/w)*cos(w*p+c) by A26, A31
+   .= (1/w)*(cos(w*p+c) - cos(w*q+c))
+   .= (cos(w*p+c) - cos(w*q+c))/w by XCMPLX_1:99;
+end;
+
+:: The real and imaginary parts of the kernel e^(-2 pi i s xi x).
+theorem Th6:
+  for s, xi being Real, g2 being Function of REAL,REAL st
+  g2 = sin*AffineMap(2*PI*xi,0) holds
+  Re FourierKernel(s,xi) = cos*AffineMap(2*PI*xi,0) &
+  Im FourierKernel(s,xi) = (-s)(#)g2
+proof
+  let s, xi be Real, g2 be Function of REAL,REAL;
+  assume A0: g2 = sin*AffineMap(2*PI*xi,0);
+  set K = FourierKernel(s,xi);
+  set c = 2*PI*xi;
+  set L = AffineMap(c,0);
+  A1: dom K = REAL by FUNCT_2:def 1;
+  A2: dom Re K = REAL by A1, COMSEQ_3:def 3;
+  A3: dom Im K = REAL by A1, COMSEQ_3:def 4;
+  A4: for x being Real holds
+    Re(K.x) = cos(c*x) & Im(K.x) = -(s*sin(c*x))
+  proof
+    let x be Real;
+    A5: 2*PI*x*xi = c*x;
+    K.x = cos(2*PI*x*xi) - s*sin(2*PI*x*xi)*<i> by PDE_HIL:def 3
+      .= cos(c*x) + (-(s*sin(c*x)))*<i> by A5;
+    hence thesis by COMPLEX1:12;
+  end;
+  A6: dom L = REAL by FUNCT_2:def 1;
+  reconsider g1 = cos*L as Function of REAL,REAL;
+  A7: dom g1 = REAL & dom g2 = REAL by FUNCT_2:def 1;
+  A9: dom ((-s)(#)g2) = REAL by A7, VALUED_1:def 5;
+  for x being object st x in dom Re K holds (Re K).x = g1.x
+  proof
+    let x be object;
+    assume A10: x in dom Re K;
+    then reconsider y = x as Real by A2;
+    A11: L.y = c*y + 0 by FCONT_1:def 4;
+    A12: y in REAL by XREAL_0:def 1;
+    thus (Re K).x = Re(K.y) by A10, COMSEQ_3:def 3
+      .= cos(c*y) by A4
+      .= cos.(L.y) by A11, SIN_COS:def 19
+      .= g1.x by A6, A12, FUNCT_1:13;
+  end;
+  hence Re K = cos*AffineMap(2*PI*xi,0) by A2, A7, FUNCT_1:2;
+  for x being object st x in dom Im K holds (Im K).x = ((-s)(#)g2).x
+  proof
+    let x be object;
+    assume A14: x in dom Im K;
+    then reconsider y = x as Real by A3;
+    A15: L.y = c*y + 0 by FCONT_1:def 4;
+    A16: y in REAL by XREAL_0:def 1;
+    thus (Im K).x = Im(K.y) by A14, COMSEQ_3:def 4
+      .= -(s*sin(c*y)) by A4
+      .= -(s*sin.(c*y)) by SIN_COS:def 17
+      .= (-s)*sin.(L.y) by A15
+      .= (-s)*(g2.x) by A0, A6, A16, FUNCT_1:13
+      .= ((-s)(#)g2).x by VALUED_1:6;
+  end;
+  hence thesis by A3, A9, FUNCT_1:2;
+end;
+
+:: The Lebesgue integral of the kernel over [p,q], xi <> 0.
+theorem Th7:
+  for s, xi, p, q being Real st xi <> 0 & p <= q holds
+  FourierKernel(s,xi)|[.p,q.] is_integrable_on L-Meas &
+  Integral(L-Meas,FourierKernel(s,xi)|[.p,q.]) =
+  (sin(2*PI*xi*q) - sin(2*PI*xi*p))/(2*PI*xi) +
+  (-s)*((cos(2*PI*xi*p) - cos(2*PI*xi*q))/(2*PI*xi))*<i>
+proof
+  let s, xi, p, q be Real;
+  assume A1: xi <> 0 & p <= q;
+  set K = FourierKernel(s,xi), c = 2*PI*xi;
+  reconsider E = [.p,q.] as Element of L-Field by PDE_L2:1;
+  A2: c <> 0 by A1, XCMPLX_1:6;
+  reconsider g1 = cos*AffineMap(c,0), g2 = sin*AffineMap(c,0)
+    as Function of REAL,REAL;
+  reconsider h2 = (-s)(#)g2 as Function of REAL,REAL;
+  A2b: g2 = sin*AffineMap(2*PI*xi,0);
+  A3a: Re K = g1 by A2b, Th6;
+  A3b: Im K = h2 by Th6;
+  A3: Re K = g1 & Im K = h2 by A3a, A3b;
+  A4: Re(K|E) = g1|E & Im(K|E) = h2|E by A3, MESFUN6C:7;
+  A5: dom g1 = REAL & dom g2 = REAL & dom h2 = REAL by FUNCT_2:def 1;
+  A6: g1|E is continuous & h2|E is continuous & g2|[' p,q '] is continuous;
+  A7: g1|E is_integrable_on L-Meas & integral(g1,p,q) = Integral(L-Meas,g1|E)
+    by A1, A5, A6, PDE_L2:8;
+  A8: h2|E is_integrable_on L-Meas & integral(h2,p,q) = Integral(L-Meas,h2|E)
+    by A1, A5, A6, PDE_L2:8;
+  A9: K|E is_integrable_on L-Meas by A4, A7, A8, MESFUN6C:def 2;
+  thus K|[.p,q.] is_integrable_on L-Meas by A9;
+  consider R, I being Real such that
+  A10: R = Integral(L-Meas,Re(K|E)) & I = Integral(L-Meas,Im(K|E)) &
+    Integral(L-Meas,K|E) = R + I*<i> by A9, MESFUN6C:def 3;
+  A11: [' p,q '] c= dom g2 by A5;
+  A12: g2 is_integrable_on [' p,q '] & g2|[' p,q '] is bounded
+    by A5, A6, INTEGRA5:10, INTEGRA5:11;
+  A13: integral(h2,p,q) = (-s)*integral(g2,p,q) by A1, A11, A12, INTEGRA6:10;
+  A14: integral(g1,p,q) = (sin(c*q+0) - sin(c*p+0))/c &
+    integral(g2,p,q) = (cos(c*p+0) - cos(c*q+0))/c by A1, A2, Th5;
+  thus Integral(L-Meas,K|[.p,q.])
+    = integral(g1,p,q) + integral(h2,p,q)*<i>
+      by A4, A7, A8, A10
+    .= (sin(2*PI*xi*q) - sin(2*PI*xi*p))/(2*PI*xi) +
+      (-s)*((cos(2*PI*xi*p) - cos(2*PI*xi*q))/(2*PI*xi))*<i> by A13, A14;
+end;
+
+:: Orthogonality: the kernel of the frequency p/(2n), p a non zero
+:: integer, has integral 0 over [-n,n].
+theorem Th8:
+  for s being Real, p being Integer st 0 < n & p <> 0 holds
+  Integral(L-Meas,FourierKernel(s,p/(2*n))|[.-n,n.]) = 0
+proof
+  let s be Real, p be Integer;
+  assume A1: 0 < n & p <> 0;
+  set xi = p/(2*n);
+  A2: 2*n <> 0 by A1;
+  A3: xi <> 0 by A1, A2, XCMPLX_1:50;
+  A4: -n <= n by A1;
+  set c = 2*PI*xi;
+  A5: xi*(2*n) = p by A2, XCMPLX_1:87;
+  A6: c*n = PI*(xi*(2*n))
+    .= PI*p by A5;
+  A7: c*(-n) = -(PI*p) by A6;
+  A8: sin(PI*p) = 0 by BASEL_1:13;
+  A9: sin(-(PI*p)) = -sin(PI*p) & cos(-(PI*p)) = cos(PI*p) by SIN_COS:31;
+  thus Integral(L-Meas,FourierKernel(s,xi)|[.-n,n.])
+    = (sin(c*n) - sin(c*(-n)))/c + (-s)*((cos(c*(-n)) - cos(c*n))/c)*<i>
+      by A3, A4, Th7
+   .= 0 by A6, A7, A8, A9;
+end;
+
+:: |a - b u|^2 = |a|^2 - 2 Re(a conj(b) conj(u)) + |b|^2 |u|^2.
+theorem Th9:
+  for a, b, u being Complex holds
+  |.a - b*u.| * |.a - b*u.| =
+  |.a.| * |.a.| - 2 * Re(a*(b*'*u*')) + (|.b.|*|.b.|) * (|.u.|*|.u.|)
+proof
+  let a, b, u be Complex;
+  set w = a*(b*'*u*');
+  A1: w*' = a*'*(b*'*u*')*' by COMPLEX1:35
+    .= a*'*(b*'*'*u*'*') by COMPLEX1:35
+    .= a*'*(b*u);
+  A2: Re(w + w*') = 2*Re w & Im(w + w*') = 0 by COMPLEX1:41;
+  A3: w + w*' = Re(w + w*') + Im(w + w*')*<i> by COMPLEX1:13
+    .= 2*Re w by A2;
+  A4: (a - b*u)*' = a*' - (b*u)*' by COMPLEX1:34
+    .= a*' - b*'*u*' by COMPLEX1:35;
+  A5: (a - b*u)*(a - b*u)*' = (a - b*u)*(a*' - b*'*u*') by A4
+    .= a*a*' - (w + a*'*(b*u)) + (b*b*')*(u*u*')
+    .= a*a*' - (w + w*') + (b*b*')*(u*u*') by A1;
+  A6: a*a*' = |.a.| * |.a.| & b*b*' = |.b.| * |.b.| & u*u*' = |.u.| * |.u.|
+    by Th3;
+  thus |.a - b*u.| * |.a - b*u.| = (a - b*u)*(a - b*u)*' by Th3
+    .= |.a.| * |.a.| - 2 * Re w + (|.b.|*|.b.|) * (|.u.|*|.u.|)
+      by A3, A5, A6;
+end;
+
+:: A square-integrable function on [p,q] times a measurable function
+:: bounded by 1 is integrable (dominated by 1 + |g|^2).
+theorem Th10:
+  for g being PartFunc of REAL,COMPLEX, v being Function of REAL,COMPLEX,
+    J being Element of L-Field, p, q being Real st
+  p <= q & J = [.p,q.] & dom g = J & g is square-integrable &
+  v is J-measurable & (for x being Real holds |.v.x.| <= 1)
+  holds g (#) v is_integrable_on L-Meas
+proof
+  let g be PartFunc of REAL,COMPLEX, v be Function of REAL,COMPLEX,
+    J be Element of L-Field, p, q be Real;
+  assume that
+  A1: p <= q & J = [.p,q.] & dom g = J and
+  A2: g is square-integrable and
+  A3: v is J-measurable and
+  A4: for x being Real holds |.v.x.| <= 1;
+  set h = g (#) v;
+  consider E being Element of L-Field such that
+  A5: E = dom g & g is E-measurable by A2, PDE_HIL:def 1;
+  A6: dom v = REAL by FUNCT_2:def 1;
+  A7: dom h = dom g /\ dom v by VALUED_1:def 4
+    .= J by A1, A6, XBOOLE_1:28;
+  A8: dom g /\ dom v = J by A7, VALUED_1:def 4;
+  A9: h is J-measurable by A1, A3, A5, A8, MESFUN7C:33;
+  A11: |.h.| is J-measurable by A7, A9, MESFUN6C:30;
+  A12: dom |.h.| = J by A7, VALUED_1:def 11;
+  set Q = |.g.| (#) |.g.|;
+  A13: Q is_integrable_on L-Meas by A2, PDE_HIL:def 1;
+  set L1 = AffineMap(0,1);
+  A14: dom L1 = REAL by FUNCT_2:def 1;
+  A15: L1|[.p,q.] is continuous;
+  A16: L1|J is_integrable_on L-Meas by A1, A14, A15, PDE_L2:8;
+  A17: dom |.g.| = J by A1, VALUED_1:def 11;
+  A18: dom Q = J /\ J by A17, VALUED_1:def 4;
+  set B = L1|J + Q;
+  A19: B is_integrable_on L-Meas by A13, A16, MESFUNC6:100;
+  A20: dom (L1|J) = J by A14, RELAT_1:62;
+  A21: dom B = J /\ J by A18, A20, VALUED_1:def 1;
+  for x being Element of REAL st x in dom |.h.| holds
+    |.(|.h.|).x qua Complex.| <= B.x
+  proof
+    let x be Element of REAL;
+    assume x in dom |.h.|;
+    then A22: x in J by A12;
+    A23: 0 <= |.g.x.| & 0 <= |.v.x.| by COMPLEX1:46;
+    A24: (|.h.|).x = |.h.x.| by VALUED_1:18
+      .= |.g.x * v.x.| by VALUED_1:5
+      .= |.g.x.| * |.v.x.| by COMPLEX1:65;
+    A25: 0 <= (|.h.|).x by A23, A24;
+    A26: |.v.x.| <= 1 by A4;
+    A27: |.g.x.| * |.v.x.| <= |.g.x.| * 1 by A23, A26, XREAL_1:64;
+    A28: |.g.x.| <= 1 + |.g.x.| * |.g.x.| by PDE_L2:10;
+    A29: x in dom B by A21, A22;
+    A30: (L1|J).x = L1.x by A22, FUNCT_1:49
+      .= 0*x + 1 by FCONT_1:def 4;
+    A31: Q.x = |.g.x.| * |.g.x.| by PDE_L2:7;
+    A32: B.x = (L1|J).x + Q.x by A29, VALUED_1:def 1
+      .= 1 + |.g.x.| * |.g.x.| by A30, A31;
+    |.(|.h.|).x qua Complex.| = (|.h.|).x by A25, COMPLEX1:43;
+    hence thesis by A24, A27, A28, A32, XXREAL_0:2;
+  end;
+  then |.h.| is_integrable_on L-Meas by A11, A12, A19, A21, MESFUNC6:96;
+  hence thesis by A7, A9, MESFUN6C:31;
+end;
+
+:: The Bessel step on [p,q]: for |u| = 1 and v = conj(u),
+:: int |A - b u|^2 = int |A|^2 - 2 Re(conj(b) int A v) + |b|^2 (q - p).
+theorem Th11:
+  for A being PartFunc of REAL,COMPLEX, u, v being Function of REAL,COMPLEX,
+    b being Complex, J being Element of L-Field, p, q being Real st
+  p <= q & J = [.p,q.] & dom A = J & A is square-integrable &
+  u is J-measurable & v is J-measurable &
+  (for x being Real holds |.u.x.| = 1 & v.x = (u.x)*') holds
+  A - b(#)u is square-integrable &
+  A (#) v is_integrable_on L-Meas &
+  Integral(L-Meas,|.A - b(#)u.| (#) |.A - b(#)u.|) =
+  Integral(L-Meas,|.A.| (#) |.A.|) +
+  ((-2)*Re(b*'*Integral(L-Meas,A (#) v)) + (|.b.|*|.b.|)*(q-p))
+proof
+  let A be PartFunc of REAL,COMPLEX, u, v be Function of REAL,COMPLEX,
+    b be Complex, J be Element of L-Field, p, q be Real;
+  assume that
+  A1: p <= q & J = [.p,q.] & dom A = J and
+  A2: A is square-integrable and
+  A3: u is J-measurable & v is J-measurable and
+  A4: for x being Real holds |.u.x.| = 1 & v.x = (u.x)*';
+  set D = A - b(#)u, W = A (#) v;
+  A5: dom u = REAL & dom v = REAL by FUNCT_2:def 1;
+  A6: dom (b(#)u) = REAL by A5, VALUED_1:def 5;
+  A7: dom D = dom A /\ dom (b(#)u) by VALUED_1:12
+    .= J by A1, A6, XBOOLE_1:28;
+  A8: dom W = dom A /\ dom v by VALUED_1:def 4
+    .= J by A1, A5, XBOOLE_1:28;
+  consider E being Element of L-Field such that
+  A9: E = dom A & A is E-measurable by A2, PDE_HIL:def 1;
+  A10: J c= dom u by A5;
+  A11: b(#)u is J-measurable by A3, A10, MESFUN6C:17;
+  A12: J c= dom (b(#)u) by A6;
+  A13: D is J-measurable by A1, A9, A11, A12, MESFUN6C:12;
+  A14: for x being Real holds |.v.x.| <= 1
+  proof
+    let x be Real;
+    |.v.x.| = |.(u.x)*'.| by A4
+      .= |.u.x.| by COMPLEX1:53
+      .= 1 by A4;
+    hence thesis;
+  end;
+  A15: W is_integrable_on L-Meas by A1, A2, A3, A14, Th10;
+  set Q = |.A.| (#) |.A.|, P = |.D.| (#) |.D.|;
+  A16: Q is_integrable_on L-Meas by A2, PDE_HIL:def 1;
+  set bW = b*' (#) W;
+  A17: bW is_integrable_on L-Meas &
+    Integral(L-Meas,bW) = b*' * Integral(L-Meas,W) by A15, MESFUN6C:40;
+  set R = Re bW;
+  A18: R is_integrable_on L-Meas by A17, MESFUN6C:def 2;
+  consider R0, I0 being Real such that
+  A19: R0 = Integral(L-Meas,Re bW) & I0 = Integral(L-Meas,Im bW) &
+    Integral(L-Meas,bW) = R0 + I0*<i> by A17, MESFUN6C:def 3;
+  A20: Re(b*'*Integral(L-Meas,W)) = Re(R0 + I0*<i>) by A17, A19
+    .= R0 by COMPLEX1:12;
+  set L1 = AffineMap(0,1);
+  set C = L1|J;
+  A21: dom L1 = REAL by FUNCT_2:def 1;
+  A22: L1|[.p,q.] is continuous;
+  A23: C is_integrable_on L-Meas & integral(L1,p,q) = Integral(L-Meas,C)
+    by A1, A21, A22, PDE_L2:8;
+  A24: for t being Real st t in [' p,q '] holds L1.t = 1
+  proof
+    let t be Real;
+    assume t in [' p,q '];
+    thus L1.t = 0*t + 1 by FCONT_1:def 4
+      .= 1;
+  end;
+  A25: integral(L1,p,q) = 1*(q-p) by A1, A21, A24, INTEGRA6:26;
+  set c = |.b.|*|.b.|;
+  A26: (-2)(#)R is_integrable_on L-Meas &
+    Integral(L-Meas,(-2)(#)R) = (-2)*Integral(L-Meas,R) by A18, MESFUNC6:102;
+  A27: c(#)C is_integrable_on L-Meas &
+    Integral(L-Meas,c(#)C) = c*Integral(L-Meas,C) by A23, MESFUNC6:102;
+  set R1 = (-2)(#)R + c(#)C;
+  A28: R1 is_integrable_on L-Meas by A26, A27, MESFUNC6:100;
+  A29: dom bW = J by A8, VALUED_1:def 5;
+  A30: dom R = J by A29, COMSEQ_3:def 3;
+  A31: dom ((-2)(#)R) = J by A30, VALUED_1:def 5;
+  A32: dom C = J by A21, RELAT_1:62;
+  A33: dom (c(#)C) = J by A32, VALUED_1:def 5;
+  consider E1 being Element of L-Field such that
+  A34: E1 = dom ((-2)(#)R) /\ dom (c(#)C) &
+    Integral(L-Meas,R1) = Integral(L-Meas,((-2)(#)R)|E1) +
+    Integral(L-Meas,(c(#)C)|E1) by A26, A27, MESFUNC6:101;
+  A35: ((-2)(#)R)|E1 = (-2)(#)R & (c(#)C)|E1 = c(#)C
+    by A31, A33, A34, RELAT_1:69;
+  A36: Integral(L-Meas,R1) = (-2)*R0 + c*(q-p)
+    by A19, A23, A25, A26, A27, A34, A35;
+  A37: dom R1 = J /\ J by A31, A33, VALUED_1:def 1;
+  A38: dom |.A.| = J by A1, VALUED_1:def 11;
+  A39: dom Q = J /\ J by A38, VALUED_1:def 4;
+  A40: dom |.D.| = J by A7, VALUED_1:def 11;
+  A41: dom P = J /\ J by A40, VALUED_1:def 4;
+  A42: dom (Q + R1) = J /\ J by A37, A39, VALUED_1:def 1;
+  for x being object st x in dom P holds P.x = (Q + R1).x
+  proof
+    let x be object;
+    assume A43: x in dom P;
+    then reconsider y = x as Real by A41;
+    A44: x in dom D & x in dom W & x in dom R & x in dom R1 &
+      x in dom (Q + R1) & x in J & x in dom bW
+      by A7, A8, A29, A30, A37, A41, A42, A43;
+    A45: D.x = A.x - (b(#)u).x by A44, VALUED_1:13
+      .= A.x - b*u.y by VALUED_1:6;
+    A46: (u.y)*' = v.y & |.u.y.| = 1 by A4;
+    A47: A.x*(b*'*(u.y)*') = b*'*(A.x * v.x) by A46
+      .= b*'*(W.x) by VALUED_1:5
+      .= bW.x by VALUED_1:6;
+    A48: R.x = Re(bW.x) by A44, COMSEQ_3:def 3;
+    A49: C.x = L1.x by A44, FUNCT_1:49
+      .= 0*y + 1 by FCONT_1:def 4;
+    A50: R1.x = ((-2)(#)R).x + (c(#)C).x by A44, VALUED_1:def 1
+      .= (-2)*R.x + (c(#)C).x by VALUED_1:6
+      .= (-2)*R.x + c*C.x by VALUED_1:6;
+    A51: Re(A.x*(b*'*(u.y)*')) = R.x by A47, A48;
+    A52: C.x = 1 by A49;
+    A53: |.u.y.|*|.u.y.| = 1 by A46;
+    A54: Q.x = |.A.x.| * |.A.x.| by PDE_L2:7;
+    thus P.x = |.D.x.| * |.D.x.| by PDE_L2:7
+      .= |.A.x.| * |.A.x.| - 2 * Re(A.x*(b*'*(u.y)*')) +
+        c * (|.u.y.|*|.u.y.|) by A45, Th9
+      .= |.A.x.| * |.A.x.| - 2 * R.x + c * 1 by A51, A53
+      .= Q.x + ((-2)*R.x + c*C.x) by A52, A54
+      .= Q.x + R1.x by A50
+      .= (Q + R1).x by A44, VALUED_1:def 1;
+  end;
+  then A61: P = Q + R1 by A41, A42, FUNCT_1:2;
+  A62: P is_integrable_on L-Meas by A16, A28, A61, MESFUNC6:100;
+  thus A - b(#)u is square-integrable by A7, A13, A62, PDE_HIL:def 1;
+  thus A (#) v is_integrable_on L-Meas by A15;
+  consider E2 being Element of L-Field such that
+  A63: E2 = dom Q /\ dom R1 & Integral(L-Meas,Q + R1) =
+    Integral(L-Meas,Q|E2) + Integral(L-Meas,R1|E2) by A16, A28, MESFUNC6:101;
+  A64: Q|E2 = Q & R1|E2 = R1 by A37, A39, A63, RELAT_1:69;
+  thus Integral(L-Meas,|.A - b(#)u.| (#) |.A - b(#)u.|)
+    = Integral(L-Meas,Q) + Integral(L-Meas,R1) by A61, A63, A64
+   .= Integral(L-Meas,|.A.| (#) |.A.|) +
+      ((-2)*Re(b*'*Integral(L-Meas,A (#) v)) + (|.b.|*|.b.|)*(q-p))
+      by A20, A36;
+end;
+
+:: Orthogonality in the Bessel step: removing a multiple of the kernel
+:: of frequency -a does not change the coefficient of frequency xi when
+:: xi - a = p/(2n), p a non zero integer.
+theorem Th12:
+  for A being PartFunc of REAL,COMPLEX, b being Complex, s, a, xi being Real,
+    p being Integer, J being Element of L-Field st
+  0 < n & s*s = 1 & J = [.-n,n.] & dom A = J & A is square-integrable &
+  xi - a = p/(2*n) & p <> 0 holds
+  (A - b(#)FourierKernel(s,-a)) (#) FourierKernel(s,xi)
+    is_integrable_on L-Meas &
+  Integral(L-Meas,(A - b(#)FourierKernel(s,-a)) (#) FourierKernel(s,xi)) =
+  Integral(L-Meas,A (#) FourierKernel(s,xi))
+proof
+  let A be PartFunc of REAL,COMPLEX, b be Complex, s, a, xi be Real,
+    p be Integer, J be Element of L-Field;
+  assume that
+  A1: 0 < n & s*s = 1 & J = [.-n,n.] & dom A = J and
+  A2: A is square-integrable and
+  A3: xi - a = p/(2*n) & p <> 0;
+  set u = FourierKernel(s,-a), K = FourierKernel(s,xi);
+  set K1 = FourierKernel(s,p/(2*n));
+  set F = (A - b(#)u) (#) K, G = A (#) K, H = (-b)(#)(K1|J);
+  A4: dom u = REAL & dom K = REAL & dom K1 = REAL by FUNCT_2:def 1;
+  A5: dom (b(#)u) = REAL by A4, VALUED_1:def 5;
+  A6: dom (A - b(#)u) = dom A /\ dom (b(#)u) by VALUED_1:12
+    .= J by A1, A5, XBOOLE_1:28;
+  A7: dom F = dom (A - b(#)u) /\ dom K by VALUED_1:def 4
+    .= J by A4, A6, XBOOLE_1:28;
+  A8: dom G = dom A /\ dom K by VALUED_1:def 4
+    .= J by A1, A4, XBOOLE_1:28;
+  A9: dom (K1|J) = J by A4, RELAT_1:62;
+  A10: dom H = J by A9, VALUED_1:def 5;
+  A11: dom (G + H) = J /\ J by A8, A10, VALUED_1:def 1;
+  A12: -a + xi = p/(2*n) by A3;
+  for x being object st x in dom F holds F.x = (G + H).x
+  proof
+    let x be object;
+    assume A13: x in dom F;
+    then reconsider y = x as Real by A7;
+    A14: x in dom (A - b(#)u) & x in J & x in dom (G + H)
+      by A6, A7, A11, A13;
+    A15: u.y * K.y = K1.y by A1, A12, Th1;
+    A16: (A - b(#)u).x = A.x - (b(#)u).x by A14, VALUED_1:13
+      .= A.x - b*u.y by VALUED_1:6;
+    A17: H.x = (-b)*((K1|J).x) by VALUED_1:6
+      .= (-b)*K1.y by A14, FUNCT_1:49;
+    thus F.x = (A - b(#)u).x * K.x by VALUED_1:5
+      .= A.x * K.x + (-b)*(u.y * K.y) by A16
+      .= G.x + H.x by A15, A17, VALUED_1:5
+      .= (G + H).x by A14, VALUED_1:def 1;
+  end;
+  then A18: F = G + H by A7, A11, FUNCT_1:2;
+  A19: K is J-measurable by PDE_L2:5;
+  A20: for x being Real holds |.K.x.| <= 1 by A1, Th4;
+  A21: -n <= n by A1;
+  A22: G is_integrable_on L-Meas by A1, A2, A19, A20, A21, Th10;
+  A23: 2*n <> 0 by A1;
+  A24: p/(2*n) <> 0 by A3, A23, XCMPLX_1:50;
+  A25: K1|[.-n,n.] is_integrable_on L-Meas by A21, A24, Th7;
+  A26: Integral(L-Meas,K1|[.-n,n.]) = 0 by A1, A3, Th8;
+  A27: H is_integrable_on L-Meas & Integral(L-Meas,H) = (-b)*0
+    by A1, A25, A26, MESFUN6C:40;
+  thus F is_integrable_on L-Meas by A18, A22, A27, MESFUN6C:33;
+  consider E being Element of L-Field such that
+  A28: E = dom G /\ dom H & Integral(L-Meas,G + H) =
+    Integral(L-Meas,G|E) + Integral(L-Meas,H|E) by A22, A27, MESFUN6C:36;
+  A29: G|E = G & H|E = H by A8, A10, A28, RELAT_1:69;
+  thus Integral(L-Meas,F) = Integral(L-Meas,G) + (-b)*0 by A18, A27, A28, A29
+    .= Integral(L-Meas,G);
+end;
+
+:: Restricting a square-integrable function to a Lebesgue set.
+theorem Th13:
+  for f, K being Function of REAL,COMPLEX, J being Element of L-Field st
+  f is square-integrable holds
+  f|J is square-integrable &
+  |.f|J.| (#) |.f|J.| = (|.f.| (#) |.f.|)|J &
+  (f|J) (#) K = (f (#) K)|J
+proof
+  let f, K be Function of REAL,COMPLEX, J be Element of L-Field;
+  assume A1: f is square-integrable;
+  A2: dom f = REAL & dom K = REAL by FUNCT_2:def 1;
+  A3: dom (f|J) = J by A2, RELAT_1:62;
+  consider E being Element of L-Field such that
+  A4: E = dom f & f is E-measurable by A1, PDE_HIL:def 1;
+  A5: J = dom f /\ J by A2, XBOOLE_1:28;
+  A6: f is J-measurable by A2, A4, MESFUN6C:9;
+  A7: f|J is J-measurable by A5, A6, MESFUN6C:14;
+  set Q = |.f.| (#) |.f.|, Q1 = |.f|J.| (#) |.f|J.|;
+  A8: Q is_integrable_on L-Meas by A1, PDE_HIL:def 1;
+  A9: dom |.f.| = REAL by A2, VALUED_1:def 11;
+  A10: dom Q = REAL /\ REAL by A9, VALUED_1:def 4;
+  A11: dom (Q|J) = J by A10, RELAT_1:62;
+  A12: dom |.f|J.| = J by A3, VALUED_1:def 11;
+  A13: dom Q1 = J /\ J by A12, VALUED_1:def 4;
+  for x being object st x in dom Q1 holds Q1.x = (Q|J).x
+  proof
+    let x be object;
+    assume A14: x in dom Q1;
+    then A15: x in J by A13;
+    A16: (f|J).x = f.x by A15, FUNCT_1:49;
+    thus Q1.x = |.(f|J).x.| * |.(f|J).x.| by PDE_L2:7
+      .= |.f.x.| * |.f.x.| by A16
+      .= Q.x by PDE_L2:7
+      .= (Q|J).x by A15, FUNCT_1:49;
+  end;
+  then A17: Q1 = Q|J by A11, A13, FUNCT_1:2;
+  A18: Q|J is_integrable_on L-Meas by A8, MESFUNC6:91;
+  thus f|J is square-integrable by A3, A7, A17, A18, PDE_HIL:def 1;
+  thus Q1 = Q|J by A17;
+  A19: dom ((f|J) (#) K) = J /\ REAL by A2, A3, VALUED_1:def 4
+    .= J by XBOOLE_1:28;
+  A20: dom (f (#) K) = REAL /\ REAL by A2, VALUED_1:def 4;
+  A21: dom ((f (#) K)|J) = J by A20, RELAT_1:62;
+  for x being object st x in dom ((f|J) (#) K) holds
+    ((f|J) (#) K).x = ((f (#) K)|J).x
+  proof
+    let x be object;
+    assume x in dom ((f|J) (#) K);
+    then A22: x in J by A19;
+    thus ((f|J) (#) K).x = (f|J).x * K.x by VALUED_1:5
+      .= f.x * K.x by A22, FUNCT_1:49
+      .= (f (#) K).x by VALUED_1:5
+      .= ((f (#) K)|J).x by A22, FUNCT_1:49;
+  end;
+  hence thesis by A19, A21, FUNCT_1:2;
+end;
+
+:: Bessel's inequality on [-n,n] for the frequencies t + j/(2n):
+:: sum_{j<=k} |TruncFourier(f,s,n).(t + j/(2n))|^2 <= 2n int_[-n,n] |f|^2.
+theorem Th14:
+  for f being Function of REAL,COMPLEX, s, t being Real,
+    J being Element of L-Field, cs being Real_Sequence st
+  0 < n & s*s = 1 & J = [.-n,n.] & f is square-integrable &
+  (for j being Nat holds cs.j =
+    |.TruncFourier(f,s,n).(t + j/(2*n)).| *
+    |.TruncFourier(f,s,n).(t + j/(2*n)).|)
+  holds ex IF being Real st IF = Integral(L-Meas,|.f|J.| (#) |.f|J.|) &
+  for k being Nat holds Partial_Sums(cs).k <= (2*n)*IF
+proof
+  let f be Function of REAL,COMPLEX, s, t be Real,
+    J be Element of L-Field, cs be Real_Sequence;
+  assume that
+  A1: 0 < n & s*s = 1 & J = [.-n,n.] and
+  A2: f is square-integrable and
+  A3: for j being Nat holds cs.j =
+    |.TruncFourier(f,s,n).(t + j/(2*n)).| *
+    |.TruncFourier(f,s,n).(t + j/(2*n)).|;
+  set T = TruncFourier(f,s,n), w = 1/(2*n), PS = Partial_Sums(cs);
+  A4: f|J is square-integrable &
+    |.f|J.| (#) |.f|J.| = (|.f.| (#) |.f.|)|J by A2, Th13;
+  A5: |.f|J.| (#) |.f|J.| is_integrable_on L-Meas by A4, PDE_HIL:def 1;
+  -infty < Integral(L-Meas,|.f|J.| (#) |.f|J.|) &
+    Integral(L-Meas,|.f|J.| (#) |.f|J.|) < +infty by A5, MESFUNC6:90;
+  then Integral(L-Meas,|.f|J.| (#) |.f|J.|) in REAL by XXREAL_0:48;
+  then reconsider IF = Integral(L-Meas,|.f|J.| (#) |.f|J.|) as Real;
+  take IF;
+  thus IF = Integral(L-Meas,|.f|J.| (#) |.f|J.|);
+  A6: 2*n <> 0 by A1;
+  A7: w*(2*n) = 1 by A6, XCMPLX_1:106;
+  A8: 0 <= w by A1;
+  A9: -n <= n by A1;
+  defpred P[Nat] means
+    ex A being PartFunc of REAL,COMPLEX st dom A = J &
+    A is square-integrable &
+    (for m being Nat st $1 <= m holds
+      Integral(L-Meas,A (#) FourierKernel(s,t + m/(2*n))) =
+      T.(t + m/(2*n))) &
+    Integral(L-Meas,|.A.| (#) |.A.|) = IF + (-w)*(PS.$1 - cs.$1);
+  A10: P[0]
+  proof
+    reconsider A = f|J as PartFunc of REAL,COMPLEX;
+    take A;
+    A11: dom f = REAL by FUNCT_2:def 1;
+    thus dom A = J by A11, RELAT_1:62;
+    thus A is square-integrable by A4;
+    thus for m being Nat st 0 <= m holds
+      Integral(L-Meas,A (#) FourierKernel(s,t + m/(2*n))) = T.(t + m/(2*n))
+    proof
+      let m be Nat;
+      assume 0 <= m;
+      A12: A (#) FourierKernel(s,t + m/(2*n)) =
+        (f (#) FourierKernel(s,t + m/(2*n)))|J by A2, Th13;
+      thus thesis by A1, A12, PDE_HIL:def 4;
+    end;
+    A13: PS.0 = cs.0 by SERIES_1:def 1;
+    thus Integral(L-Meas,|.A.| (#) |.A.|) = IF + (-w)*(PS.0 - cs.0) by A13;
+  end;
+  A20: for k being Nat st P[k] holds P[k+1]
+  proof
+    let k be Nat;
+    assume P[k];
+    then consider A being PartFunc of REAL,COMPLEX such that
+    A21: dom A = J & A is square-integrable and
+    A22: for m being Nat st k <= m holds
+      Integral(L-Meas,A (#) FourierKernel(s,t + m/(2*n))) =
+      T.(t + m/(2*n)) and
+    A23: Integral(L-Meas,|.A.| (#) |.A.|) = IF + (-w)*(PS.k - cs.k);
+    set a = t + k/(2*n);
+    set u = FourierKernel(s,-a), v = FourierKernel(s,a);
+    set ck = T.a;
+    set b = w*ck;
+    set B = A - b(#)u;
+    A24: u is J-measurable & v is J-measurable by PDE_L2:5;
+    A25: for x being Real holds |.u.x.| = 1 & v.x = (u.x)*'
+    proof
+      let x be Real;
+      thus |.u.x.| = 1 by A1, Th4;
+      (u.x)*' = FourierKernel(s,-(-a)).x by Th2;
+      hence v.x = (u.x)*';
+    end;
+    A26: B is square-integrable & A (#) v is_integrable_on L-Meas &
+      Integral(L-Meas,|.B.| (#) |.B.|) = Integral(L-Meas,|.A.| (#) |.A.|) +
+      ((-2)*Re(b*'*Integral(L-Meas,A (#) v)) + (|.b.|*|.b.|)*(n-(-n)))
+      by A1, A9, A21, A24, A25, Th11;
+    A27: Integral(L-Meas,A (#) v) = ck by A22;
+    set cr = |.ck.|*|.ck.|;
+    A28: b*' = w*'*ck*' by COMPLEX1:35
+      .= w*ck*' by COMPLEX1:38;
+    A29: b*'*ck = w*(ck*ck*') by A28
+      .= w*cr by Th3;
+    A30: Re(b*'*ck) = Re(w*cr + 0*<i>) by A29
+      .= w*cr by COMPLEX1:12;
+    A31: |.w.| = w by A8, COMPLEX1:43;
+    A32: |.b.| = w*|.ck.| by A31, COMPLEX1:65;
+    A33: (-2)*Re(b*'*Integral(L-Meas,A (#) v)) + (|.b.|*|.b.|)*(n-(-n))
+      = (-2)*(w*cr) + (w*cr)*(w*(2*n)) by A27, A30, A32
+     .= (-w)*cr by A7;
+    A34: PS.(k+1) = PS.k + cs.(k+1) by SERIES_1:def 1;
+    A35: cs.k = cr by A3;
+    take B;
+    A36: dom u = REAL by FUNCT_2:def 1;
+    A37: dom (b(#)u) = REAL by A36, VALUED_1:def 5;
+    thus dom B = dom A /\ dom (b(#)u) by VALUED_1:12
+      .= J by A21, A37, XBOOLE_1:28;
+    thus B is square-integrable by A26;
+    thus for m being Nat st k+1 <= m holds
+      Integral(L-Meas,B (#) FourierKernel(s,t + m/(2*n))) = T.(t + m/(2*n))
+    proof
+      let m be Nat;
+      assume k+1 <= m;
+      then A40: k < m by NAT_1:13;
+      reconsider p = m - k as Integer;
+      A41: p <> 0 by A40;
+      A42: (t + m/(2*n)) - a = m/(2*n) - k/(2*n)
+        .= p/(2*n) by XCMPLX_1:120;
+      A43: Integral(L-Meas,B (#) FourierKernel(s,t + m/(2*n))) =
+        Integral(L-Meas,A (#) FourierKernel(s,t + m/(2*n)))
+        by A1, A21, A41, A42, Th12;
+      thus thesis by A22, A40, A43;
+    end;
+    A45: Integral(L-Meas,|.B.| (#) |.B.|) =
+      (IF + (-w)*(PS.k - cs.k)) + (-w)*cr by A23, A26, A33;
+    A46: (IF + (-w)*(PS.k - cs.k)) + (-w)*cr = IF + (-w)*PS.k by A35;
+    A47: PS.(k+1) - cs.(k+1) = PS.k by A34;
+    thus Integral(L-Meas,|.B.| (#) |.B.|) =
+      IF + (-w)*(PS.(k+1) - cs.(k+1)) by A45, A46, A47;
+  end;
+  A50: for k being Nat holds P[k] from NAT_1:sch 2(A10, A20);
+  let k be Nat;
+  consider A being PartFunc of REAL,COMPLEX such that
+  A51: dom A = J & A is square-integrable and
+  for m being Nat st k+1 <= m holds
+    Integral(L-Meas,A (#) FourierKernel(s,t + m/(2*n))) = T.(t + m/(2*n))
+  and
+  A52: Integral(L-Meas,|.A.| (#) |.A.|) = IF + (-w)*(PS.(k+1) - cs.(k+1))
+    by A50;
+  set Q = |.A.| (#) |.A.|;
+  consider E being Element of L-Field such that
+  A53: E = dom A & A is E-measurable by A51, PDE_HIL:def 1;
+  A55: dom |.A.| = E by A53, VALUED_1:def 11;
+  A62: |.A.| is E-measurable by A53, MESFUN6C:30;
+  A63: dom Q = dom |.A.| /\ dom |.A.| by VALUED_1:def 4
+    .= E by A55;
+  A64: dom |.A.| /\ dom |.A.| = E by A55;
+  A54: dom Q = E & Q is E-measurable by A62, A63, A64, MESFUN7C:31;
+  for x being object st x in dom Q holds 0 <= Q.x
+  proof
+    let x be object;
+    assume x in dom Q;
+    Q.x = |.A.x.| * |.A.x.| by PDE_L2:7;
+    hence thesis by XREAL_1:63;
+  end;
+  then A56: Q is nonnegative by MESFUNC6:52;
+  A57: 0 <= Integral(L-Meas,Q) by A54, A56, MESFUNC6:84;
+  A58: PS.(k+1) = PS.k + cs.(k+1) by SERIES_1:def 1;
+  A59: 0 <= IF + (-w)*PS.k by A52, A57, A58;
+  A60: 0*(2*n) <= (IF + (-w)*PS.k)*(2*n) by A59, XREAL_1:64;
+  A61: (IF + (-w)*PS.k)*(2*n) = (2*n)*IF - (w*(2*n))*PS.k
+    .= (2*n)*IF - PS.k by A7;
+  0 + PS.k <= (2*n)*IF - PS.k + PS.k by A60, A61, XREAL_1:6;
+  hence PS.k <= (2*n)*IF;
+end;
+
+:: The exponential kernels are Lipschitz in the frequency:
+:: |e_xi(x) - e_eta(x)| <= 4 pi |x| |xi - eta|.
+theorem Th15:
+  for s, xi, eta, x being Real st s*s = 1 holds
+  |.FourierKernel(s,xi).x - FourierKernel(s,eta).x.| <=
+  4*PI*|.x.|*|.xi - eta.|
+proof
+  let s, xi, eta, x be Real;
+  assume A1: s*s = 1;
+  set a = 2*PI*x*xi, b = 2*PI*x*eta;
+  set z = FourierKernel(s,xi).x - FourierKernel(s,eta).x;
+  A2: FourierKernel(s,xi).x = cos a - s*sin a*<i> by PDE_HIL:def 3;
+  A3: FourierKernel(s,eta).x = cos b - s*sin b*<i> by PDE_HIL:def 3;
+  A4: z = (cos a - cos b) + ((-s)*(sin a - sin b))*<i> by A2, A3;
+  A5: Re z = cos a - cos b & Im z = (-s)*(sin a - sin b) by A4, COMPLEX1:12;
+  A6: a - b = (2*PI)*(x*(xi - eta));
+  A7: |.a - b.| = |.2*PI.| * |.x*(xi - eta).| by A6, COMPLEX1:65
+    .= (2*PI) * |.x*(xi - eta).| by COMPLEX1:43
+    .= (2*PI) * (|.x.|*|.xi - eta.|) by COMPLEX1:65;
+  A8: cos a = sin(PI/2 + a) & cos b = sin(PI/2 + b) by SIN_COS:79;
+  A9: |.sin(PI/2 + a) - sin(PI/2 + b).| <= |.(PI/2 + a) - (PI/2 + b).|
+    by FUZZY_5:3;
+  A18: (PI/2 + a) - (PI/2 + b) = a - b;
+  A10: |.Re z.| <= |.a - b.| by A5, A8, A9, A18;
+  A11: |.sin a - sin b.| <= |.a - b.| by FUZZY_5:3;
+  A12: (s - 1)*(s + 1) = s*s - 1
+    .= 0 by A1;
+  A13: |.Im z.| = |.sin a - sin b.|
+  proof
+    per cases by A12, XCMPLX_1:6;
+    suppose s - 1 = 0;
+      then A19: s = 1;
+      Im z = -(sin a - sin b) by A5, A19;
+      hence thesis by COMPLEX1:52;
+    end;
+    suppose s + 1 = 0;
+      then A20: s = -1;
+      Im z = sin a - sin b by A5, A20;
+      hence thesis;
+    end;
+  end;
+  A14: |.z.| = sqrt((Re z)^2 + (Im z)^2) by COMPLEX1:def 12;
+  A15: |.z.| <= |.Re z.| + |.Im z.| by A14, COMPLEX1:78;
+  A16: |.Re z.| + |.Im z.| <= |.a - b.| + |.a - b.|
+    by A10, A11, A13, XREAL_1:7;
+  A17: |.a - b.| + |.a - b.| = 4*PI*|.x.|*|.xi - eta.| by A7;
+  thus thesis by A15, A16, A17, XXREAL_0:2;
+end;
+
+:: The truncated Fourier integrals are Lipschitz with the constant
+:: 4 pi n int_[-n,n] |f| and bounded by int_[-n,n] |f|.
+theorem Th16:
+  for f being Function of REAL,COMPLEX, s being Real,
+    J being Element of L-Field st
+  0 < n & s*s = 1 & J = [.-n,n.] & f is square-integrable holds
+  ex B1 being Real st B1 = Integral(L-Meas,|.f|J.|) &
+  for xi, eta being Real holds
+  |.TruncFourier(f,s,n).xi - TruncFourier(f,s,n).eta.| <=
+    (4*PI*n*B1)*|.xi - eta.| &
+  |.TruncFourier(f,s,n).xi.| <= B1
+proof
+  let f be Function of REAL,COMPLEX, s be Real, J be Element of L-Field;
+  assume that
+  A1: 0 < n & s*s = 1 & J = [.-n,n.] and
+  A2: f is square-integrable;
+  set T = TruncFourier(f,s,n);
+  set F = f|J;
+  set K0 = FourierKernel(s,0);
+  A3: F is square-integrable by A2, Th13;
+  A4: dom f = REAL by FUNCT_2:def 1;
+  A5: dom F = J by A4, RELAT_1:62;
+  consider E being Element of L-Field such that
+  A6: E = dom F & F is E-measurable by A3, PDE_HIL:def 1;
+  A7: -n <= n by A1;
+  A8: K0 is J-measurable by PDE_L2:5;
+  A9: for x being Real holds |.K0.x.| <= 1 by A1, Th4;
+  A10: F (#) K0 is_integrable_on L-Meas by A1, A3, A5, A7, A8, A9, Th10;
+  A11: dom K0 = REAL by FUNCT_2:def 1;
+  A12: dom (F (#) K0) = dom F /\ dom K0 by VALUED_1:def 4
+    .= J by A5, A11, XBOOLE_1:28
+    .= dom F by A5;
+  for x being object st x in dom (F (#) K0) holds (F (#) K0).x = F.x
+  proof
+    let x be object;
+    assume x in dom (F (#) K0);
+    then reconsider y = x as Real;
+    A13: K0.y = cos(2*PI*y*0) - s*sin(2*PI*y*0)*<i> by PDE_HIL:def 3
+      .= 1 by SIN_COS:31;
+    thus (F (#) K0).x = F.y * K0.y by VALUED_1:5
+      .= F.x by A13;
+  end;
+  then A14: F (#) K0 = F by A12, FUNCT_1:2;
+  A15: |.F.| is_integrable_on L-Meas by A6, A10, A14, MESFUN6C:31;
+  -infty < Integral(L-Meas,|.F.|) & Integral(L-Meas,|.F.|) < +infty
+    by A15, MESFUNC6:90;
+  then Integral(L-Meas,|.F.|) in REAL by XXREAL_0:48;
+  then reconsider B1 = Integral(L-Meas,|.F.|) as Real;
+  take B1;
+  thus B1 = Integral(L-Meas,|.f|J.|);
+  let xi, eta be Real;
+  set K1 = FourierKernel(s,xi), K2 = FourierKernel(s,eta);
+  set h1 = F (#) K1, h2 = F (#) K2;
+  set G2 = (-1)(#)h2;
+  set D = h1 + G2;
+  set c = 4*PI*n*|.xi - eta.|;
+  A16: h1 = (f (#) K1)|J & h2 = (f (#) K2)|J by A2, Th13;
+  A17: T.xi = Integral(L-Meas,h1) & T.eta = Integral(L-Meas,h2)
+    by A1, A16, PDE_HIL:def 4;
+  A18: K1 is J-measurable & K2 is J-measurable by PDE_L2:5;
+  A19: for x being Real holds |.K1.x.| <= 1 by A1, Th4;
+  A20: for x being Real holds |.K2.x.| <= 1 by A1, Th4;
+  A21: h1 is_integrable_on L-Meas by A1, A3, A5, A7, A18, A19, Th10;
+  A22: h2 is_integrable_on L-Meas by A1, A3, A5, A7, A18, A20, Th10;
+  A23: G2 is_integrable_on L-Meas &
+    Integral(L-Meas,G2) = (-1)*Integral(L-Meas,h2) by A22, MESFUN6C:40;
+  A24: dom K1 = REAL & dom K2 = REAL by FUNCT_2:def 1;
+  A25: dom h1 = dom F /\ dom K1 by VALUED_1:def 4
+    .= J by A5, A24, XBOOLE_1:28;
+  A26: dom h2 = dom F /\ dom K2 by VALUED_1:def 4
+    .= J by A5, A24, XBOOLE_1:28;
+  A27: dom G2 = J by A26, VALUED_1:def 5;
+  consider E1 being Element of L-Field such that
+  A28: E1 = dom h1 /\ dom G2 &
+    Integral(L-Meas,D) = Integral(L-Meas,h1|E1) + Integral(L-Meas,G2|E1)
+    by A21, A23, MESFUN6C:36;
+  A29: E1 = J by A25, A27, A28;
+  A30: h1|E1 = h1 & G2|E1 = G2 by A25, A27, A29, RELAT_1:69;
+  A31: Integral(L-Meas,D) = T.xi - T.eta by A17, A23, A28, A30;
+  A68: dom D = J /\ J by A25, A27, VALUED_1:def 1;
+  A32: dom D = J by A68;
+  A33: dom F /\ dom K1 = J & dom F /\ dom K2 = J by A5, A24, XBOOLE_1:28;
+  A34: h1 is J-measurable & h2 is J-measurable
+    by A5, A6, A18, A33, MESFUN7C:33;
+  A35: G2 is J-measurable by A26, A34, MESFUN6C:17;
+  A36: D is J-measurable by A34, A35, MESFUN6C:11;
+  A37: D is_integrable_on L-Meas by A21, A23, MESFUN6C:33;
+  A38: |.Integral(L-Meas,D).| <= Integral(L-Meas,|.D.|)
+    by A32, A36, A37, MESFUN6C:43;
+  A39: dom |.D.| = J by A32, VALUED_1:def 11;
+  A40: dom |.F.| = J by A5, VALUED_1:def 11;
+  A41: dom (c(#)|.F.|) = J by A40, VALUED_1:def 5;
+  A42: |.D.| is J-measurable by A32, A36, MESFUN6C:30;
+  A43: c(#)|.F.| is_integrable_on L-Meas &
+    Integral(L-Meas,c(#)|.F.|) = c*Integral(L-Meas,|.F.|)
+    by A15, MESFUNC6:102;
+  A44: for x being Element of REAL st x in dom |.D.| holds
+    |.(|.D.|).x qua Complex.| <= (c(#)|.F.|).x
+  proof
+    let x be Element of REAL;
+    assume A45: x in dom |.D.|;
+    A46: x in J by A39, A45;
+    A47: -n <= x & x <= n by A1, A46, XXREAL_1:1;
+    A48: |.x.| <= n by A47, ABSVALUE:5;
+    A69: h1.x = F.x*K1.x by VALUED_1:5;
+    A70: h2.x = F.x*K2.x by VALUED_1:5;
+    A49: D.x = h1.x + G2.x by A32, A46, VALUED_1:def 1
+      .= h1.x + (-1)*h2.x by VALUED_1:6
+      .= F.x*K1.x + (-1)*(F.x*K2.x) by A69, A70
+      .= F.x*(K1.x - K2.x);
+    A50: |.D.x.| = |.F.x.|*|.K1.x - K2.x.| by A49, COMPLEX1:65;
+    A51: |.K1.x - K2.x.| <= 4*PI*|.x.|*|.xi - eta.| by A1, Th15;
+    A52: 0 <= 4*PI*|.xi - eta.| by COMPLEX1:46;
+    A53: |.x.|*(4*PI*|.xi - eta.|) <= n*(4*PI*|.xi - eta.|)
+      by A48, A52, XREAL_1:64;
+    A54: |.K1.x - K2.x.| <= c by A51, A53, XXREAL_0:2;
+    A55: 0 <= |.F.x.| by COMPLEX1:46;
+    A56: |.K1.x - K2.x.|*|.F.x.| <= c*|.F.x.| by A54, A55, XREAL_1:64;
+    A57: (|.D.|).x = |.D.x.| by VALUED_1:18;
+    A58: 0 <= |.D.x.| by COMPLEX1:46;
+    A59: (c(#)|.F.|).x = c*(|.F.|).x by VALUED_1:6
+      .= c*|.F.x.| by VALUED_1:18;
+    thus |.(|.D.|).x qua Complex.| <= (c(#)|.F.|).x
+      by A50, A56, A57, A58, A59, COMPLEX1:43;
+  end;
+  A60: |.D.| is_integrable_on L-Meas &
+    Integral(L-Meas,abs |.D.|) <= Integral(L-Meas,c(#)|.F.|)
+    by A39, A41, A42, A43, A44, MESFUNC6:96;
+  A61: dom abs |.D.| = dom |.D.| by VALUED_1:def 11;
+  for x being object st x in dom abs |.D.| holds (abs |.D.|).x = (|.D.|).x
+  proof
+    let x be object;
+    assume x in dom abs |.D.|;
+    A62: (|.D.|).x = |.D.x.| by VALUED_1:18;
+    A63: 0 <= (|.D.|).x by A62, COMPLEX1:46;
+    thus (abs |.D.|).x = |.(|.D.|).x.| by VALUED_1:18
+      .= (|.D.|).x by A63, COMPLEX1:43;
+  end;
+  then A64: abs |.D.| = |.D.| by A61, FUNCT_1:2;
+  A65: |.T.xi - T.eta.| <= Integral(L-Meas,|.D.|) by A31, A38;
+  A66: Integral(L-Meas,|.D.|) <= c*B1 by A43, A60, A64;
+  A67: c*B1 = (4*PI*n*B1)*|.xi - eta.|;
+  thus |.T.xi - T.eta.| <= (4*PI*n*B1)*|.xi - eta.|
+    by A65, A66, A67, XXREAL_0:2;
+  A71: |.Integral(L-Meas,h1).| <= Integral(L-Meas,|.h1.|)
+    by A21, A25, A34, MESFUN6C:43;
+  A72: dom |.h1.| = J by A25, VALUED_1:def 11;
+  for x being object st x in dom |.h1.| holds |.h1.|.x = |.F.|.x
+  proof
+    let x be object;
+    assume x in dom |.h1.|;
+    then reconsider y = x as Real;
+    A73: h1.y = F.y*K1.y by VALUED_1:5;
+    A74: |.K1.y.| = 1 by A1, Th4;
+    thus |.h1.|.x = |.h1.y.| by VALUED_1:18
+      .= |.F.y.|*|.K1.y.| by A73, COMPLEX1:65
+      .= |.F.|.x by A74, VALUED_1:18;
+  end;
+  then A75: |.h1.| = |.F.| by A40, A72, FUNCT_1:2;
+  thus |.T.xi.| <= B1 by A17, A71, A75;
+end;
+
+:: |TruncFourier(f,s,n)|^2 is Lipschitz (hence continuous).
+theorem Th17:
+  for f being Function of REAL,COMPLEX, s being Real st
+  0 < n & s*s = 1 & f is square-integrable holds
+  ex g being Function of REAL,REAL st
+  g = |.TruncFourier(f,s,n).| (#) |.TruncFourier(f,s,n).| &
+  g is Lipschitzian
+proof
+  let f be Function of REAL,COMPLEX, s be Real;
+  assume that
+  A1: 0 < n & s*s = 1 and
+  A2: f is square-integrable;
+  reconsider J = [.-n,n.] as Element of L-Field by PDE_L2:1;
+  set T = TruncFourier(f,s,n);
+  consider B1 being Real such that
+  B1 = Integral(L-Meas,|.f|J.|) and
+  A3: for xi, eta being Real holds
+    |.T.xi - T.eta.| <= (4*PI*n*B1)*|.xi - eta.| & |.T.xi.| <= B1
+    by A1, A2, Th16;
+  reconsider g = |.T.| (#) |.T.| as Function of REAL,REAL;
+  take g;
+  thus g = |.T.| (#) |.T.|;
+  A7: 0 <= 8*PI*n;
+  A8: 0 <= B1*B1 by XREAL_1:63;
+  A9: 0 <= (8*PI*n)*(B1*B1) by A7, A8, XREAL_1:127;
+  set r = (8*PI*n)*(B1*B1) + 1;
+  A27: ex r being Real st 0 < r &
+  for x1, x2 being Real st x1 in dom g & x2 in dom g holds
+    |.(g.x1 qua Complex) - (g.x2 qua Complex).| <=
+    (r qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+  proof
+    take r;
+    thus 0 < r by A9;
+    let x1, x2 be Real;
+    assume x1 in dom g & x2 in dom g;
+    set a = |.T.x1.|, b = |.T.x2.|;
+    A10: g.x1 = a*a & g.x2 = b*b by PDE_L2:7;
+    A11: g.x1 - g.x2 = (a + b)*(a - b) by A10;
+    A12: 0 <= a & 0 <= b by COMPLEX1:46;
+    A13: a <= B1 & b <= B1 by A3;
+    A14: a + b <= B1 + B1 by A13, XREAL_1:7;
+    A15: |.a + b.| = a + b by A12, COMPLEX1:43;
+    A16: |.a - b.| <= |.T.x1 - T.x2.| by COMPLEX1:64;
+    A17: |.T.x1 - T.x2.| <= (4*PI*n*B1)*|.x1 - x2.| by A3;
+    A18: |.a - b.| <= (4*PI*n*B1)*|.x1 - x2.| by A16, A17, XXREAL_0:2;
+    A19: 0 <= |.a - b.| by COMPLEX1:46;
+    A20: |.a + b.|*|.a - b.| <= (B1 + B1)*((4*PI*n*B1)*|.x1 - x2.|)
+      by A12, A14, A15, A18, A19, XREAL_1:66;
+    A21: |.g.x1 - g.x2.| = |.a + b.|*|.a - b.| by A11, COMPLEX1:65;
+    A22: (B1 + B1)*((4*PI*n*B1)*|.x1 - x2.|) =
+      ((8*PI*n)*(B1*B1))*|.x1 - x2.|;
+    A23: 0 <= |.x1 - x2.| by COMPLEX1:46;
+    A24: (8*PI*n)*(B1*B1) <= r by XREAL_1:29;
+    A25: ((8*PI*n)*(B1*B1))*|.x1 - x2.| <= r*|.x1 - x2.|
+      by A23, A24, XREAL_1:64;
+    A26: |.g.x1 - g.x2.| <= ((8*PI*n)*(B1*B1))*|.x1 - x2.|
+      by A20, A21, A22;
+    thus |.(g.x1 qua Complex) - (g.x2 qua Complex).| <=
+      (r qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+      by A25, A26, XXREAL_0:2;
+  end;
+  thus g is Lipschitzian by A27, FCONT_1:def 3;
+end;
+
+:: A continuous function is integrable and bounded on every interval.
+theorem Th18:
+  for g being Function of REAL,REAL, a, b being Real st g is continuous
+  holds ['a,b'] c= dom g & g is_integrable_on ['a,b'] &
+  g|['a,b'] is bounded
+proof
+  let g be Function of REAL,REAL, a, b be Real;
+  assume g is continuous;
+  then reconsider g1 = g as continuous Function of REAL,REAL;
+  A1: dom g = REAL by FUNCT_2:def 1;
+  thus ['a,b'] c= dom g by A1;
+  A2: g1|['a,b'] is continuous;
+  thus g is_integrable_on ['a,b'] by A1, A2, INTEGRA5:11;
+  thus g|['a,b'] is bounded by A1, A2, INTEGRA5:10;
+end;
+
+:: Translation of Riemann integrals (substitution by INTEGRA7:33).
+theorem Th19:
+  for g being Function of REAL,REAL, p, q, c being Real st
+  p <= q & g is continuous holds
+  integral(g*AffineMap(1,c),p,q) = integral(g,p+c,q+c)
+proof
+  let g be Function of REAL,REAL, p, q, c be Real;
+  assume that
+  A1: p <= q and
+  A2: g is continuous;
+  set P = AffineMap(1,c);
+  set a = p - 1, b = q + 1;
+  set Z = ].a,b.[;
+  A3: dom P = REAL by FUNCT_2:def 1;
+  A4: for x being Real st x in Z holds
+    P.x = (1 qua Complex)*(x qua Complex) + (c qua Complex)
+    by FCONT_1:def 4;
+  A5: P is_differentiable_on Z &
+    for x being Real st x in Z holds (P`|Z).x = 1 by A3, A4, FDIFF_1:23;
+  A6: dom(P`|Z) = Z by A5, FDIFF_1:def 7;
+  :: P`|Z is constant, hence Lipschitzian, hence continuous.
+  A7: ex r being Real st 0 < r & for x1, x2 being Real st
+    x1 in dom(P`|Z) & x2 in dom(P`|Z) holds
+    |.((P`|Z).x1 qua Complex) - ((P`|Z).x2 qua Complex).| <=
+    (r qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+  proof
+    take 1;
+    thus 0 < 1;
+    let x1, x2 be Real;
+    assume
+    A8: x1 in dom(P`|Z) & x2 in dom(P`|Z);
+    A9: (P`|Z).x1 = 1 & (P`|Z).x2 = 1 by A5, A6, A8;
+    A9a: 0 <= |.x1 - x2.| by COMPLEX1:46;
+    A9b: |.(P`|Z).x1 - (P`|Z).x2.| = 0 by A9, COMPLEX1:44;
+    A9c: 1*|.x1 - x2.| = |.x1 - x2.|;
+    thus |.((P`|Z).x1 qua Complex) - ((P`|Z).x2 qua Complex).| <=
+      (1 qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+      by A9a, A9b, A9c;
+  end;
+  A10: P`|Z is Lipschitzian by A7, FCONT_1:def 3;
+  :: the image of Z
+  now
+    let y be object;
+    assume y in P.:Z;
+    then consider x being object such that
+    A12: x in dom P & x in Z & y = P.x by FUNCT_1:def 6;
+    reconsider x1 = x as Real by A12;
+    A13: a < x1 & x1 < b by A12, XXREAL_1:4;
+    A14: y = 1*x1 + c by A12, FCONT_1:def 4;
+    a + c < x1 + c & x1 + c < b + c by A13, XREAL_1:8;
+    hence y in ].a+c,b+c.[ by A14, XXREAL_1:4;
+  end;
+  then
+  A11a: P.:Z c= ].a+c,b+c.[ by TARSKI:def 3;
+  now
+    let y be object;
+    assume
+    A15: y in ].a+c,b+c.[;
+    then reconsider y1 = y as Real;
+    A16: a + c < y1 & y1 < b + c by A15, XXREAL_1:4;
+    set x = y1 - c;
+    (a + c) - c < y1 - c & y1 - c < (b + c) - c by A16, XREAL_1:14;
+    then a < x & x < b;
+    then
+    A17: x in Z by XXREAL_1:4;
+    A18: x in dom P by A3, XREAL_0:def 1;
+    P.x = 1*x + c by FCONT_1:def 4
+      .= y1;
+    hence y in P.:Z by A17, A18, FUNCT_1:def 6;
+  end;
+  then ].a+c,b+c.[ c= P.:Z by TARSKI:def 3;
+  then
+  A11: P.:Z = ].a+c,b+c.[ by A11a, XBOOLE_0:def 10;
+  A19: ['p,q'] = [.p,q.] by A1, INTEGRA5:def 3;
+  A20: ['p,q'] c= Z
+  proof
+    now
+      let x be object;
+      assume
+      A21: x in ['p,q'];
+      then reconsider x1 = x as Real;
+      p <= x1 & x1 <= q by A19, A21, XXREAL_1:1;
+      then a < p & p <= x1 & x1 < b by XREAL_1:146, XREAL_1:145;
+      then a < x1 & x1 < b by XXREAL_0:2;
+      hence x in Z by XXREAL_1:4;
+    end;
+    hence thesis by TARSKI:def 3;
+  end;
+  a < p & p <= q & q < b by A1, XREAL_1:146, XREAL_1:145;
+  then a < q by XXREAL_0:2;
+  then a < b by XREAL_1:145, XXREAL_0:2;
+  then
+  A22: a + c <= b + c by XREAL_1:6;
+  A23: dom g = REAL by FUNCT_2:def 1;
+  A24: dom(g*P) = REAL by FUNCT_2:def 1;
+  A25a: ['a+c,b+c'] c= dom g by A23;
+  A25b: ['p,q'] c= dom(g*P) by A24;
+  A25c: P.:Z is open Subset of REAL by A11;
+  A25d: P`|Z is continuous by A10;
+  A25: integral((g*P) (#) (P`|Z),p,q) = integral(g,P.p,P.q)
+    by A1, A2, A5, A11, A20, A22, A25a, A25b, A25c, A25d, INTEGRA7:33;
+  :: on ['p,q'] the integrand is g*P
+  set F = (g*P) (#) (P`|Z);
+  A26: dom F = dom(g*P) /\ dom(P`|Z) by VALUED_1:def 4
+    .= Z by A24, A6, XBOOLE_1:28;
+  A27: F|['p,q'] = (g*P)|['p,q']
+  proof
+    A28: dom(F|['p,q']) = ['p,q'] by A20, A26, RELAT_1:62;
+    A29: dom((g*P)|['p,q']) = ['p,q'] by A24, RELAT_1:62;
+    for x being object st x in dom(F|['p,q']) holds
+      (F|['p,q']).x = ((g*P)|['p,q']).x
+    proof
+      let x be object;
+      assume
+      A30: x in dom(F|['p,q']);
+      A31: x in Z by A20, A28, A30;
+      thus (F|['p,q']).x = F.x by A28, A30, FUNCT_1:49
+        .= (g*P).x * (P`|Z).x by A26, A31, VALUED_1:def 4
+        .= (g*P).x * 1 by A5, A31
+        .= ((g*P)|['p,q']).x by A28, A30, FUNCT_1:49;
+    end;
+    hence thesis by A28, A29, FUNCT_1:2;
+  end;
+  A32: P.p = 1*p + c & P.q = 1*q + c by FCONT_1:def 4;
+  thus integral(g*P,p,q) = integral(g*P,['p,q']) by A1, INTEGRA5:def 4
+    .= integral((g*P)||['p,q']) by INTEGRA5:def 2
+    .= integral(F||['p,q']) by A27
+    .= integral(F,['p,q']) by INTEGRA5:def 2
+    .= integral(F,p,q) by A1, INTEGRA5:def 4
+    .= integral(g,p+c,q+c) by A25, A32;
+end;
+
+:: Riemann integrals of continuous functions bounded above by C.
+theorem Th20:
+  for h being Function of REAL,REAL, a, b, C being Real st
+  a <= b & h is continuous & (for t being Real holds h.t <= C)
+  holds integral(h,a,b) <= C*(b-a)
+proof
+  let h be Function of REAL,REAL, a, b, C be Real;
+  assume that
+  A1: a <= b and
+  A2: h is continuous and
+  A3: for t being Real holds h.t <= C;
+  reconsider h1 = h as continuous Function of REAL,REAL by A2;
+  reconsider C1 = C as Element of REAL by XREAL_0:def 1;
+  set K = REAL --> C1;
+  A4: dom K = REAL by FUNCT_2:def 1;
+  A5: for t being Real st t in ['a,b'] holds K.t = C
+  proof
+    let t be Real;
+    assume t in ['a,b'];
+    t in REAL by XREAL_0:def 1;
+    hence thesis by FUNCOP_1:7;
+  end;
+  A6: K|['a,b'] is bounded & K is_integrable_on ['a,b'] &
+    integral(K,a,b) = C*(b-a) by A1, A4, A5, INTEGRA6:26;
+  A7: ['a,b'] c= dom h & h is_integrable_on ['a,b'] & h|['a,b'] is bounded
+    by A2, Th18;
+  A8: integral(K-h,a,b) = integral(K,a,b) - integral(h,a,b)
+    by A1, A4, A6, A7, INTEGRA6:12;
+  A9: dom h = REAL by FUNCT_2:def 1;
+  set D = K - h1;
+  A10: dom D = dom K /\ dom h by VALUED_1:12
+    .= REAL by A4, A9;
+  A11: D|['a,b'] is continuous;
+  A12: D|['a,b'] is bounded by A10, A11, INTEGRA5:10;
+  A13: for x being set st x in dom K /\ dom h holds h.x <= K.x
+  proof
+    let x be set;
+    assume x in dom K /\ dom h;
+    then reconsider t = x as Element of REAL by A4, XBOOLE_0:def 4;
+    K.t = C by FUNCOP_1:7;
+    hence h.x <= K.x by A3;
+  end;
+  A14: D is nonnegative by A13, MESFUNC6:58;
+  A15: ['a,b'] = [.a,b.] by A1, INTEGRA5:def 3;
+  A16: D|[.a,b.] is nonnegative by A14, MESFUNC6:55;
+  A17: 0 <= integral(D,a,b) by A1, A10, A12, A15, A16, MESFUN15:10;
+  0 <= integral(K,a,b) - integral(h,a,b) by A8, A17;
+  hence integral(h,a,b) <= C*(b-a) by A6, XREAL_1:49;
+end;
+
+:: Averaging the shifts by j/L: the integral of g over [a, a + (K+1)/L] is
+:: the integral over [a, a + 1/L] of t |-> sum_(j <= K) g(t + j/L).
+theorem Th21:
+  for g being Function of REAL,REAL, L, C, a being Real st
+  0 < L & g is continuous &
+  (for t being Real, cs being Real_Sequence st
+    (for j being Nat holds cs.j = g.(t + j/L)) holds
+    for k being Nat holds Partial_Sums(cs).k <= C)
+  holds for K being Nat holds integral(g,a,a + (K+1)/L) <= C*(1/L)
+proof
+  let g be Function of REAL,REAL, L, C, a be Real;
+  assume that
+  A1: 0 < L and
+  A2: g is continuous and
+  A3: for t being Real, cs being Real_Sequence st
+    (for j being Nat holds cs.j = g.(t + j/L)) holds
+    for k being Nat holds Partial_Sums(cs).k <= C;
+  reconsider g1 = g as continuous Function of REAL,REAL by A2;
+  A4: 0 < 1/L by A1, XREAL_1:139;
+  A5: a <= a + 1/L by A4, XREAL_1:31;
+  defpred P[Nat] means
+    ex h being Function of REAL,REAL st h is continuous &
+    integral(h,a,a + 1/L) = integral(g,a,a + ($1+1)/L) &
+    for t being Real, cs being Real_Sequence st
+      (for j being Nat holds cs.j = g.(t + j/L)) holds
+      h.t = Partial_Sums(cs).$1;
+  A6: P[0]
+  proof
+    take g;
+    thus g is continuous by A2;
+    thus integral(g,a,a + 1/L) = integral(g,a,a + (0+1)/L);
+    let t be Real, cs be Real_Sequence;
+    assume
+    A7: for j being Nat holds cs.j = g.(t + j/L);
+    thus g.t = g.(t + 0/L)
+      .= cs.0 by A7
+      .= Partial_Sums(cs).0 by SERIES_1:def 1;
+  end;
+  A8: for K being Nat st P[K] holds P[K+1]
+  proof
+    let K be Nat;
+    assume P[K];
+    then consider h being Function of REAL,REAL such that
+    A9: h is continuous and
+    A10: integral(h,a,a + 1/L) = integral(g,a,a + (K+1)/L) and
+    A11: for t being Real, cs being Real_Sequence st
+      (for j being Nat holds cs.j = g.(t + j/L)) holds
+      h.t = Partial_Sums(cs).K;
+    reconsider h1 = h as continuous Function of REAL,REAL by A9;
+    set c = (K+1)/L;
+    set P1 = AffineMap(1,c);
+    set G = g1*P1;
+    reconsider H = h1 + G as Function of REAL,REAL;
+    A12: 0 < c by A1, XREAL_1:139;
+    set b2 = (a + c) + 1/L;
+    A13: a <= a + c by A12, XREAL_1:31;
+    A14: a + c <= b2 by A4, XREAL_1:31;
+    A15: a <= b2 by A13, A14, XXREAL_0:2;
+    A16: ['a,b2'] c= dom g & g is_integrable_on ['a,b2'] &
+      g|['a,b2'] is bounded by A2, Th18;
+    A17: ['a,b2'] = [.a,b2.] by A15, INTEGRA5:def 3;
+    A18: a + c in ['a,b2'] by A13, A14, A17, XXREAL_1:1;
+    A19: integral(g,a,b2) = integral(g,a,a+c) + integral(g,a+c,b2)
+      by A15, A16, A18, INTEGRA6:17;
+    A20: ['a,a+1/L'] c= dom h1 & h1 is_integrable_on ['a,a+1/L'] &
+      h1|['a,a+1/L'] is bounded by Th18;
+    A21: ['a,a+1/L'] c= dom G & G is_integrable_on ['a,a+1/L'] &
+      G|['a,a+1/L'] is bounded by Th18;
+    A22: integral(h1+G,a,a+1/L) = integral(h1,a,a+1/L) + integral(G,a,a+1/L)
+      by A5, A20, A21, INTEGRA6:12;
+    A23: integral(G,a,a+1/L) = integral(g,a+c,(a+1/L)+c) by A2, A5, Th19;
+    A24: (a+1/L)+c = b2;
+    A25: a + ((K+1)+1)/L = b2
+    proof
+      1/L + c = (1 + (K+1))/L by XCMPLX_1:62;
+      hence thesis;
+    end;
+    take H;
+    thus H is continuous;
+    thus integral(H,a,a + 1/L)
+      = integral(h1,a,a+1/L) + integral(G,a,a+1/L) by A22
+     .= integral(g,a,a + c) + integral(g,a+c,b2) by A10, A23, A24
+     .= integral(g,a,b2) by A19
+     .= integral(g,a,a + ((K+1)+1)/L) by A25;
+    let t be Real, cs be Real_Sequence;
+    assume
+    A26: for j being Nat holds cs.j = g.(t + j/L);
+    reconsider t1 = t as Element of REAL by XREAL_0:def 1;
+    A27: h1.t = Partial_Sums(cs).K by A11, A26;
+    A28: G.t1 = g1.(P1.t1) by FUNCT_2:15
+      .= g.(1*t1 + c) by FCONT_1:def 4
+      .= cs.(K+1) by A26;
+    A29: H.t1 = h1.t1 + G.t1 by VALUED_1:1;
+    thus H.t = Partial_Sums(cs).K + cs.(K+1) by A27, A28, A29
+      .= Partial_Sums(cs).(K+1) by SERIES_1:def 1;
+  end;
+  A30: for K being Nat holds P[K] from NAT_1:sch 2(A6, A8);
+  let K be Nat;
+  consider h being Function of REAL,REAL such that
+  A31: h is continuous and
+  A32: integral(h,a,a + 1/L) = integral(g,a,a + (K+1)/L) and
+  A33: for t being Real, cs being Real_Sequence st
+    (for j being Nat holds cs.j = g.(t + j/L)) holds
+    h.t = Partial_Sums(cs).K by A30;
+  A34: for t being Real holds h.t <= C
+  proof
+    let t be Real;
+    deffunc F(Nat) = g.(t + $1/L);
+    consider cs being Real_Sequence such that
+    A35: for j being Nat holds cs.j = F(j) from SEQ_1:sch 1;
+    h.t = Partial_Sums(cs).K by A33, A35;
+    hence thesis by A3, A35;
+  end;
+  integral(h,a,a + 1/L) <= C*((a + 1/L) - a) by A5, A31, A34, Th20;
+  hence thesis by A32;
+end;
+
+:: Lipschitz complex functions have continuous real and imaginary parts.
+theorem Th22:
+  for T being Function of REAL,COMPLEX, r being Real st
+  for x, y being Real holds |.T.x - T.y.| <= r*|.x - y.|
+  holds Re T is continuous & Im T is continuous
+proof
+  let T be Function of REAL,COMPLEX, r be Real;
+  assume
+  A1: for x, y being Real holds |.T.x - T.y.| <= r*|.x - y.|;
+  set r1 = |.r.| + 1;
+  A2: 0 <= |.r.| by COMPLEX1:46;
+  A3: 0 < r1 by A2;
+  A4: r <= |.r.| by COMPLEX1:76;
+  A4a: |.r.| <= r1 by XREAL_1:29;
+  A5: r <= r1 by A4, A4a, XXREAL_0:2;
+  A6: for x, y being Real holds |.T.x - T.y.| <= r1*|.x - y.|
+  proof
+    let x, y be Real;
+    A7: 0 <= |.x - y.| by COMPLEX1:46;
+    A7a: r*|.x - y.| <= r1*|.x - y.| by A5, A7, XREAL_1:64;
+    |.T.x - T.y.| <= r*|.x - y.| by A1;
+    hence thesis by A7a, XXREAL_0:2;
+  end;
+  A8: ex r being Real st 0 < r &
+  for x1, x2 being Real st x1 in dom Re T & x2 in dom Re T holds
+    |.((Re T).x1 qua Complex) - ((Re T).x2 qua Complex).| <=
+    (r qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+  proof
+    take r1;
+    thus 0 < r1 by A3;
+    let x1, x2 be Real;
+    assume
+    A9: x1 in dom Re T & x2 in dom Re T;
+    A10: (Re T).x1 = Re(T.x1) & (Re T).x2 = Re(T.x2) by A9, COMSEQ_3:def 3;
+    A11: Re(T.x1) - Re(T.x2) = Re(T.x1 - T.x2) by COMPLEX1:19;
+    A12: |.Re(T.x1 - T.x2).| <= |.T.x1 - T.x2.| by COMSEQ_3:13;
+    A13: |.T.x1 - T.x2.| <= r1*|.x1 - x2.| by A6;
+    A14: |.(Re T).x1 - (Re T).x2.| <= r1*|.x1 - x2.|
+      by A10, A11, A12, A13, XXREAL_0:2;
+    thus |.((Re T).x1 qua Complex) - ((Re T).x2 qua Complex).| <=
+      (r1 qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+      by A14;
+  end;
+  A15: ex r being Real st 0 < r &
+  for x1, x2 being Real st x1 in dom Im T & x2 in dom Im T holds
+    |.((Im T).x1 qua Complex) - ((Im T).x2 qua Complex).| <=
+    (r qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+  proof
+    take r1;
+    thus 0 < r1 by A3;
+    let x1, x2 be Real;
+    assume
+    A16: x1 in dom Im T & x2 in dom Im T;
+    A17: (Im T).x1 = Im(T.x1) & (Im T).x2 = Im(T.x2) by A16, COMSEQ_3:def 4;
+    A18: Im(T.x1) - Im(T.x2) = Im(T.x1 - T.x2) by COMPLEX1:19;
+    A19: |.Im(T.x1 - T.x2).| <= |.T.x1 - T.x2.| by COMSEQ_3:13;
+    A20: |.T.x1 - T.x2.| <= r1*|.x1 - x2.| by A6;
+    A21: |.(Im T).x1 - (Im T).x2.| <= r1*|.x1 - x2.|
+      by A17, A18, A19, A20, XXREAL_0:2;
+    thus |.((Im T).x1 qua Complex) - ((Im T).x2 qua Complex).| <=
+      (r1 qua Complex)*(|.(x1 qua Complex) - (x2 qua Complex).| qua Complex)
+      by A21;
+  end;
+  A22: Re T is Lipschitzian by A8, FCONT_1:def 3;
+  A23: Im T is Lipschitzian by A15, FCONT_1:def 3;
+  reconsider RT = Re T, IT = Im T as Lipschitzian PartFunc of REAL,REAL
+    by A22, A23;
+  RT is continuous & IT is continuous;
+  hence thesis;
+end;
+
+:: The Plancherel inequality for the truncated Fourier integrals:
+:: int |TruncFourier(f,s,n)|^2 <= int_[-n,n] |f|^2.
+theorem Th23:
+  for f being Function of REAL,COMPLEX, s being Real,
+    J being Element of L-Field st
+  0 < n & s*s = 1 & J = [.-n,n.] & f is square-integrable holds
+  TruncFourier(f,s,n) is square-integrable &
+  Integral(L-Meas,|.TruncFourier(f,s,n).| (#) |.TruncFourier(f,s,n).|) <=
+    Integral(L-Meas,|.f|J.| (#) |.f|J.|)
+proof
+  let f be Function of REAL,COMPLEX, s be Real, J be Element of L-Field;
+  assume that
+  A1: 0 < n and
+  A2: s*s = 1 and
+  A3: J = [.-n,n.] and
+  A4: f is square-integrable;
+  set T = TruncFourier(f,s,n);
+  set L = 2*n;
+  A5: 0 < L by A1;
+  consider g being Function of REAL,REAL such that
+  A6: g = |.T.| (#) |.T.| and
+  A7: g is Lipschitzian by A1, A2, A4, Th17;
+  reconsider g2 = g as Lipschitzian PartFunc of REAL,REAL by A7;
+  A8a: g2 is continuous;
+  reconsider g1 = g as continuous Function of REAL,REAL by A8a;
+  A8: g1 is continuous;
+  deffunc F0(Nat) = |.T.(0 + $1/(2*n)).| * |.T.(0 + $1/(2*n)).|;
+  consider cs0 being Real_Sequence such that
+  A9: for j being Nat holds cs0.j = F0(j) from SEQ_1:sch 1;
+  consider IF being Real such that
+  A10: IF = Integral(L-Meas,|.f|J.| (#) |.f|J.|) and
+  for k being Nat holds Partial_Sums(cs0).k <= (2*n)*IF
+    by A1, A2, A3, A4, A9, Th14;
+  A11: for t being Real, cs being Real_Sequence st
+    (for j being Nat holds cs.j = g1.(t + j/L)) holds
+    for k being Nat holds Partial_Sums(cs).k <= L*IF
+  proof
+    let t be Real, cs be Real_Sequence;
+    assume
+    A12: for j being Nat holds cs.j = g1.(t + j/L);
+    A13: for j being Nat holds cs.j =
+      |.T.(t + j/(2*n)).| * |.T.(t + j/(2*n)).|
+    proof
+      let j be Nat;
+      thus cs.j = g1.(t + j/L) by A12
+        .= |.T.(t + j/(2*n)).| * |.T.(t + j/(2*n)).| by A6, PDE_L2:7;
+    end;
+    consider IF1 being Real such that
+    A14: IF1 = Integral(L-Meas,|.f|J.| (#) |.f|J.|) and
+    A15: for k being Nat holds Partial_Sums(cs).k <= (2*n)*IF1
+      by A1, A2, A3, A4, A13, Th14;
+    let k be Nat;
+    thus Partial_Sums(cs).k <= L*IF by A10, A14, A15;
+  end;
+  A16: (L*IF)*(1/L) = IF
+  proof
+    A17: L*(1/L) = 1 by A5, XCMPLX_1:106;
+    thus (L*IF)*(1/L) = IF*(L*(1/L))
+      .= IF by A17;
+  end;
+  consider n1 being Nat such that
+  A18: n = n1 + 1 by A1, NAT_1:6;
+  A19: dom g1 = REAL by FUNCT_2:def 1;
+  A20: for m being Nat holds
+    Integral(L-Meas,g1|[.-(m+1),(m+1).]) <= IF
+  proof
+    let m be Nat;
+    set K = 4*(m+1)*n1 + 4*m + 3;
+    A21: K + 1 = (2*(m+1))*L by A18;
+    A22: (K+1)/L = 2*(m+1) by A5, A21, XCMPLX_1:89;
+    A23: -(m+1) + (K+1)/L = m + 1 by A22;
+    A24: integral(g1,-(m+1),-(m+1) + (K+1)/L) <= (L*IF)*(1/L)
+      by A5, A8, A11, Th21;
+    A25: 0 <= m + 1;
+    A26: -(m+1) <= 0 by A25;
+    A27: -(m+1) <= m+1 by A25, A26, XXREAL_0:2;
+    A28: g1|[.-(m+1),(m+1).] is continuous;
+    A29: integral(g1,-(m+1),m+1) = Integral(L-Meas,g1|[.-(m+1),(m+1).])
+      by A19, A27, A28, PDE_L2:8;
+    thus thesis by A16, A23, A24, A29;
+  end;
+  :: E.m = [.-(m+1),(m+1).] increases to REAL.
+  deffunc FE(Element of NAT) = [.-($1+1),($1+1).];
+  consider E being Function of NAT,bool REAL such that
+  A30: for m being Element of NAT holds E.m = FE(m) from FUNCT_2:sch 4;
+  for m being Element of NAT holds E.m in L-Field
+  proof
+    let m be Element of NAT;
+    reconsider B = [.-(m+1),(m+1).] as Element of L-Field by PDE_L2:1;
+    E.m = B by A30;
+    hence thesis;
+  end;
+  then rng E c= L-Field by FUNCT_2:114;
+  then reconsider E as SetSequence of L-Field by RELAT_1:def 19;
+  A31: for m being Nat holds E.m = [.-(m+1),(m+1).]
+  proof
+    let m be Nat;
+    reconsider m0 = m as Element of NAT by ORDINAL1:def 12;
+    E.m0 = [.-(m0+1),(m0+1).] by A30;
+    hence thesis;
+  end;
+  for m1, m2 being Nat st m1 <= m2 holds E.m1 c= E.m2
+  proof
+    let m1, m2 be Nat;
+    assume m1 <= m2;
+    then
+    A32: m1 + 1 <= m2 + 1 by XREAL_1:6;
+    then -(m2+1) <= -(m1+1) by XREAL_1:24;
+    then [.-(m1+1),(m1+1).] c= [.-(m2+1),(m2+1).] by A32, XXREAL_1:34;
+    then E.m1 c= [.-(m2+1),(m2+1).] by A31;
+    hence thesis by A31;
+  end;
+  then
+  A33: E is non-descending by PROB_1:def 5;
+  now
+    let x be object;
+    assume x in REAL;
+    then reconsider r = x as Real;
+    consider k being Nat such that
+    A34: |.r.| < k by SEQ_4:3;
+    A35: -|.r.| <= r & r <= |.r.| by COMPLEX1:76;
+    A36: k < k + 1 by XREAL_1:29;
+    A37: |.r.| < k + 1 by A34, A36, XXREAL_0:2;
+    -(k+1) < -|.r.| by A37, XREAL_1:24;
+    then
+    A38: -(k+1) <= r & r <= k + 1 by A35, A37, XXREAL_0:2;
+    A39: r in [.-(k+1),(k+1).] by A38, XXREAL_1:1;
+    reconsider k0 = k as Element of NAT by ORDINAL1:def 12;
+    A40: E.k0 = [.-(k+1),(k+1).] by A31;
+    dom E = NAT by FUNCT_2:def 1;
+    then E.k0 in rng E by FUNCT_1:def 3;
+    then r in union rng E by A39, A40, TARSKI:def 4;
+    hence x in Union E by CARD_3:def 4;
+  end;
+  then
+  A41: REAL c= Union E by TARSKI:def 3;
+  A42: Union E = REAL by A41, XBOOLE_0:def 10;
+  A43: lim E = Union E by A33, SETLIM_1:80;
+  A44: Partial_Union E = E by A33, PROB_4:19;
+  reconsider R = REAL as Element of L-Field by PROB_1:5;
+  A45: R \ lim E = {} by A42, A43, XBOOLE_1:37;
+  A46: L-Meas.(R \ lim E) = 0 by A45, VALUED_0:def 19;
+  :: F = g1 as an extended real function.
+  A47: for x being object st x in dom g1 holds 0 <= g1.x
+  proof
+    let x be object;
+    assume x in dom g1;
+    g1.x = |.T.x.| * |.T.x.| by A6, PDE_L2:7;
+    hence thesis by XREAL_1:63;
+  end;
+  A48: g1 is nonnegative by A47, MESFUNC6:52;
+  A49: R_EAL g1 = g1 by MESFUNC5:def 7;
+  reconsider F = R_EAL g1 as nonnegative PartFunc of REAL,ExtREAL
+    by A48, A49;
+  A50: dom F = R by A19, A49;
+  A51: g1 is R-measurable by A8, A19, PDE_L2:3;
+  A52: F is R-measurable by A51, MESFUNC6:def 1;
+  A53: integral+(L-Meas,max- F) = 0 by A50, A52, MESFUN11:53;
+  consider I being ExtREAL_sequence such that
+  A54: for m being Nat holds I.m = Integral(L-Meas,F|((Partial_Union E).m))
+  and
+  A55: I is convergent and
+  A56: Integral(L-Meas,F) = lim I
+    by A33, A43, A42, A46, A50, A52, A53, MESFUN15:17;
+  A57: for m being Nat holds I.m <= IF
+  proof
+    let m be Nat;
+    A58: F|(E.m) = R_EAL(g1|(E.m)) by A49, MESFUNC5:def 7;
+    A59: I.m = Integral(L-Meas,F|(E.m)) by A44, A54
+      .= Integral(L-Meas,g1|(E.m)) by A58, MESFUNC6:def 3
+      .= Integral(L-Meas,g1|[.-(m+1),(m+1).]) by A31;
+    thus thesis by A20, A59;
+  end;
+  A60: lim I <= IF by A55, A57, MESFUNC9:9;
+  A61: Integral(L-Meas,g1) = Integral(L-Meas,F) by MESFUNC6:def 3;
+  A62: Integral(L-Meas,g1) <= IF by A56, A60, A61;
+  A63: Integral(L-Meas,F) = integral+(L-Meas,max+ F) - integral+(L-Meas,max- F)
+    by MESFUNC5:def 16;
+  A64: integral+(L-Meas,max+ F) = Integral(L-Meas,F) by A53, A63, XXREAL_3:15;
+  IF in REAL by XREAL_0:def 1;
+  then IF < +infty by XXREAL_0:9;
+  then
+  A65: integral+(L-Meas,max+ F) < +infty by A56, A60, A64, XXREAL_0:2;
+  A66: F is_integrable_on L-Meas by A50, A52, A53, A65, MESFUNC5:def 17;
+  A67: g1 is_integrable_on L-Meas by A66, MESFUNC6:def 4;
+  :: T is measurable.
+  consider B1 being Real such that
+  B1 = Integral(L-Meas,|.f|J.|) and
+  A68: for xi, eta being Real holds
+    |.T.xi - T.eta.| <= (4*PI*n*B1)*|.xi - eta.| & |.T.xi.| <= B1
+    by A1, A2, A3, A4, Th16;
+  A69: for x, y being Real holds |.T.x - T.y.| <= (4*PI*n*B1)*|.x - y.|
+    by A68;
+  A70: Re T is continuous & Im T is continuous by A69, Th22;
+  A71: dom T = REAL by FUNCT_2:def 1;
+  A72: T is R-measurable by A70, A71, PDE_L2:4;
+  thus T is square-integrable by A6, A67, A71, A72, PDE_HIL:def 1;
+  thus thesis by A6, A10, A62;
+end;
